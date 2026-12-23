@@ -1,4 +1,4 @@
-<!-- done 83fcbd9294290be64cd77c81c238d7bad6898bff -->
+<!-- done d3247dc60e46469c7acf141913dd9ed99634aceb -->
 # Upload games here
 
 **[Tap here to upload](https://github.com/jjjt132-art/cartridge-shelf/upload/main/upload)**, choose your files, then **Commit changes**. The rest happens by itself in a few minutes:
@@ -15,11 +15,23 @@ Only upload games you may share: this repo is public.
 
 ## Results
 <!-- results -->
+### 23 Dec 2026, 22:20
+
+| | Game | What happened |
+|---|---|---|
+| ✋ | **Bond Jr (Europe).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+| ✋ | **Bunny Crazy Castle, The (USA).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+| ✅ | **Major League Baseball** | Added to **Sports**, my best guess. Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Mario's Time Machine** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Mega Man 2** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Mega Man** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 ### 23 Dec 2026, 22:14
 
 | | Game | What happened |
 |---|---|---|
 | ✋ | **J Park (Europe) (En,Fr,De,Es).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 
 ### 23 Dec 2026, 21:47
 
@@ -33,6 +45,7 @@ Only upload games you may share: this repo is public.
 | ✋ | **Jeopardy! Junior Edition (USA).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
 | ✋ | **Jurassic Park (Europe) (En,Fr,De,Es).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
 | ✋ | **Rockman (Japan) (En).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 
 
 ### 23 Dec 2026, 21:12
@@ -65,11 +78,13 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 20:58
 
 | | Game | What happened |
 |---|---|---|
 | ✋ | **Tetris (Europe).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 
 
 
@@ -93,11 +108,13 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 20:14
 
 | | Game | What happened |
 |---|---|---|
 | ✅ | **Kobayashi In Super Mario Bros** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 
 
 
@@ -123,6 +140,7 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 19:25
 
 | | Game | What happened |
@@ -141,6 +159,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 La** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Nl** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Pt-br** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+
 
 
 
@@ -177,6 +196,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Tobudx** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ↩️ | **Walfies Nonograms** | Already on the shelf, so the extra copy was removed. |
 | ❌ | **wolfling14-win.zip** | No NES or Game Boy game found inside. |
+
 
 
 
