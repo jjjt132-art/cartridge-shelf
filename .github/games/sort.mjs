@@ -57,7 +57,7 @@ async function open() {
 await open();
 const b64 = f => fs.readFileSync(f).toString('base64');
 // "(Build Final)", "(v2)" and the like are not the maker
-const nameOf = raw => page.evaluate(n => splitName(n), raw.replace(/\s*[([](?:final|build|release|version|update|beta|v?\d)[^)\]]*[)\]]/gi, ''));
+const nameOf = raw => page.evaluate(n => splitName(n), raw.replace(/\s*[([](?:final|build|release|version|update|beta|mapper|unl\b|v?\d)[^)\]]*[)\]]/gi, ''));
 const isDemo = raw => page.evaluate(n => DEMO.test(n), raw);
 
 // Games, texts and pictures inside a file. A plain game file counts as holding itself.
@@ -164,7 +164,7 @@ const known = new Map((await shelf()).filter(g => !todo.includes(g.f)).map(g => 
 for (const f of todo) {
   const label = path.basename(f);
   try {
-    if (/\s*[([](?:usa|europe|japan|world|usa, europe|japan, usa)[)\]]|\[!\]/i.test(label)) { say('✋', label, 'Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again.'); if (!waiting(f)) say('ℹ️', label, 'It is still in its folder, so players can see it. Delete it there if it should not be shared.'); continue; }
+    if (/\s*[([](?:usa|europe|japan|world|asia|taiwan|korea|china|brazil|australia|france|germany|spain|italy|sweden)(?:, ?[a-z]+)*[)\]]|\[!\]/i.test(label)) { say('✋', label, 'Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again.'); if (!waiting(f)) say('ℹ️', label, 'It is still in its folder, so players can see it. Delete it there if it should not be shared.'); continue; }
     const box = await unpack(f);
     if (!box.games.length) { say('❌', label, 'No NES or Game Boy game found inside.'); continue; }
     // licence texts say nothing about the game itself, so they only count for the licence
