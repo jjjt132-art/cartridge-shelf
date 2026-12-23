@@ -1,0 +1,4 @@
+# Games to label DEMO, one name on each line, as the shelf shows them.
+# Games with "demo" in their file name get the label by themselves.
+# Example (delete the # to use it):
+# Nova the Squirrel

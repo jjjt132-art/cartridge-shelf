@@ -55,7 +55,9 @@ h1{font:400 clamp(20px,6vw,34px)/1.4 var(--pixel);margin:0;text-shadow:3px 3px 0
 .cart .photo{image-rendering:auto}
 .cart .name{font-weight:700;font-size:14px;line-height:1.2;padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cart .sys{font:400 7px/1 var(--pixel);color:var(--mute);padding:5px 8px 7px}
-.edit{display:flex;justify-content:space-around}
+.edit{display:flex;flex-wrap:wrap;justify-content:space-around}
+.cart .label{position:relative}
+.demo{position:absolute;bottom:50px;right:6px;padding:5px 9px;border:3px solid #1b1130;border-radius:20px;background:var(--coin);color:#1b1130;font:700 12px/1 var(--body);text-transform:uppercase;letter-spacing:.04em}
 .edit .del{background:none;border:0;color:var(--mute);padding:10px 6px;font-size:13px}
 select,dialog input{font:500 14px/1.2 var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:42px}
 dialog label{display:block;margin-bottom:14px;color:var(--mute)}dialog input{font-size:16px;margin-top:6px;background:var(--bg)}
@@ -82,7 +84,7 @@ h2{font-size:17px;margin:0 0 6px}
     <div id="carts"></div>
   </div>
   <section class="help">
-    <p id="getApp" hidden><a class="btn">Get the Android app</a></p>
+    <p id="getApp" style="margin-bottom:22px" hidden><a class="btn">Get the Android app</a></p>
     <h2>Getting games</h2>
     <p>The 60 built-in games are ready to play. The built-in games are new; each era is that of the classic style it is based on. Add your own from the My games tab, where you can also name each one and choose its genre. For more, add free homebrew games made by hobbyists, or backups of cartridges you own:</p>
     <p><a href="https://hh.gbdev.io/" target="_blank" rel="noopener">Homebrew Hub</a> <a href="https://itch.io/games/tag-nes-rom" target="_blank" rel="noopener">NES games on itch.io</a> <a href="https://itch.io/games/tag-gameboy-rom" target="_blank" rel="noopener">Game Boy games on itch.io</a></p>
@@ -198,7 +200,7 @@ dialog div{display:flex;gap:10px;justify-content:flex-end}
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const SYS = { nes:{label:'NES',shade:['#e0484f','#6a1a30']}, gb:{label:'GAME BOY',shade:['#8fae3b','#2f4a12']}, gbc:{label:'GB COLOR',shade:['#7b63d6','#2a1a6a']}, own:{label:'BUILT IN'} };
+const SYS = { nes:{label:'NES',shade:['#e0484f','#6a1a30']}, gb:{label:'GAME BOY',shade:['#8fae3b','#2f4a12']}, gbc:{label:'GB COLOR',shade:['#7b63d6','#2a1a6a']}, own:{label:'BUILT IN'}, zip:{label:'RETRO GAME'} };
 
 /* ---------- storage: IndexedDB, falling back to memory ---------- */
 const memory = { games:new Map(), states:new Map(), sram:new Map() };
@@ -242,6 +244,8 @@ function hash(bytes) {
 // Older zips store accented names in the DOS character set
 const DOS = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑ';
 const fixName = n => /[\x80-\x9f]/.test(n) ? n.replace(/[\x80-\xa5]/g, c => DOS[c.charCodeAt(0) - 128]) : n;
+// every game file inside a zip, as [name, bytes]
+const unzipGames = bytes => Object.entries(fflate.unzipSync(bytes)).map(([path, b]) => [fixName(path.split('/').pop()), b]).filter(([n, b]) => identify(n, b));
 async function addFiles(list) {
   let added = 0; const bad = [], wont = [];
   for (const file of list) {
@@ -254,7 +258,7 @@ async function addFiles(list) {
         if (!system) continue;
         const id = hash(bytes);
         const title = splitName(name.replace(/\.(nes|gb|gbc)$/i, ''))[0] || name;
-        await db('games', 'put', id, { ...await db('games', 'get', id), id, system, name:title, renamed:false, bytes, added:Date.now() });
+        await db('games', 'put', id, { ...await db('games', 'get', id), id, system, name:title, renamed:false, demo:DEMO.test(name) || DEMO.test(file.name), bytes, added:Date.now() });
         if (system === 'nes' && nesProblem(bytes)) wont.push(title);
         found++;
       }
@@ -279,11 +283,11 @@ const repo = GAME_REPO || pagesRepo();
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
 let shared = [];
 // "Super_Tilt_Bro_(E)" -> "Super Tilt Bro"; "Name (Maker)" -> name and maker. Region and version tags are dropped.
-const TAG = /^(E|U|J|W|UE|JU|JUE|EU|US|USA|Europe|Japan|World|Germany|France|Spain|PAL|NTSC|PD|Homebrew|Unl|Beta|Demo|Proto|Rev ?\w+|v ?\d[\w.]*)$/i;
+const TAG = /^((?:[\w. ]+ )?demo|demo [\w. ]+|E|U|J|W|UE|JU|JUE|EU|US|USA|Europe|Japan|World|Germany|France|Spain|PAL|NTSC|PD|Homebrew|Unl|Beta|Demo|Proto|Rev[ .-]?\w+|v ?\d[\w.]*)$/i;
 // Version numbers go ("Spacegulls-1.1", "Air Hockey rev1A"); a sequel number like "Adventure 2" stays
 function plainName(name) {
   let n = name.replace(/_/g, ' ').trim(), was;
-  do { was = n; n = n.replace(/[\s.-]*\b(?:rev(?:ision)?|ver(?:sion)?|v|beta|alpha|rc)[\s.-]*\d[\w.]*$/i, '').replace(/(?:-\s*\d+\.\d[\w.]*|\s\d+\.\d[\w.]*)$/i, '').replace(/[\s.,-]*(?:final|homebrew|rom)$/i, '').trim(); } while (n !== was);
+  do { was = n; n = n.replace(/[\s.-]*\b(?:rev(?:ision)?|ver(?:sion)?|v|beta|alpha|rc)[\s.-]*\d[\w.]*$/i, '').replace(/(?:-\s*\d+\.\d[\w.]*|\s\d+\.\d[\w.]*)$/i, '').replace(/[\s.,-]*(?:final|homebrew|rom|demo)$/i, '').trim(); } while (n !== was);
   if (!/\s/.test(n)) n = n.replace(/-/g, ' ');
   if (n === n.toLowerCase()) n = n.replace(/(^|\s)\S/g, c => c.toUpperCase());
   return n || name;
@@ -293,36 +297,45 @@ function splitName(raw) {
   const name = raw.replace(/_/g, ' ').replace(/\s*[([]([^)\]]*)[)\]]/g, (_, t) => { if (!t.split(',').every(x => TAG.test(x.trim())) && !maker) maker = t.trim(); return ''; }).replace(/\s+/g, ' ').trim();
   return [plainName(name), maker];
 }
+const DEMO = /(^|[^a-z])demo([^a-z]|$)/i;
+let demoList = [];  // names from demos.txt in the shared repo, one on each line
 function readShared(tree) {
   const files = tree.filter(f => f.type === 'blob').map(f => ({ path:f.path, sha:f.sha })), web = path => `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
-  return files.filter(f => /\.(nes|gbc?)$/i.test(f.path)).map(f => {
+  return files.filter(f => /\.(nes|gbc?|zip)$/i.test(f.path) && !f.path.startsWith('app/')).map(f => {
     const [stem, ext] = f.path.match(/^(.*)\.(\w+)$/).slice(1), parts = stem.split('/'), folder = parts.length > 1 ? parts[0].toLowerCase() : '';
     const [name, maker] = splitName(parts.pop()), art = files.find(a => /\.(png|jpe?g|webp)$/i.test(a.path) && a.path.replace(/\.\w+$/, '').toLowerCase() === stem.toLowerCase());
     const genre = CATEGORIES.find(([id, label]) => id === folder || label.toLowerCase() === folder);
-    return { id:'shared-' + f.sha, shared:true, system:ext.toLowerCase(), name:name || stem, maker:maker || '', genre:genre ? genre[0] : '', url:web(f.path), art:art ? web(art.path) : '' };
+    return { id:'shared-' + f.sha, shared:true, system:ext.toLowerCase(), name:name || stem, maker:maker || '', demo:DEMO.test(f.path.split('/').pop()) || demoList.includes((name || stem).toLowerCase()), genre:genre ? genre[0] : '', url:web(f.path), art:art ? web(art.path) : '' };
   });
 }
 async function loadShared() {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return;
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('shelf-shared')); } catch (e) {}
-  if (saved && saved.repo === repo) { shared = readShared(saved.tree); render(); } else saved = null;
+  if (saved && saved.repo === repo) { demoList = saved.demos || []; shared = readShared(saved.tree); render(); } else saved = null;
   if (saved && Date.now() - saved.at < 600000) return;  // GitHub allows 60 checks an hour
   try {
     const r = await fetch(`https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`);
     if (!r.ok) throw new Error('GitHub answered ' + r.status);
     const tree = (await r.json()).tree.map(({ path, sha, type }) => ({ path, sha, type }));
+    const list = tree.some(f => f.path === 'demos.txt') && await fetch(`https://raw.githubusercontent.com/${repo}/HEAD/demos.txt`).then(r => r.ok ? r.text() : '');
+    demoList = (list || '').split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#')).map(l => splitName(l.trim().replace(/\.(nes|gbc?|zip)$/i, ''))[0].toLowerCase());
     shared = readShared(tree); render();
-    try { localStorage.setItem('shelf-shared', JSON.stringify({ repo, tree, at:Date.now() })); } catch (e) {}
+    try { localStorage.setItem('shelf-shared', JSON.stringify({ repo, tree, demos:demoList, at:Date.now() })); } catch (e) {}
   } catch (e) { console.warn('Shared games:', e.message); }  // the last list still shows
 }
 // A shared game is downloaded the first time it is played, then kept for offline play
 async function fetchShared(g) {
   const kept = await db('games', 'get', g.id);
-  if (kept) { g.bytes = kept.bytes; return; }
+  if (kept) { g.bytes = kept.bytes; g.system = kept.system; return; }
   const r = await fetch(g.url).catch(() => null);
   if (!r || !r.ok) throw Object.assign(new Error('download'), { plain:"This game couldn't be downloaded. Check your internet connection and try again." });
   g.bytes = new Uint8Array(await r.arrayBuffer());
+  if (g.system === 'zip') {
+    let found = []; try { found = unzipGames(g.bytes); } catch (e) {}
+    if (!found.length) { g.bytes = null; throw Object.assign(new Error('zip'), { plain:"There's no NES or Game Boy game inside this zip." }); }
+    g.bytes = found[0][1]; g.system = identify(...found[0]);
+  }
   await db('games', 'put', g.id, { ...g }).catch(() => {});
 }
 // A chosen cover is cut to the middle square and kept small
@@ -342,10 +355,16 @@ function cart(g) {
   el.querySelector('.sys').textContent = g.era ? BADGE[g.era] : g.maker ? 'BY ' + g.maker : SYS[g.system].label;
   let art;
   if (g.cover || g.art) {
-    art = new Image(); art.alt = ''; art.src = g.art || g.cover; if (g.art || g.ownCover) art.className = 'photo';
+    art = new Image(); art.alt = ''; if (g.art) {
+      // show the whole picture, with its own corner colour filling any gap
+      art.crossOrigin = 'anonymous'; art.style.objectFit = 'contain';
+      art.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(art, 0, 0, 2, 2, 0, 0, 1, 1); art.style.background = `rgb(${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3)})`; } catch (e) {} };
+    }
+    art.src = g.art || g.cover; if (g.art || g.ownCover) art.className = 'photo';
     art.onerror = () => art.replaceWith(coverFor(g));
   } else art = coverFor(g);
   el.querySelector('.label').prepend(art);
+  if (g.demo) { const tag = document.createElement('span'); tag.className = 'demo'; tag.textContent = 'Demo'; el.querySelector('.label').append(tag); }
   el.querySelector('.play').onclick = () => start(g);
   if (tab !== 'mine') return el;
   const genre = document.createElement('select');
@@ -373,11 +392,13 @@ function cart(g) {
     };
     $('rename').showModal();
   });
+  small(g.demo ? 'Not a demo' : 'Demo', async () => { g.demo = !g.demo; await db('games', 'put', g.id, g); render(); });
   small('Remove', () => {
     $('confirmText').textContent = `Remove ${g.name} and its save state from this browser?`;
     $('remove').onclick = async () => {
       $('confirm').close();
       for (const s of ['games', 'states', 'sram']) await db(s, 'delete', g.id);
+      await db('sram', 'delete', g.id + '-flash');
       render();
     };
     $('confirm').showModal();
@@ -387,7 +408,7 @@ function cart(g) {
 }
 const ERAS = [['', 'Any era'], ['old', 'Pre-70s'], ['70', '70s'], ['80', '80s'], ['90', '90s'], ['00', '2000s+']];
 const BADGE = { old: 'PRE-70s STYLE', 70: '70s STYLE', 80: '80s STYLE', '90': '90s STYLE', '00': '2000s STYLE' };
-const CONSOLE_ERA = { nes: '80', gb: '80', gbc: '90' };  // added games: when the console came out
+const CONSOLE_ERA = { nes: '80', zip: '80', gb: '80', gbc: '90' };  // added games: when the console came out
 let era = '';
 try { era = localStorage.getItem('shelf-era') || ''; } catch (e) {}
 if (!ERAS.some(e => e[0] === era)) era = '';
@@ -567,17 +588,41 @@ function addChips() {
     constructor(nes) {
       super(nes); this.saved = []; this.chrKb = 32; const h = nes.rom.header[6];
       this.oneScreen = (h & 9) === 8; this.flash = (h & 2) !== 0;
+      this.bank = 0; this.step = 0; this.sectors = {}; this.saved = ['bank'];
       if (this.oneScreen) this.mirror = nes.rom.SINGLESCREEN_MIRRORING;
     }
     update() { this.loadRomBank(0, 0x8000); this.loadRomBank(this.nes.rom.romCount - 1, 0xc000); }
     write(a, v) {
       if (a < 0x8000) return super.write(a, v);
-      if (this.flash && a < 0xc000) return;  // self-flashing boards: saving to the cartridge is not supported
-      this.loadRomBank(v & 31, 0x8000);
+      if (this.flash && a < 0xc000) return this.flashWrite((this.bank << 14 | a & 0x3fff) % (this.nes.rom.romCount << 14), v);
+      this.bank = v & 31; this.loadRomBank(this.bank, 0x8000);
       if (!this.nes.rom.vromCount) this.chr8k(v >> 5 & 3);
       if (this.oneScreen) this.setMirror(v & 0x80 ? this.nes.rom.SINGLESCREEN_MIRRORING2 : this.nes.rom.SINGLESCREEN_MIRRORING);
     }
   }
+
+  // These boards save by rewriting their own ROM chip (an SST39SF040): unlock, command, then a byte or a 4 KB erase
+  Object.assign(Unrom512.prototype, {
+    flashWrite(at, v) {
+      const key = at & 0x7fff, s = this.step;
+      if (s === 3) { this.poke(at, v, false); this.step = 0; }                       // program one byte
+      else if (s === 6 && v === 0x30) { for (let i = 0; i < 4096; i++) this.poke((at & ~4095) + i, 255, true); this.step = 0; }
+      else if ((s === 0 || s === 4) && key === 0x5555 && v === 0xaa) this.step = s + 1;
+      else if ((s === 1 || s === 5) && key === 0x2aaa && v === 0x55) this.step = s + 1;
+      else if (s === 2 && key === 0x5555) this.step = v === 0xa0 ? 3 : v === 0x80 ? 4 : 0;
+      else this.step = 0;
+    },
+    poke(at, v, erase) {
+      const rom = this.nes.rom, bank = at >> 14, i = at & 0x3fff, page = rom.rom[bank];
+      page[i] = erase ? v : page[i] & v;
+      if (bank === this.bank) this.nes.cpu.mem[0x8000 + i] = page[i];
+      if (bank === rom.romCount - 1) this.nes.cpu.mem[0xc000 + i] = page[i];
+      this.sectors[at >> 12] = true; this.flashed = true;
+    },
+    // what has been rewritten, to keep between visits
+    getFlash() { const out = {}; for (const s in this.sectors) out[s] = Uint8Array.from(this.nes.rom.rom[s >> 2].slice((s & 3) * 4096, (s & 3) * 4096 + 4096)); return out; },
+    setFlash(all) { for (const s in all) all[s].forEach((v, i) => this.poke(s * 4096 + i, v, true)); this.flashed = false; }
+  });
 
   // https://www.nesdev.org/wiki/Action_53_mapper
   class Action53 extends Chip {
@@ -654,7 +699,7 @@ function nesCore(game) {
     if (((w - r) & 16383) > 6000) r = (w - 2048) & 16383;
   }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
-  async function flush() { if (dirty) { dirty = false; await db('sram', 'put', game.id, sram.slice()); } }
+  async function flush() { if (dirty) { dirty = false; await db('sram', 'put', game.id, sram.slice()); } const m = nes.mmap; if (m && m.flashed) { m.flashed = false; await db('sram', 'put', game.id + '-flash', m.getFlash()); } }
   async function boot() {
     const problem = nesProblem(game.bytes);
     if (problem) throw Object.assign(new Error('rom'), { plain:problem });
@@ -662,6 +707,8 @@ function nesCore(game) {
     const saved = await db('sram', 'get', game.id);
     sram = saved ? saved.slice() : new Uint8Array(0x2000);
     if (saved) for (let i = 0; i < 0x2000; i++) nes.cpu.mem[0x6000 + i] = saved[i];
+    const flash = nes.mmap.setFlash && await db('sram', 'get', game.id + '-flash');
+    if (flash) nes.mmap.setFlash(flash);
   }
   return {
     canvas,
@@ -1505,7 +1552,7 @@ function coverFor(g) {
 // A game with no picture yet gets its name as a logo, over a little cartridge
 function titleCard(g) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 400; cv.className = 'photo';
-  const c = cv.getContext('2d'), ink = '#1b1130', [bg, ray, rim] = { nes:['#e8404f','#f05a66','#8a1628'], gb:['#7fae3a','#92c04c','#2f5a1a'], gbc:['#6a52d8','#7d66e4','#2f1f8a'] }[g.system];
+  const c = cv.getContext('2d'), ink = '#1b1130', [bg, ray, rim] = { nes:['#e8404f','#f05a66','#8a1628'], gb:['#7fae3a','#92c04c','#2f5a1a'], gbc:['#6a52d8','#7d66e4','#2f1f8a'], zip:['#e8404f','#f05a66','#8a1628'] }[g.system];
   c.fillStyle = bg; c.fillRect(0, 0, 400, 400); c.fillStyle = ray;
   for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; c.beginPath(); c.moveTo(200, 290); c.lineTo(200 + 640 * Math.cos(a), 290 + 640 * Math.sin(a)); c.lineTo(200 + 640 * Math.cos(a + .224), 290 + 640 * Math.sin(a + .224)); c.fill(); }
   c.lineJoin = 'round'; c.lineWidth = 9; c.strokeStyle = ink;

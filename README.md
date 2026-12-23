@@ -12,11 +12,16 @@ A shelf of 60 original retro-style games, plus NES and Game Boy games added here
 3. Commit. Players see it the next time they open the shelf, usually within 10 minutes.
 
 Name files like `Game Name (Maker).nes`. The maker shows as the credit.
-`.nes`, `.gb` and `.gbc` files work; unzip `.zip` files first. Delete a file to
+`.nes`, `.gb`, `.gbc` and `.zip` files work. Delete a file to
 take a game down.
 
 For a cover, upload a picture (`.png`, `.jpg` or `.webp`) to the same folder with
 the same name as the game, such as `Game Name (Maker).jpg`. Square works best.
+
+## Label a demo
+
+A game with "demo" in its file name gets a DEMO label by itself. To label any
+other game, add its name on a new line in `demos.txt`.
 
 ## Only add games you may share
 
