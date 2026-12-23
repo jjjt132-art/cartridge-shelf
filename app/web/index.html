@@ -154,7 +154,7 @@ h2{font-size:17px;margin:0 0 6px}
 @media (orientation:landscape) and (pointer:coarse){#note{max-width:min(90%,calc((100vh - 12px)*1.11 - 16px));bottom:16px}}
 #remote,#keys{display:none}
 .tv #keys{display:grid;grid-template-columns:auto auto;gap:9px 12px;position:absolute;left:36px;bottom:40px;margin:0;color:var(--mute);font-size:14px;line-height:1.1}.tv #keys b{color:var(--coin);font-weight:500}
-.tvonly{display:none}.tv .tvonly{display:block}#pressSelect{grid-column:1/-1}#pad{width:330px;max-width:100%;height:auto}#pad text{font:500 11px var(--body);fill:var(--ink)}#pad .b{fill:#3a345e}#pad .k{fill:var(--coin)}#pad .d{fill:#1b1500}
+.tvonly{display:none}.tv .tvonly{display:block}.tv .options .full{grid-column:1/-1}#pad{width:330px;max-width:100%;height:auto}#pad text{font:500 11px var(--body);fill:var(--ink)}#pad .b{fill:#3a345e}#pad .k{fill:var(--coin)}#pad .d{fill:#1b1500}
 .tv #player{grid-template:"screen" minmax(0,1fr) / minmax(0,1fr);padding:0;gap:0}
 .tv #stage{border-radius:0}.tv #left,.tv #right{display:none}
 .tv #note{bottom:34px;max-width:86%;padding:10px 18px;font-size:18px}
@@ -186,6 +186,7 @@ h2{font-size:17px;margin:0 0 6px}
       <button id="fast" aria-pressed="false">2× speed</button>
       <button id="mute" aria-pressed="false">Mute</button>
       <button id="grip" class="tvonly">Hold remote sideways</button>
+      <button id="auto" class="tvonly">Auto-fire: on</button>
       <button id="reset">Restart</button>
       <button id="pressSelect" class="tvonly" hidden>Press Select</button>
       <button id="full">Full screen</button>
@@ -3391,6 +3392,7 @@ function ownCore(def) {
       if (down) tap[k] = true;
       if (down && (k === 'START' || k === 'A') && (g.mode === 'title' || (g.mode === 'over' && g.t > 40))) { g = fresh('play'); tap = {}; }
     },
+    mode: () => g.mode,
     async getState() { return JSON.stringify(g); },
     async setState(v) { g = JSON.parse(v); draw(); },
     setSpeed(x) { speed = x; },
@@ -3456,6 +3458,7 @@ function start(game) {
   say('Loading…', true);
   $('fast').setAttribute('aria-pressed', 'false'); $('mute').setAttribute('aria-pressed', 'false');
   running = false; current = game; padRest = true;
+  if (TV) { auto = autoFor(game); showGrip(); }
   goSideways();
   sync();
   guard(async () => {
@@ -3465,6 +3468,7 @@ function start(game) {
     core = c;
     c.setMuted(false); c.setSpeed(1);
     say('');
+    if (TV && auto && !usingPad) say('Auto-fire is on, so just steer.');
     await sync();
   }, "That game didn't start. The file may be damaged or unsupported. Open Menu, then go back to the shelf.");
 }
@@ -3543,10 +3547,50 @@ function remoteKey(e) {
   const k = REMOTE[REMOTE_NAMES[e.key] || e.keyCode];
   return sideways && !$('player').hidden && TURNED[k] || k;
 }
+/* Fire remotes report one button at a time: pressing the ring lets go of A, and the other way round.
+   When one of the pair takes over from the other like that, both stay pressed. */
+const SWAP = 50, isDir = k => /^(UP|DOWN|LEFT|RIGHT)$/.test(k), pair = (a, b) => isDir(a) !== isDir(b) && [a, b].every(k => isDir(k) || k === 'A' || k === 'B');
+let pressed = {}, letGo = {}, carried = {};  // key -> time it went down, timer that releases it, key it is kept down by
+function remoteDown(k) {
+  if (k in letGo) { clearTimeout(letGo[k]); delete letGo[k]; setKey(k, 'remote', false); }
+  const wasHeld = k in carried; delete carried[k];
+  pressed[k] = performance.now();
+  if (!wasHeld) {
+    for (const x in letGo) if (pair(x, k)) { clearTimeout(letGo[x]); delete letGo[x]; carried[x] = k; }
+    for (const x in carried) if (pair(x, k)) carried[x] = k;
+  }
+  setKey(k, 'remote', true);
+}
+function remoteUp(k) {
+  if (!(k in pressed)) return;
+  delete pressed[k];
+  const by = Object.keys(pressed).find(x => pair(x, k) && performance.now() - pressed[x] < SWAP);
+  if (by) { carried[k] = by; return; }
+  letGo[k] = setTimeout(() => {
+    delete letGo[k]; setKey(k, 'remote', false);
+    for (const x in carried) if (carried[x] === k) { delete carried[x]; setKey(x, 'remote', false); }
+  }, SWAP);
+}
+function remoteClear() { for (const k in letGo) clearTimeout(letGo[k]); pressed = {}; letGo = {}; carried = {}; }
+/* Auto-fire: on from the start in games where shooting all the time does no harm. Console games can turn it on. */
+const SHOOTERS = [salvage, moths, drift, towerGuard, tank, canyon, bugs, subs, rim, split];
+let auto = false, usingPad = false, beat = 0;
+function autoFor(g) {
+  let v = null; try { v = localStorage.getItem('tv-auto-' + g.id); } catch (e) {}
+  return v ? v === 'on' : SHOOTERS.includes(g);
+}
+function autoFire() {
+  if (!core || !running) return;
+  const own = current.system === 'own', on = auto && !usingPad && (!own || core.mode() === 'play');
+  setKey('A', 'auto', on && (own || ++beat % 4 < 2));
+}
 function showGrip() {  // keep in step with TURNED
   $('grip').textContent = sideways ? 'Hold remote upright' : 'Hold remote sideways';
-  $('pressSelect').hidden = !sideways;
+  $('pressSelect').hidden = !sideways; $('auto').hidden = !current || current.system === 'own' && !SHOOTERS.includes(current); $('auto').textContent = 'Auto-fire: ' + (auto ? 'on' : 'off');
+  // a button left alone on its row gets the full width
+  const small = [...document.querySelectorAll('.options button:not(.wide,.back)')].filter(b => !b.hidden); small.forEach((b, i) => b.classList.toggle('full', small.length % 2 === 1 && i === small.length - 1));
   const keys = sideways ? [['Play', 'A'], ['Rewind', 'B'], ['Forward', 'Start'], ['Back', 'Menu']] : [['Select', 'A'], ['Rewind', 'B'], ['Play', 'Start'], ['Back', 'Menu']];
+  if (auto) keys.push(['Auto-fire', 'On']);
   $('keys').innerHTML = keys.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('');
   $('remote').innerHTML = (sideways ? `<svg id="pad" viewBox="0 0 330 84" role="img" aria-label="The remote on its side, ring to the left"><rect x="1" y="4" width="328" height="76" rx="12" fill="#0c0a1a" stroke="#a7a0c8"/><circle class="b" cx="54" cy="42" r="31"/><circle cx="54" cy="42" r="17" fill="#0c0a1a"/><text x="54" y="46" text-anchor="middle">Move</text>
     <circle class="b" cx="138" cy="18" r="9"/><circle class="b" cx="138" cy="42" r="9"/><circle class="k" cx="138" cy="66" r="9"/><circle class="k" cx="172" cy="18" r="9"/><circle class="k" cx="172" cy="42" r="9"/><circle class="k" cx="172" cy="66" r="9"/>
@@ -3585,6 +3629,7 @@ const press = () => { keepSpot(); if (spots().includes(document.activeElement)) 
 if (TV) {
   showGrip();
   $('grip').onclick = () => { sideways = !sideways; try { localStorage.setItem('tv-grip', sideways ? 'side' : 'up'); } catch (e) {} showGrip(); };
+  $('auto').onclick = () => { auto = !auto; try { localStorage.setItem('tv-auto-' + current.id, auto ? 'on' : 'off'); } catch (e) {} showGrip(); };
   $('pressSelect').onclick = async () => { await openMenu(false); setKey('SELECT', 'menu', true); setTimeout(() => setKey('SELECT', 'menu', false), 150); };
   addEventListener('focusin', e => { if (e.target.dataset?.spot) spot = e.target.dataset.spot; });
   $('sub').textContent = 'Arrows to look around, Select to play';
@@ -3599,14 +3644,15 @@ if (TV) {
   let was = {}, since = 0;
   setInterval(() => {
     keepSpot();
-    if (!spots().length) { was = {}; return; }
+    if (!spots().length) { was = {}; autoFire(); return; }
+    remoteClear();
     let p; try { p = [...navigator.getGamepads()].find(Boolean); } catch (e) {}
     if (!p) return;
     const b = i => !!p.buttons[i]?.pressed;
     if (padRest) { if (p.buttons.some(x => x.pressed)) return; padRest = false; }
     const now = { UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5, A:b(0), B:b(1) };
     for (const d of ['UP', 'DOWN', 'LEFT', 'RIGHT']) if (now[d] && (!was[d] || performance.now() - since > 380)) { since = performance.now() - (was[d] ? 260 : 0); move(d); break; }
-    if (now.A && !was.A) press(); else if (now.B && !was.B) { padRest = true; window.appBack(); }
+    if (now.A && !was.A) { usingPad = true; press(); } else if (now.B && !was.B) { padRest = true; window.appBack(); }
     was = now;
   }, 40);
   for (const type of ['keydown', 'keyup']) addEventListener(type, e => {
@@ -3614,7 +3660,8 @@ if (TV) {
     const k = remoteKey(e);
     if (!k) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (!spots().length) { if (!e.repeat && !$('player').hidden) setKey(k, 'remote' + k, type === 'keydown'); return; }
+    usingPad = false;
+    if (!spots().length) { if (!e.repeat && !$('player').hidden) type === 'keydown' ? remoteDown(k) : remoteUp(k); return; }
     if (type === 'keyup') return;
     if (k === 'A') { if (!e.repeat) press(); } else if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) move(k); else if (k === 'START' && !sideways && !$('player').hidden && !e.repeat) openMenu(false);
   }, true);
@@ -3674,6 +3721,7 @@ function pollGamepad() {
   const p = [...pads].find(Boolean);
   if (!p) return;
   const b = i => !!p.buttons[i]?.pressed;
+  if (p.buttons.some(x => x.pressed)) usingPad = true;
   if (padRest) { if (p.buttons.some(x => x.pressed)) return; padRest = false; }
   if (TV && b(8) && b(9)) return openMenu(true);
   const map = { A:b(0) || b(1), B:b(2) || b(3), SELECT:b(8), START:b(9), UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5 };
