@@ -18,6 +18,10 @@ Players see changes the next time they open the shelf, usually within 10 minutes
 For a cover, upload a picture (`.png`, `.jpg` or `.webp`) to the same folder with
 the same name as the game, such as `Game Name (Maker).jpg`. Square works best.
 
+## Choose the Top picks
+
+Edit `picks.txt`: one game name on each line. They show on the home screen in that order.
+
 ## Label a demo
 
 A game with "demo" in its file name gets a DEMO label by itself. To label any

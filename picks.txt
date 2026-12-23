@@ -1,0 +1,7 @@
+# The Top picks row on the home screen: one game name on each line, in order.
+# The first five that are on the shelf are shown.
+Barrel Climb
+Star Salvage
+Bubble Burst
+Sea Battle
+Light From Within

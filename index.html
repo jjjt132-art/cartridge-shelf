@@ -29,9 +29,55 @@ a{color:var(--coin)}
 <body>
 
 <style>
-#shelf{max-width:880px;margin:0 auto;padding:28px 16px 48px;display:flex;flex-direction:column;gap:26px}
-h1{font:400 clamp(20px,6vw,34px)/1.4 var(--pixel);margin:0;text-shadow:3px 3px 0 var(--nes)}
-.sub{color:var(--mute);margin:8px 0 0}
+#shelf{max-width:1080px;margin:0 auto;padding:24px 20px 110px;display:flex;flex-direction:column;gap:22px}
+h1{font:700 28px/1.2 var(--body);letter-spacing:-.01em;margin:0}
+.logo{display:block;image-rendering:pixelated;aspect-ratio:126/46}
+#home,#browse{display:flex;flex-direction:column;gap:44px}#browse{gap:18px}
+#hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding:26px 0 0}
+#hero .logo{width:min(252px,72vw);height:auto}
+#sub{margin:0;color:var(--mute);font-size:17px}
+.acts{display:flex;gap:10px}.acts button{padding:14px 20px;font-size:15px;border-radius:24px}
+.main{background:var(--coin);border-color:var(--coin);color:#1b1500;font-weight:700}
+#rows{display:flex;flex-direction:column;gap:44px}
+.row header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.row h2{font-size:21px;line-height:1.2;letter-spacing:-.01em;margin:0}.row header p{margin:4px 0 0;color:var(--mute);font-size:14px;line-height:1.4}
+.all{flex:none;background:none;border:0;padding:8px 0;color:var(--coin);font-weight:500}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -20px;padding:4px 20px;scroll-padding:20px}
+.strip::-webkit-scrollbar{display:none}
+.strip>*{flex:0 0 148px;min-width:0;scroll-snap-align:start}.strip .label{min-width:0;width:100%}
+.more{align-self:flex-start;width:148px;aspect-ratio:1;border-radius:12px;color:var(--coin);font-weight:500;font-size:15px;line-height:1.4;padding:12px}
+.note{padding:22px;background:var(--panel);border-radius:16px}.note p{max-width:62ch}
+.note h2{font-size:19px;margin:0 0 6px}.note p{margin:0;color:var(--mute);font-size:15px;line-height:1.55}
+.note .chips{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:10px 14px;font-size:14px;border-radius:22px}
+.strip .play,.strip .cart{gap:0}
+.strip .cart .play{padding:0;background:none;color:var(--ink);box-shadow:none;border-radius:12px}
+.strip .cart .label{background:none;margin:0;border-radius:0;overflow:visible}
+.strip .cart canvas,.strip .cart img{border-radius:12px}
+.strip .cart .name{padding:9px 2px 0;font-size:15px;font-weight:500}.strip .cart .sys{padding:3px 2px 0}
+.strip .demo{bottom:auto;top:8px;right:8px}
+#top{display:contents}#brand,#top>.tvonly{display:none}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#1c1833;border-top:1px solid var(--line)}
+#nav button{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;border-radius:10px;padding:8px 4px;font-size:12px;color:var(--mute)}
+#nav svg{width:22px;height:22px;fill:currentColor}#nav [aria-current]{color:var(--coin)}
+.title{display:flex;align-items:baseline;justify-content:space-between}#count{margin:0;color:var(--mute);font-size:14px}
+#bar{display:flex;gap:10px}
+#search{flex:1;min-width:0;font:400 16px/1.2 var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:12px 18px;appearance:none;-webkit-appearance:none}
+#search::placeholder{color:var(--mute)}#search:focus-visible{outline:3px solid var(--coin);outline-offset:1px}
+#filterBtn{border-radius:22px}#filterBtn.on{border-color:var(--coin);color:var(--coin)}
+#filters{display:flex;flex-direction:column;gap:14px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#filters h2{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 8px}#filters button{background:var(--bg);padding:9px 13px}#filters button[aria-pressed="true"]{background:var(--coin)}
+@media (min-width:760px){
+  #shelf{padding:18px 28px 60px}
+  #top{display:flex;align-items:center;gap:20px}
+  #brand{display:block;background:none;border:0;padding:0;margin-right:auto}#brand .logo{width:126px;height:auto}
+  #nav{position:static;order:2;padding:0;background:none;border:0;gap:6px;justify-content:flex-end}
+  #nav button{flex:none;max-width:none;flex-direction:row;gap:8px;font-size:15px;padding:10px 14px}#nav svg{width:18px;height:18px}
+  [data-view=home] #brand{visibility:hidden}
+  #hero{padding:0}#hero .logo{width:315px}
+  .strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;overflow:visible;margin:0;padding:0}
+  .strip .more{display:none}
+}
 .drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--panel)}
 .drop.over{border-color:var(--coin)}
 .drop strong{display:block;font-size:18px;color:var(--coin)}
@@ -47,15 +93,14 @@ h1{font:400 clamp(20px,6vw,34px)/1.4 var(--pixel);margin:0;text-shadow:3px 3px 0
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
 .empty{color:var(--mute);margin:0}
 #update{width:100%;padding:14px;margin:0 0 4px;background:var(--coin);border-color:var(--coin);color:#1b1500}
-#ages{display:flex;flex-wrap:wrap;gap:8px;margin-top:-12px}
-#ages button{padding:7px 12px;font-size:13px;border-radius:22px}
+
 .cart{display:flex;flex-direction:column;gap:6px}
 .cart .play{display:flex;flex-direction:column;text-align:left;width:100%;padding:9px;background:#b9b6c6;color:#1d1a2e;border:0;border-radius:6px 6px 14px 14px;box-shadow:inset 0 -14px 0 #8f8ca0}
 .cart .label{display:flex;flex-direction:column;margin-bottom:14px;border-radius:5px;background:#0c0a1a;color:#fff;overflow:hidden;flex:1;min-height:0}
 .cart canvas,.cart img{display:block;flex:none;aspect-ratio:1;height:auto;width:100%;object-fit:cover;image-rendering:pixelated}
 .cart .photo{image-rendering:auto}
 .cart .name{font-weight:700;font-size:14px;line-height:1.2;padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cart .sys{font:400 7px/1 var(--pixel);color:var(--mute);padding:5px 8px 7px}
+.cart .sys{font:400 13px/1.2 var(--body);color:var(--mute);padding:3px 8px 8px}
 .edit{display:flex;flex-wrap:wrap;justify-content:space-around}
 .cart .label{position:relative}
 .demo{position:absolute;bottom:50px;right:6px;padding:5px 9px;border:3px solid #1b1130;border-radius:20px;background:var(--coin);color:#1b1130;font:700 12px/1 var(--body);text-transform:uppercase;letter-spacing:.04em}
@@ -70,37 +115,56 @@ h2{font-size:17px;margin:0 0 6px}
 /* TV app: seen from the sofa and driven by a remote. Edges stay clear, as some TVs trim them. */
 .tv{overflow:hidden}.tv body{overflow:auto;scrollbar-width:none;cursor:none}
 .tv body::-webkit-scrollbar{display:none}
-.tv #shelf{max-width:none;padding:28px 48px 60px;gap:20px}
-.tv h1{font-size:24px;line-height:1.2}.tv h1,#gripShelf{white-space:nowrap;flex:none}.tv header{display:flex;align-items:center;justify-content:space-between;gap:24px}.tv .sub{margin:0 0 0 auto;font-size:14px}
-.tv #tabs,.tv #ages{position:static;margin:0 -10px;padding:5px 10px}.tv #tabs{gap:10px}.tv #ages{margin-top:-14px}
+.tv #shelf{max-width:none;padding:26px 48px 60px;gap:20px}
+.tv #top>.tvonly{display:block;order:3}.tv #gripShelf{white-space:nowrap;font-size:13px}
+.tv #home,.tv #rows{gap:34px}
+.tv [data-view=home] #brand{visibility:visible}.tv #hero{flex-direction:row;text-align:left;gap:28px;padding:0}.tv #hero h1{display:none}.tv #sub{margin-right:auto;font-size:20px;color:var(--ink)}
+.tv #tabs{position:static;margin:0 -10px;padding:9px 10px;gap:10px}
+.tv #search{display:none}.tv #browse{position:relative}.tv #bar{position:absolute;right:0;top:0}.tv #count{margin-right:120px}
+.tv .strip .cart .name{font-size:16px}.tv .strip .play:focus img,.tv .strip .play:focus canvas{outline:4px solid var(--coin);outline-offset:3px}.tv .strip .play:focus{outline:0}
 .tv .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
-.tv .cart .name{font-size:16px}.tv .cart .sys{font-size:8px}
+.tv .cart .name{font-size:16px}.tv .cart .sys{font-size:14px}
 .tv button{transition:transform .12s}.tv button:focus{outline:4px solid var(--coin);outline-offset:3px}
 .tv .cart .play:focus{transform:scale(1.07)}
 .tv .drop,.tv .help,.tv .edit,.tv .cart select{display:none!important}
 </style>
 <main id="shelf">
-  <header>
-    <h1>Cartridge Shelf</h1>
-    <p class="sub" id="sub">NES, Game Boy and Game Boy Color, in your browser.</p>
+  <header id="top">
+    <button id="brand" aria-label="Cartridge Shelf, home"><img alt="" class="logo"></button>
+    <nav id="nav" aria-label="Main"></nav>
     <button id="gripShelf" class="tvonly"></button>
   </header>
   <button id="update" hidden>New version ready. <b>Tap to update</b></button>
-  <div id="tabs" role="tablist" aria-label="Game categories"></div>
-  <div id="ages" role="group" aria-label="Era"></div>
-  <div id="panel" role="tabpanel">
-    <label class="drop" id="drop" hidden>
-      <strong>Add games</strong>
-      <span>Choose or drop .nes, .gb, .gbc or .zip files</span>
-      <input type="file" id="files" multiple>
-    </label>
-    <p id="msg" role="status"></p>
-    <div id="carts"></div>
+  <div id="home">
+    <div id="hero">
+      <h1><img alt="Cartridge Shelf" class="logo"></h1>
+      <p id="sub">Retro games, ready to play.</p>
+      <div class="acts"><button id="browseAll" class="main">Browse games</button><button id="surprise">Surprise me</button></div>
+    </div>
+    <div id="rows"></div>
   </div>
-  <section class="help">
+  <div id="browse" hidden>
+    <div class="title"><h1 id="viewTitle">Games</h1><p id="count" role="status"></p></div>
+    <div id="bar">
+      <input type="search" id="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search">
+      <button id="filterBtn" aria-expanded="false" aria-controls="filters">Filters</button>
+    </div>
+    <div id="filters" hidden></div>
+    <div id="tabs" role="tablist" aria-label="Genres"></div>
+    <div id="panel" role="tabpanel">
+      <label class="drop" id="drop" hidden>
+        <strong>Add games</strong>
+        <span>Choose or drop .nes, .gb, .gbc or .zip files</span>
+        <input type="file" id="files" multiple>
+      </label>
+      <p id="msg" role="status"></p>
+      <div id="carts"></div>
+    </div>
+  </div>
+  <section class="help" id="help">
     <p id="getApp" style="margin-bottom:22px" hidden><a class="btn">Get the Android app</a></p>
     <h2>Getting games</h2>
-    <p>The 60 built-in games are ready to play. The built-in games are new; each era is that of the classic style it is based on. Add your own from the My games tab, where you can also name each one and choose its genre. For more, add free homebrew games made by hobbyists, or backups of cartridges you own:</p>
+    <p>Add your own under My games, where you can also name each one and choose its genre. Good places to look are free homebrew games made by hobbyists, or backups of cartridges you own:</p>
     <p><a href="https://hh.gbdev.io/" target="_blank" rel="noopener">Homebrew Hub</a> <a href="https://itch.io/games/tag-nes-rom" target="_blank" rel="noopener">NES games on itch.io</a> <a href="https://itch.io/games/tag-gameboy-rom" target="_blank" rel="noopener">Game Boy games on itch.io</a></p>
     <p id="where">Games and saves stay in this browser only. Clearing site data removes them, so keep your original files.</p>
     <h2>Controls</h2>
@@ -6714,7 +6778,7 @@ const $ = id => document.getElementById(id);
 // Set by the TV app before the page loads
 const TV = !!window.SHELF_TV;
 if (TV) document.documentElement.classList.add('tv');
-const SYS = { nes:{label:'NES',shade:['#e0484f','#6a1a30']}, gb:{label:'GAME BOY',shade:['#8fae3b','#2f4a12']}, gbc:{label:'GB COLOR',shade:['#7b63d6','#2a1a6a']}, own:{label:'BUILT IN'}, zip:{label:'RETRO GAME'} };
+const SYS = { nes:{label:'NES',shade:['#e0484f','#6a1a30']}, gb:{label:'Game Boy',shade:['#8fae3b','#2f4a12']}, gbc:{label:'Game Boy Color',shade:['#7b63d6','#2a1a6a']}, own:{label:'Built in'}, zip:{label:'Retro game'} };
 
 /* ---------- storage: IndexedDB, falling back to memory ---------- */
 const memory = { games:new Map(), states:new Map(), sram:new Map() };
@@ -6783,16 +6847,15 @@ async function addFiles(list) {
   $('msg').textContent = (added ? `Added ${added} ${added === 1 ? 'game' : 'games'}. Pick a genre below to file ${added === 1 ? 'it' : 'them'} in a tab. ` : '') +
     (wont.length ? `${wont.join(', ')} won't run here: open it to see why. ` : '') +
     (bad.length ? `Couldn't read ${bad.join(', ')}. Use a .nes, .gb or .gbc file, or a zip holding one.` : '');
-  tab = 'mine';
-  render();  // the era filter never applies to this tab
+  view = 'mine';
+  render();
 }
-let tab = 'all';
-try { tab = localStorage.getItem('shelf-tab') || 'all'; } catch (e) {}
+let view = 'home', tab = 'all', query = '', kind = '', sort = '';  // the shelf always opens on Home
 /* ---------- games shared by the owner ----------
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
    and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
-const PAGE_VERSION = 11;
+const PAGE_VERSION = 12;
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
@@ -6815,6 +6878,8 @@ function splitName(raw) {
   return [plainName(name), maker];
 }
 const DEMO = /(^|[^a-z])demo([^a-z]|$)/i;
+let addedOn = {};  // when each shared game arrived, from added.json
+let picks = ['Barrel Climb', 'Star Salvage', 'Bubble Burst', 'Sea Battle', 'Light From Within'];  // picks.txt in the shared repo replaces these
 let demoList = [];  // names from demos.txt in the shared repo, one on each line
 function readShared(tree) {
   const files = tree.filter(f => f.type === 'blob').map(f => ({ path:f.path, sha:f.sha })), web = path => `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
@@ -6822,23 +6887,27 @@ function readShared(tree) {
     const [stem, ext] = f.path.match(/^(.*)\.(\w+)$/).slice(1), parts = stem.split('/'), folder = parts.length > 1 ? parts[0].toLowerCase() : '';
     const [name, maker] = splitName(parts.pop()), art = files.find(a => /\.(png|jpe?g|webp)$/i.test(a.path) && a.path.replace(/\.\w+$/, '').toLowerCase() === stem.toLowerCase());
     const genre = CATEGORIES.find(([id, label]) => id === folder || label.toLowerCase() === folder);
-    return { id:'shared-' + f.sha, shared:true, system:ext.toLowerCase(), name:name || stem, maker:maker || '', demo:DEMO.test(f.path.split('/').pop()) || demoList.includes((name || stem).toLowerCase()), genre:genre ? genre[0] : '', url:web(f.path), art:art ? web(art.path) : '' };
+    return { id:'shared-' + f.sha, shared:true, system:ext.toLowerCase(), name:name || stem, added:Date.parse(addedOn[f.path]) || 0, maker:maker || '', demo:DEMO.test(f.path.split('/').pop()) || demoList.includes((name || stem).toLowerCase()), genre:genre ? genre[0] : '', url:web(f.path), art:art ? web(art.path) : '' };
   });
 }
 async function loadShared() {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return;
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('shelf-shared')); } catch (e) {}
-  if (saved && saved.repo === repo) { demoList = saved.demos || []; shared = readShared(saved.tree); render(); } else saved = null;
-  if (saved && Date.now() - saved.at < 600000) return;  // GitHub allows 60 checks an hour
+  if (saved && saved.repo === repo) { demoList = saved.demos || []; addedOn = saved.dates || {}; picks = saved.picks || picks; shared = readShared(saved.tree); render(); } else saved = null;
+  if (saved && saved.dates && Date.now() - saved.at < 600000) return;  // GitHub allows 60 checks an hour
   try {
     const r = await fetch(`https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`);
     if (!r.ok) throw new Error('GitHub answered ' + r.status);
     const tree = (await r.json()).tree.map(({ path, sha, type }) => ({ path, sha, type }));
-    const list = tree.some(f => f.path === 'demos.txt') && await fetch(`https://raw.githubusercontent.com/${repo}/HEAD/demos.txt`).then(r => r.ok ? r.text() : '');
-    demoList = (list || '').split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#')).map(l => splitName(l.trim().replace(/\.(nes|gbc?|zip)$/i, ''))[0].toLowerCase());
+    const read = f => tree.some(t => t.path === f) ? fetch(`https://raw.githubusercontent.com/${repo}/HEAD/${f}`).then(r => r.ok ? r.text() : '').catch(() => '') : '';
+    const [demos, dates, best] = await Promise.all([read('demos.txt'), read('added.json'), read('picks.txt')]);
+    const names = t => t.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#')).map(l => splitName(l.trim().replace(/\.(nes|gbc?|zip)$/i, ''))[0]);
+    demoList = names(demos).map(n => n.toLowerCase());
+    try { addedOn = JSON.parse(dates); } catch (e) {}
+    if (names(best).length) picks = names(best);
     shared = readShared(tree); render();
-    try { localStorage.setItem('shelf-shared', JSON.stringify({ repo, tree, demos:demoList, at:Date.now() })); } catch (e) {}
+    try { localStorage.setItem('shelf-shared', JSON.stringify({ repo, tree, demos:demoList, dates:addedOn, picks, at:Date.now() })); } catch (e) {}
   } catch (e) { console.warn('Shared games:', e.message); }  // the last list still shows
 }
 // A shared game is downloaded the first time it is played, then kept for offline play
@@ -6865,11 +6934,11 @@ async function shrink(file) {
     return c.toDataURL('image/jpeg', 0.85);
   } finally { URL.revokeObjectURL(url); }
 }
-function cart(g) {
+function cart(g, place = '') {
   const el = document.createElement('div'); el.className = 'cart';
   el.innerHTML = '<button class="play"><span class="label"><span class="name"></span><span class="sys"></span></span></button>';
   el.querySelector('.name').textContent = g.name;
-  el.querySelector('.sys').textContent = g.era ? BADGE[g.era] : g.maker ? 'BY ' + g.maker : SYS[g.system].label;
+  el.querySelector('.sys').textContent = g.era ? BADGE[g.era] : g.maker ? 'By ' + g.maker : SYS[g.system].label;
   let art;
   if (g.cover || g.art) {
     art = new Image(); art.alt = ''; if (g.art) {
@@ -6882,9 +6951,9 @@ function cart(g) {
   } else art = coverFor(g);
   el.querySelector('.label').prepend(art);
   if (g.demo) { const tag = document.createElement('span'); tag.className = 'demo'; tag.textContent = 'Demo'; el.querySelector('.label').append(tag); }
-  el.querySelector('.play').dataset.spot = 'game ' + g.id;
+  el.querySelector('.play').dataset.spot = 'game ' + place + g.id;
   el.querySelector('.play').onclick = () => start(g);
-  if (tab !== 'mine') return el;
+  if (view !== 'mine') return el;
   const genre = document.createElement('select');
   genre.setAttribute('aria-label', 'Genre for ' + g.name);
   genre.append(new Option('No genre', ''), ...CATEGORIES.map(([id, label]) => new Option(label, id)));
@@ -6925,68 +6994,140 @@ function cart(g) {
   return el;
 }
 const ERAS = [['', 'Any era'], ['old', 'Pre-70s'], ['70', '70s'], ['80', '80s'], ['90', '90s'], ['00', '2000s+']];
-const BADGE = { old: 'PRE-70s STYLE', 70: '70s STYLE', 80: '80s STYLE', '90': '90s STYLE', '00': '2000s STYLE' };
+const BADGE = { old: 'Pre-70s style', 70: '70s style', 80: '80s style', '90': '90s style', '00': '2000s style' };
 const CONSOLE_ERA = { nes: '80', zip: '80', gb: '80', gbc: '90' };  // added games: when the console came out
+const KINDS = [['', 'All games'], ['own', 'Originals'], ['nes', 'NES'], ['gb', 'Game Boy']];
+const SORTS = [['', 'By genre'], ['new', 'Newest first'], ['az', 'A to Z'], ['played', 'Most played']];
+const ABOUT = { shoot:'Dodge, aim and fire.', action:'Run, jump and climb.', arcade:'One more go.', puzzle:'Take your time.', board:'You against the computer.', sports:'Quick matches and high scores.', more:'Everything else.' };
+const NAV = [['home', 'Home', 'M12 3 2 11h3v10h5v-6h4v6h5V11h3z'], ['games', 'Games', 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z'], ['mine', 'My games', 'M5 2h14v20h-3v-4h-2v4h-4v-4H8v4H5zM8 5v7h8V5z']];
 let era = '';
-try { era = localStorage.getItem('shelf-era') || ''; } catch (e) {}
-if (!ERAS.some(e => e[0] === era)) era = '';
-function pickEra(a) {
-  era = a; $('msg').textContent = '';
-  try { localStorage.setItem('shelf-era', a); } catch (e) {}
-  render();
+
+// How often and how lately each game was played, kept on this device
+let plays = {};
+try { plays = JSON.parse(localStorage.getItem('shelf-plays')) || {}; } catch (e) {}
+function countPlay(g) {
+  const p = plays[g.id] || { n:0 }; plays[g.id] = { n:p.n + 1, at:Date.now() };
+  try { localStorage.setItem('shelf-plays', JSON.stringify(plays)); } catch (e) {}
 }
-function pick(id) {
-  tab = id; $('msg').textContent = '';
-  try { localStorage.setItem('shelf-tab', id); } catch (e) {}
-  render();
+
+const scroller = () => TV ? document.body : document.scrollingElement;
+function go(to, change = {}) {
+  view = to;
+  if (change.tab !== undefined) tab = change.tab;
+  if (to === 'games') { era = change.era ?? ''; sort = change.sort ?? ''; kind = change.kind ?? ''; query = ''; $('search').value = ''; $('filters').hidden = !era; }
+  $('msg').textContent = '';
+  render(); scroller().scrollTop = 0;
 }
+const button = (label, act, spot) => { const b = document.createElement('button'); b.textContent = label; b.onclick = act; if (spot) b.dataset.spot = spot; return b; };
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
 async function render() {
   const kept = await db('games', 'getAll'), byName = (a, b) => a.name.localeCompare(b.name);
   const mine = kept.filter(g => !g.shared).map(g => g.renamed ? g : Object.assign(g, { name:splitName(g.name)[0] || g.name })).sort(byName);
   const given = shared.map(g => Object.assign(g, { cover:(kept.find(k => k.id === g.id) || {}).cover })).sort(byName);
-  const fits = g => !era || (g.era || CONSOLE_ERA[g.system]) === era;
-  const genres = CATEGORIES.map(([id, label, list]) => [id, label, [...list, ...given.filter(g => g.genre === id), ...mine.filter(g => g.genre === id)].filter(fits)]);
-  const loose = given.filter(g => !g.genre && fits(g));
+  const genres = CATEGORIES.map(([id, label, list]) => [id, label, [...list, ...given.filter(g => g.genre === id), ...mine.filter(g => g.genre === id)]]);
+  const loose = [...given, ...mine].filter(g => !genres.some(c => c[0] === g.genre));
   if (loose.length) genres.push(['more', 'More', loose]);
-  const groups = [['mine', 'My games', mine], ...genres];
-  if (tab !== 'all' && !groups.some(c => c[0] === tab)) tab = 'all';
-  const tabs = [['all', 'All', [...mine.filter(fits), ...given.filter(fits), ...BUILTINS.filter(fits)]], ...genres, ...TV && !mine.length ? [] : [groups[0]]];
-  $('tabs').replaceChildren(...tabs.map(([id, label, list]) => {
-    const b = document.createElement('button');
+  const every = genres.flatMap(c => c[2]);
+
+  document.body.dataset.view = view;
+  $('home').hidden = view !== 'home'; $('browse').hidden = view === 'home'; $('help').hidden = view === 'games';
+  $('nav').replaceChildren(...NAV.filter(n => n[0] !== 'mine' || !TV).map(([id, label, path]) => {
+    const b = button('', () => go(id, id === 'games' ? { tab:'all' } : {}), 'nav ' + id);
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${path}"/></svg><span>${label}</span>`;
+    if (id === view) b.setAttribute('aria-current', 'page');
+    return b;
+  }));
+  $(view === 'home' ? 'carts' : 'rows').replaceChildren();
+  view === 'home' ? renderHome(genres, given, every) : renderGames(genres, mine, every);
+}
+
+/* ---------- home: rows of five, with a few words in between ---------- */
+function renderHome(genres, given, every) {
+  const row = (id, title, about, list, more) => {
+    const el = make('section', 'row'), head = make('header'), words = make('div');
+    words.append(make('h2', '', title), make('p', '', about)); head.append(words);
+    if (more) { const b = button('View all', more, 'all ' + id); b.className = 'all'; b.setAttribute('aria-label', 'View all: ' + title); head.append(b); }
+    const strip = make('div', 'strip'); strip.dataset.row = id;
+    strip.append(...list.slice(0, 5).map(g => cart(g, id + ' ')));
+    if (more) { const b = button('View all', more); b.className = 'more'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); strip.append(b); }
+    el.append(head, strip); return el;
+  };
+  const note = (title, text, extra) => { const el = make('section', 'note'); el.append(make('h2', '', title), make('p', '', text)); if (extra) el.append(extra); return el; };
+  const chips = (list, act, name) => { const el = make('div', 'chips'); el.append(...list.map(([id, label]) => button(label, () => act(id), name + ' ' + id))); return el; };
+
+  const recent = every.filter(g => plays[g.id]).sort((a, b) => plays[b.id].at - plays[a.id].at);
+  const latest = [...given].sort((a, b) => b.added - a.added);
+  const best = picks.map(n => every.find(g => g.name.toLowerCase() === n.toLowerCase())).filter(Boolean);
+  const own = BUILTINS.length, out = [];
+  if (recent.length) out.push(row('recent', 'Keep playing', 'Your latest games on this device.', recent, recent.length > 5 && (() => go('games', { tab:'all', sort:'played' }))));
+  if (latest.length) out.push(row('new', 'Newly added', 'Fresh on the shelf.', latest, () => go('games', { tab:'all', sort:'new' })));
+  if (best.length) out.push(row('picks', 'Top picks', 'Good places to start.', best));
+  out.push(note(`${own} originals, five eras`, `These ${own} games were made for this shelf, each in the style of its time. Pick an era to look around.`, chips(ERAS.slice(1), id => go('games', { tab:'all', era:id }), 'era')));
+  // each genre leads with its newest added games, then the originals not already shown above
+  const seen = new Set(best.map(g => g.id));
+  const lead = list => { const extra = list.filter(g => g.system !== 'own').sort((a, b) => b.added - a.added).slice(0, 2), rest = list.filter(g => !extra.includes(g)); return [...extra, ...rest.filter(g => !seen.has(g.id)), ...rest.filter(g => seen.has(g.id))]; };
+  const breaks = {
+    1:() => note('Leave whenever you like', TV ? 'Open the menu in any game and choose Save state. Your place is kept for next time.' : 'Open Menu in any game and tap Save state. Your place is kept for next time.'),
+    3:() => note(TV ? 'More room for two thumbs' : 'Better with buttons', TV ? 'The remote works for every game. For the fast ones, connect a Bluetooth controller in the TV settings.' : 'Touch controls are built in. A Bluetooth controller works too: connect it to your phone or computer and start a game.')
+  };
+  genres.forEach(([id, label, list], i) => {
+    out.push(row(id, label, ABOUT[id], lead(list), () => go('games', { tab:id })));
+    if (breaks[i]) out.push(breaks[i]());
+  });
+  if (!TV) out.push(note('Bring your own', 'Add NES and Game Boy files from this device. They stay private to you.', chips([['mine', 'Add games']], () => go('mine'), 'add')));
+  const at = Object.fromEntries([...$('rows').querySelectorAll('.strip')].map(e => [e.dataset.row, e.scrollLeft]));
+  $('rows').replaceChildren(...out);
+  for (const e of $('rows').querySelectorAll('.strip')) if (at[e.dataset.row]) e.scrollLeft = at[e.dataset.row];
+  $('surprise').onclick = () => { const pool = every.filter(g => !plays[g.id]); start((pool.length ? pool : every)[Math.random() * (pool.length || every.length) | 0]); };
+}
+$('browseAll').onclick = () => go('games', { tab:'all' });
+$('browseAll').dataset.spot = 'browse'; $('surprise').dataset.spot = 'surprise';
+$('brand').onclick = () => go('home');
+document.querySelectorAll('.logo').forEach(i => { i.src = 'data:image/png;base64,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'; });
+
+/* ---------- games: the whole shelf, with search and filters ---------- */
+const matches = g => (!era || (g.era || CONSOLE_ERA[g.system]) === era) && (!kind || (kind === 'gb' ? /^gbc?$/ : kind === 'nes' ? /^(nes|zip)$/ : /^own$/).test(g.system)) &&
+  query.toLowerCase().split(/\s+/).every(w => (g.name + ' ' + (g.maker || '')).toLowerCase().includes(w));
+function renderGames(genres, mine, every) {
+  const own = view === 'mine';
+  $('viewTitle').textContent = own ? 'My games' : 'Games';
+  $('bar').hidden = $('tabs').hidden = own; $('drop').hidden = !own;
+  if (own) {
+    $('filters').hidden = true;
+    $('count').textContent = mine.length ? mine.length + (mine.length === 1 ? ' game' : ' games') : '';
+    const grid = make('div', 'grid'); grid.append(...mine.map(g => cart(g)));
+    $('carts').replaceChildren(mine.length ? grid : make('p', 'empty', 'No games of your own yet. Add one above.'));
+    return;
+  }
+  if (tab !== 'all' && !genres.some(c => c[0] === tab)) tab = 'all';
+  $('tabs').replaceChildren(...[['all', 'All', every], ...genres].map(([id, label, list]) => {
+    const b = button(label, () => { tab = id; render(); }, 'tab ' + id);
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === tab));
-    b.textContent = label;
-    const n = document.createElement('small'); n.textContent = list.length; b.append(n);
-    b.dataset.spot = 'tab ' + id;
-    b.onclick = () => pick(id);
+    b.append(make('small', '', String(list.filter(matches).length)));
     return b;
-  }));
-  $('drop').hidden = tab !== 'mine';
-  $('ages').hidden = tab === 'mine';
-  $('ages').replaceChildren(...ERAS.map(([id, label]) => {
-    const b = document.createElement('button');
-    b.textContent = label;
-    b.setAttribute('aria-pressed', String(id === era));
-    b.dataset.spot = 'era ' + id;
-    b.onclick = () => pickEra(id);
-    return b;
-  }));
-  // All lists each game once: filed games sit in their genre, the rest under My games
-  if (tab !== 'mine') groups[0][2] = mine.filter(g => fits(g) && !genres.some(c => c[0] === g.genre));
-  const shown = groups.filter(c => tab === 'all' ? c[2].length : c[0] === tab);
-  $('carts').replaceChildren(...shown.flatMap(([id, label, list]) => {
-    const grid = document.createElement('div'); grid.className = 'grid';
-    grid.append(...list.map(cart));
-    if (tab !== 'all') {
-      if (list.length) return [grid];
-      const p = document.createElement('p'); p.className = 'empty'; p.textContent = id === 'mine' ? 'No games of your own yet. Add one above.' : 'No games from this era here. Try another era or tab.';
-      return [p];
-    }
-    const h = document.createElement('h2'); h.textContent = label;
-    return [h, grid];
   }));
   const active = $('tabs').querySelector('[aria-selected="true"]');
-  if (active) $('tabs').scrollLeft = active.offsetLeft - $('tabs').offsetLeft - 40;
+  $('tabs').scrollLeft = active.offsetLeft - $('tabs').offsetLeft - 40;
+  const set = [era, kind, sort].filter(Boolean).length;
+  $('filterBtn').textContent = set ? `Filters (${set})` : 'Filters'; $('filterBtn').classList.toggle('on', !!set); $('filterBtn').setAttribute('aria-expanded', String(!$('filters').hidden));
+  const group = (title, list, now, act) => { const el = make('div'), c = make('div', 'chips'); c.append(...list.map(([id, label]) => { const b = button(label, () => { act(id); render(); }, title + ' ' + id); b.setAttribute('aria-pressed', String(id === now)); return b; })); el.append(make('h2', '', title), c); return el; };
+  $('filters').replaceChildren(group('Era', ERAS, era, v => era = v), group('Type', KINDS, kind, v => kind = v), group('Sort', SORTS, sort, v => sort = v));
+
+  const list = (tab === 'all' ? every : genres.find(c => c[0] === tab)[2]).filter(matches);
+  $('count').textContent = list.length + (list.length === 1 ? ' game' : ' games');
+  const order = { new:(a, b) => (b.added || 0) - (a.added || 0), az:(a, b) => a.name.localeCompare(b.name), played:(a, b) => (plays[b.id]?.n || 0) - (plays[a.id]?.n || 0) }[sort];
+  const grid = games => { const el = make('div', 'grid'); el.append(...games.map(g => cart(g))); return el; };
+  if (!list.length) {
+    const none = make('p', 'empty', query ? `Nothing called “${query}” here. ` : 'No games match these filters. ');
+    none.append(button('Clear', () => go('games', { tab:'all' }), 'clear')); $('carts').replaceChildren(none);
+  } else if (tab !== 'all' || order || query) $('carts').replaceChildren(grid(order ? [...list].sort(order) : list));
+  else $('carts').replaceChildren(...genres.map(([, label, games]) => [label, games.filter(matches)]).filter(c => c[1].length).flatMap(([label, games]) => [make('h2', '', label), grid(games)]));
 }
+$('filterBtn').dataset.spot = 'filters';
+$('filterBtn').onclick = () => { $('filters').hidden = !$('filters').hidden; $('filterBtn').setAttribute('aria-expanded', String(!$('filters').hidden)); if (TV && !$('filters').hidden) land($('filters').querySelector('button')); };
+let typing = 0;
+$('search').oninput = () => { clearTimeout(typing); typing = setTimeout(() => { query = $('search').value.trim(); render(); }, 150); };
 $('keep').onclick = () => $('confirm').close();
 $('files').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
@@ -9936,8 +10077,9 @@ function goSideways() {
   if (!touch.matches || !$('player').requestFullscreen) return;
   $('player').requestFullscreen().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
 }
+let keepY = 0;  // where the shelf was scrolled to
 function start(game) {
-  unlockAudio();
+  unlockAudio(); countPlay(game); keepY = scroller().scrollTop;
   $('shelf').hidden = true; $('player').hidden = false; $('menu').hidden = true;
   $('title').textContent = game.name;
   say('Loading…', true);
@@ -9965,12 +10107,14 @@ const leave = () => guard(async () => {
   if (core) {
     await core.pause();
     if (current.system !== 'own' && !current.ownCover) try { current.cover = core.canvas.toDataURL(); await db('games', 'put', current.id, current); } catch (e) {}
-    await core.destroy(); core = null; render();
+    await core.destroy(); core = null;
   }
+  await render();
   running = false;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (phoneApp) phoneApp.postMessage('shelf');
   $('player').hidden = true; $('shelf').hidden = false; $('menu').hidden = true; $('turn').hidden = true;
+  scroller().scrollTop = keepY;
   say('');
 }, "Couldn't close the game. Reload the page.");
 $('back').onclick = $('leave').onclick = leave;
@@ -10008,10 +10152,9 @@ document.addEventListener('visibilitychange', () => {
 
 if (phoneApp) {
   $('full').hidden = true;
-  $('sub').textContent = 'NES, Game Boy and Game Boy Color, in your pocket.';
   $('where').textContent = 'Games and saves stay in this app. Uninstalling it or clearing its data removes them, so keep your original files.';
   // Back: game -> menu -> shelf -> close the app
-  window.appBack = () => { if ($('player').hidden) phoneApp.postMessage('exit'); else if ($('menu').hidden) openMenu(true); else leave(); };
+  window.appBack = () => { if ($('player').hidden) view === 'home' ? phoneApp.postMessage('exit') : go('home'); else if ($('menu').hidden) openMenu(true); else leave(); };
   // A newer shelf is on the phone, ready to use
   window.appUpdate = () => { $('update').hidden = false; };
   $('update').onclick = () => { $('update').disabled = true; phoneApp.postMessage('update'); };
@@ -10091,7 +10234,7 @@ function autoFire() {
   setKey('A', 'auto', on && (own || ++beat % 4 < 2));
 }
 function showGrip() {  // keep in step with TURNED
-  $('gripShelf').textContent = sideways ? 'Remote: sideways' : 'Remote: upright'; $('sub').textContent = (sideways ? 'Ring on your left, Play to pick' : 'Rewind and Forward change genre');
+  $('gripShelf').textContent = sideways ? 'Remote: sideways' : 'Remote: upright';
   $('grip').textContent = sideways ? 'Hold remote upright' : 'Hold remote sideways';
   $('pressSelect').hidden = !sideways && !usingPad; $('grip').hidden = usingPad; $('auto').hidden = usingPad || !current || current.system === 'own' && !SHOOTERS.includes(current); $('auto').textContent = 'Auto-fire: ' + (auto ? 'on' : 'off'); $('steady').hidden = usingPad || !canSteady(current); $('steady').textContent = 'Keep moving: ' + (steady ? 'on' : 'off');
   // a button left alone on its row gets the full width
@@ -10108,7 +10251,7 @@ function showGrip() {  // keep in step with TURNED
 let spot = '', moved = 0;
 function spots() {
   const box = $('player').hidden ? $('shelf') : $('menu').hidden ? null : $('menu');
-  return box ? [...box.querySelectorAll('button')].filter(b => b.offsetWidth) : [];
+  return box ? [...box.querySelectorAll('button')].filter(b => b.offsetWidth && b.id !== 'brand') : [];
 }
 /* The page follows the highlight closely, so it never leaves the screen however fast the ring is pressed */
 let goal = 0, gliding = 0, wantX = 0;
@@ -10129,16 +10272,17 @@ function land(b, keepX) {
   if (!gliding) gliding = requestAnimationFrame(glide);
 }
 // Rewind and Fast forward go to the genre before or after
+const topSpot = () => view === 'home' ? $('nav').querySelector('[aria-current]') : $('tabs').querySelector('[aria-selected="true"]');
 function skip(back) {
-  const here = document.activeElement.closest('.grid'), grids = [...$('carts').querySelectorAll('.grid')], i = grids.indexOf(here), to = grids[back ? i - 1 : i + 1];
-  const b = to ? to.querySelector('.play') : back && $('tabs').querySelector('[aria-selected="true"]');
+  const here = document.activeElement.closest('.grid, .strip'), grids = [...$(view === 'home' ? 'rows' : 'carts').querySelectorAll('.grid, .strip')], i = grids.indexOf(here), to = grids[back ? i - 1 : i + 1];
+  const b = to ? to.querySelector('.play') : back && topSpot();
   if (b) land(b);
 }
 // Pages redraw their buttons, so put the highlight back where it was
 function keepSpot() {
   const all = spots();
   if (!all.length || all.includes(document.activeElement)) return;
-  land(all[0].closest('#menu') ? $('resume') : all.find(b => b.dataset.spot === spot) || all.find(b => b.closest('.cart')) || all[0]);
+  land(all[0].closest('#menu') ? $('resume') : all.find(b => b.dataset.spot === spot) || (view === 'home' ? $('browseAll') : all.find(b => b.closest('.cart'))) || all[0]);
 }
 function move(dir, held) {
   if (performance.now() - moved < (held ? 130 : 40)) return;
@@ -10166,6 +10310,7 @@ if (TV) {
   $('pressSelect').onclick = async () => { await openMenu(false); setKey('SELECT', 'menu', true); setTimeout(() => setKey('SELECT', 'menu', false), 150); };
   addEventListener('focusin', e => { if (e.target.dataset?.spot) spot = e.target.dataset.spot; });
   $('gripShelf').dataset.spot = 'grip'; $('gripShelf').onclick = () => $('grip').click();
+  $('sub').textContent = 'Retro games on the big screen.';
   $('update').innerHTML = 'New version ready. <b>Press Select to update</b>';
   $('where').textContent = '';
   const phoneBack = window.appBack || (() => {});
@@ -10177,8 +10322,8 @@ if (TV) {
     backAt = performance.now(); goBack();
   };
   const goBack = () => {
-    if (!$('player').hidden || document.activeElement.closest('#tabs')) return phoneBack();
-    const t = $('tabs').querySelector('[aria-selected="true"]'); if (t) land(t);
+    if (!$('player').hidden || document.activeElement.closest(view === 'home' ? '#nav' : '#tabs, #nav')) return phoneBack();
+    const t = topSpot(); if (t) land(t);
   };
   let was = {}, since = 0, startHeld = 0, menuHeld = false;
   setInterval(() => {
