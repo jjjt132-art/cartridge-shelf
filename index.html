@@ -6792,7 +6792,7 @@ try { tab = localStorage.getItem('shelf-tab') || 'all'; } catch (e) {}
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
    and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
-const PAGE_VERSION = 9;
+const PAGE_VERSION = 10;
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
@@ -10073,7 +10073,14 @@ function remoteUp(k) {
 function remoteClear() { going = tapped = null; for (const k in letGo) clearTimeout(letGo[k]); pressed = {}; letGo = {}; carried = {}; }
 /* Auto-fire: on from the start in games where shooting all the time does no harm. Console games can turn it on. */
 const SHOOTERS = [salvage, moths, drift, towerGuard, tank, canyon, bugs, subs, rim, split];
-let auto = false, usingPad = false, beat = 0;
+let auto = false, usingPad = false, beat = 0, padAt = -1e9, padName = 'View';
+function setPad(on) { if (usingPad !== on) { usingPad = on; showGrip(); } }
+function padSeen(p) {
+  if (!p.buttons.some(x => x.pressed) && !p.axes.slice(0, 2).some(a => Math.abs(a) > 0.5)) return;
+  padAt = performance.now();
+  padName = /xbox|045e|x-?input/i.test(p.id) ? 'View' : /054c|dual(shock|sense)|playstation/i.test(p.id) ? 'Share' : 'Select';
+  setPad(true);
+}
 function autoFor(g) {
   let v = null; try { v = localStorage.getItem('tv-auto-' + g.id); } catch (e) {}
   return v ? v === 'on' : SHOOTERS.includes(g);
@@ -10086,16 +10093,17 @@ function autoFire() {
 function showGrip() {  // keep in step with TURNED
   $('gripShelf').textContent = sideways ? 'Remote: sideways' : 'Remote: upright'; $('sub').textContent = (sideways ? 'Ring on your left, Play to pick' : 'Rewind and Forward change genre');
   $('grip').textContent = sideways ? 'Hold remote upright' : 'Hold remote sideways';
-  $('pressSelect').hidden = !sideways; $('auto').hidden = !current || current.system === 'own' && !SHOOTERS.includes(current); $('auto').textContent = 'Auto-fire: ' + (auto ? 'on' : 'off'); $('steady').hidden = !canSteady(current); $('steady').textContent = 'Keep moving: ' + (steady ? 'on' : 'off');
+  $('pressSelect').hidden = !sideways && !usingPad; $('grip').hidden = usingPad; $('auto').hidden = usingPad || !current || current.system === 'own' && !SHOOTERS.includes(current); $('auto').textContent = 'Auto-fire: ' + (auto ? 'on' : 'off'); $('steady').hidden = usingPad || !canSteady(current); $('steady').textContent = 'Keep moving: ' + (steady ? 'on' : 'off');
   // a button left alone on its row gets the full width
   const small = [...document.querySelectorAll('.options button:not(.wide,.back)')].filter(b => !b.hidden); small.forEach((b, i) => b.classList.toggle('full', small.length % 2 === 1 && i === small.length - 1));
-  const keys = sideways ? [['Play', 'A'], ['Rewind', 'B'], ['Forward', 'Start'], ['Back', 'Menu']] : [['Select', 'A'], ['Rewind', 'B'], ['Play', 'Start'], ['Back', 'Menu']];
-  if (auto) keys.push(['Auto-fire', 'On']);
-  if (steady) keys.unshift(['Tap ring', 'Go'], ['Tap again', 'Stop']);
+  const startName = padName === 'View' ? 'Menu ≡' : padName === 'Share' ? 'Options' : 'Start';
+  const keys = usingPad ? (padName === 'Share' ? [['✕ or ○', 'A'], ['□ or △', 'B'], ['Options', 'Start'], ['Share', 'Game menu']] : [['A or B', 'A'], ['X or Y', 'B'], [startName, 'Start'], [padName, 'Game menu']]) : sideways ? [['Play', 'A'], ['Rewind', 'B'], ['Forward', 'Start'], ['Back', 'Menu']] : [['Select', 'A'], ['Rewind', 'B'], ['Play', 'Start'], ['Back', 'Menu']];
+  if (auto && !usingPad) keys.push(['Auto-fire', 'On']);
+  if (steady && !usingPad) keys.unshift(['Tap ring', 'Go'], ['Tap again', 'Stop']);
   $('keys').innerHTML = keys.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('');
-  $('remote').innerHTML = (sideways ? `<svg id="pad" viewBox="0 0 330 84" role="img" aria-label="The remote on its side, ring to the left"><rect x="1" y="4" width="328" height="76" rx="12" fill="#0c0a1a" stroke="#a7a0c8"/><circle class="b" cx="54" cy="42" r="31"/><circle cx="54" cy="42" r="17" fill="#0c0a1a"/><text x="54" y="46" text-anchor="middle">Move</text>
+  $('remote').innerHTML = usingPad ? `<b>${padName === 'Share' ? '✕' : 'A'}</b> picks, <b>${padName === 'Share' ? '○' : 'B'}</b> goes back to the shelf, <b>${padName}</b> carries on playing.<br>Clicking a stick opens this menu too.` : (sideways ? `<svg id="pad" viewBox="0 0 330 84" role="img" aria-label="The remote on its side, ring to the left"><rect x="1" y="4" width="328" height="76" rx="12" fill="#0c0a1a" stroke="#a7a0c8"/><circle class="b" cx="54" cy="42" r="31"/><circle cx="54" cy="42" r="17" fill="#0c0a1a"/><text x="54" y="46" text-anchor="middle">Move</text>
     <circle class="b" cx="138" cy="18" r="9"/><circle class="b" cx="138" cy="42" r="9"/><circle class="k" cx="138" cy="66" r="9"/><circle class="k" cx="172" cy="18" r="9"/><circle class="k" cx="172" cy="42" r="9"/><circle class="k" cx="172" cy="66" r="9"/>
-    <text class="d" x="172" y="46" text-anchor="middle">A</text><text class="d" x="172" y="70" text-anchor="middle">B</text><text x="186" y="22">Forward: Start</text><text x="186" y="46">Play: A</text><text x="186" y="70">Rewind: B</text><text x="126" y="70" text-anchor="end">Menu</text></svg>` : '<b>Select</b> is A, <b>Rewind</b> is B, <b>Play</b> is Start, <b>Fast forward</b> is Select.') + (sideways ? '<br>Ring on your left. Press Back for this menu.' : '<br>Bluetooth controllers work too: Select and Start together open this menu.');
+    <text class="d" x="172" y="46" text-anchor="middle">A</text><text class="d" x="172" y="70" text-anchor="middle">B</text><text x="186" y="22">Forward: Start</text><text x="186" y="46">Play: A</text><text x="186" y="70">Rewind: B</text><text x="126" y="70" text-anchor="end">Menu</text></svg>` : '<b>Select</b> is A, <b>Rewind</b> is B, <b>Play</b> is Start, <b>Fast forward</b> is Select.') + (sideways ? '<br>Ring on your left. Press Back for this menu.' : '<br>Bluetooth controllers work too.');
 }
 let spot = '', moved = 0;
 function spots() {
@@ -10162,22 +10170,39 @@ if (TV) {
   $('where').textContent = '';
   const phoneBack = window.appBack || (() => {});
   // Back from the games goes up to the tabs first, and from there closes the app
+  // Some controllers send View or B twice, as a button and as Back: only the first counts
+  let backAt = -1e9;
   window.appBack = () => {
+    if (performance.now() - padAt < 250) return;
+    backAt = performance.now(); goBack();
+  };
+  const goBack = () => {
     if (!$('player').hidden || document.activeElement.closest('#tabs')) return phoneBack();
     const t = $('tabs').querySelector('[aria-selected="true"]'); if (t) land(t);
   };
-  let was = {}, since = 0;
+  let was = {}, since = 0, startHeld = 0, menuHeld = false;
   setInterval(() => {
     keepSpot();
-    if (!spots().length) { was = {}; autoFire(); return; }
-    remoteClear();
     let p; try { p = [...navigator.getGamepads()].find(Boolean); } catch (e) {}
+    const b = i => !!p?.buttons[i]?.pressed;
+    if (p) padSeen(p);
+    // View, a click of either stick, both shoulder buttons, or Start held for a second
+    startHeld = b(9) ? startHeld + 1 : 0;
+    const wants = b(8) || b(10) || b(11) || b(4) && b(5) || startHeld === 25;
+    if (!spots().length) {
+      was = {};
+      if (wants && !menuHeld && !$('player').hidden) { menuHeld = true; openMenu(true); return; }
+      menuHeld = wants; autoFire(); return;
+    }
+    remoteClear();
     if (!p) return;
-    const b = i => !!p.buttons[i]?.pressed;
     if (padRest) { if (p.buttons.some(x => x.pressed)) return; padRest = false; }
-    const now = { UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5, A:b(0), B:b(1) };
+    const twice = performance.now() - backAt < 250;
+    const now = { UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5, A:b(0), B:b(1), GO:b(8) || b(9) };
+    if (twice) { was = now; menuHeld = true; return; }
     for (const d of ['UP', 'DOWN', 'LEFT', 'RIGHT']) if (now[d] && (!was[d] || performance.now() - since > 380)) { since = performance.now() - (was[d] ? 240 : 0); move(d, was[d]); break; }
-    if (now.A && !was.A) { usingPad = true; press(); } else if (now.B && !was.B) { padRest = true; window.appBack(); }
+    if (now.GO && !was.GO && !$('menu').hidden && !$('player').hidden) { menuHeld = true; openMenu(false); }
+    else if (now.A && !was.A) press(); else if (now.B && !was.B) { padRest = true; goBack(); }
     was = now;
   }, 40);
   for (const type of ['keydown', 'keyup']) addEventListener(type, e => {
@@ -10185,7 +10210,8 @@ if (TV) {
     const k = remoteKey(e);
     if (!k) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    usingPad = false;
+    if (performance.now() - padAt < 200) return;  // Android can repeat a controller's presses as keys
+    setPad(false);
     if (steady && sideways && !spots().length && (REMOTE_NAMES[e.key] || e.keyCode) === 13) { if (type === 'keydown' && going) steer(going); return; }
     if (!spots().length) { if (!e.repeat && !$('player').hidden) type === 'keydown' ? remoteDown(k) : remoteUp(k); return; }
     if (type === 'keyup') return;
@@ -10247,10 +10273,9 @@ function pollGamepad() {
   const p = [...pads].find(Boolean);
   if (!p) return;
   const b = i => !!p.buttons[i]?.pressed;
-  if (p.buttons.some(x => x.pressed)) usingPad = true;
+  if (TV) padSeen(p);
   if (padRest) { if (p.buttons.some(x => x.pressed)) return; padRest = false; }
-  if (TV && b(8) && b(9)) return openMenu(true);
-  const map = { A:b(0) || b(1), B:b(2) || b(3), SELECT:b(8), START:b(9), UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5 };
+  const map = { A:b(0) || b(1), B:b(2) || b(3), SELECT:!TV && b(8), START:b(9), UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5 };
   for (const k in map) setKey(k, 'gamepad', map[k]);
 }
 
