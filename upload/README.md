@@ -1,4 +1,4 @@
-<!-- done d3247dc60e46469c7acf141913dd9ed99634aceb -->
+<!-- done 47bceebd67a5864e84f71b1304b814d6a7de7ad5 -->
 # Upload games here
 
 **[Tap here to upload](https://github.com/jjjt132-art/cartridge-shelf/upload/main/upload)**, choose your files, then **Commit changes**. The rest happens by itself in a few minutes:
@@ -11,10 +11,30 @@
 You can upload several games and pictures at once. To choose the genre yourself, upload into that genre's folder instead, such as `Puzzle`.
 A newer version of a game replaces the old one.
 
+To rename a game, use Rename on the Games tab in the app and choose Rename for everyone.
+
 Only upload games you may share: this repo is public.
 
 ## Results
 <!-- results -->
+### 23 Dec 2026, 22:59
+
+| | Game | What happened |
+|---|---|---|
+| ✅ | **James Bond Jr** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Bugs Bunny Crazy Castle, The** | Added to **Action**, my best guess. Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✋ | **J Chan's Action Kung Fu (Europe).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+| ✅ | **Jurassic Park** | Added to **More** (I couldn't tell the genre). Cover: its title screen. By En,Fr,De,Es. No licence found, so check you may share it. |
+| ✅ | **Jaws** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Jeopardy! Junior Edition** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Mario Bros.** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Mario is Missing!** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Mega Man 3** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Mega Man 4** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Mega Man 5** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Mega Man 6** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| 🖼️ | **Magic Jewelry** | Had no cover, so it got its title screen. |
+
 ### 23 Dec 2026, 22:20
 
 | | Game | What happened |
@@ -26,11 +46,13 @@ Only upload games you may share: this repo is public.
 | ✅ | **Mega Man 2** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ✅ | **Mega Man** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 
+
 ### 23 Dec 2026, 22:14
 
 | | Game | What happened |
 |---|---|---|
 | ✋ | **J Park (Europe) (En,Fr,De,Es).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 
 
 ### 23 Dec 2026, 21:47
@@ -45,6 +67,7 @@ Only upload games you may share: this repo is public.
 | ✋ | **Jeopardy! Junior Edition (USA).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
 | ✋ | **Jurassic Park (Europe) (En,Fr,De,Es).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
 | ✋ | **Rockman (Japan) (En).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 
 
 
@@ -79,11 +102,13 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 20:58
 
 | | Game | What happened |
 |---|---|---|
 | ✋ | **Tetris (Europe).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 
 
 
@@ -109,11 +134,13 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 20:14
 
 | | Game | What happened |
 |---|---|---|
 | ✅ | **Kobayashi In Super Mario Bros** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 
 
 
@@ -141,6 +168,7 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 19:25
 
 | | Game | What happened |
@@ -159,6 +187,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 La** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Nl** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Pt-br** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+
 
 
 
@@ -196,6 +225,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Tobudx** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ↩️ | **Walfies Nonograms** | Already on the shelf, so the extra copy was removed. |
 | ❌ | **wolfling14-win.zip** | No NES or Game Boy game found inside. |
+
 
 
 
