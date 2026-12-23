@@ -6736,8 +6736,8 @@ async function addFiles(list) {
         const name = fixName(path.split('/').pop()), system = identify(name, bytes);
         if (!system) continue;
         const id = hash(bytes);
-        const title = name.replace(/\.(nes|gb|gbc)$/i, '');
-        await db('games', 'put', id, { ...await db('games', 'get', id), id, system, name:title, bytes, added:Date.now() });
+        const title = splitName(name.replace(/\.(nes|gb|gbc)$/i, ''))[0] || name;
+        await db('games', 'put', id, { ...await db('games', 'get', id), id, system, name:title, renamed:false, bytes, added:Date.now() });
         if (system === 'nes' && nesProblem(bytes)) wont.push(title);
         found++;
       }
@@ -6763,10 +6763,18 @@ if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `ht
 let shared = [];
 // "Super_Tilt_Bro_(E)" -> "Super Tilt Bro"; "Name (Maker)" -> name and maker. Region and version tags are dropped.
 const TAG = /^(E|U|J|W|UE|JU|JUE|EU|US|USA|Europe|Japan|World|Germany|France|Spain|PAL|NTSC|PD|Homebrew|Unl|Beta|Demo|Proto|Rev ?\w+|v ?\d[\w.]*)$/i;
+// Version numbers go ("Spacegulls-1.1", "Air Hockey rev1A"); a sequel number like "Adventure 2" stays
+function plainName(name) {
+  let n = name.replace(/_/g, ' ').trim(), was;
+  do { was = n; n = n.replace(/[\s.-]*\b(?:rev(?:ision)?|ver(?:sion)?|v|beta|alpha|rc)[\s.-]*\d[\w.]*$/i, '').replace(/(?:-\s*\d+\.\d[\w.]*|\s\d+\.\d[\w.]*)$/i, '').replace(/[\s.,-]*(?:final|homebrew|rom)$/i, '').trim(); } while (n !== was);
+  if (!/\s/.test(n)) n = n.replace(/-/g, ' ');
+  if (n === n.toLowerCase()) n = n.replace(/(^|\s)\S/g, c => c.toUpperCase());
+  return n || name;
+}
 function splitName(raw) {
   let maker = '';
   const name = raw.replace(/_/g, ' ').replace(/\s*[([]([^)\]]*)[)\]]/g, (_, t) => { if (!t.split(',').every(x => TAG.test(x.trim())) && !maker) maker = t.trim(); return ''; }).replace(/\s+/g, ' ').trim();
-  return [name, maker];
+  return [plainName(name), maker];
 }
 function readShared(tree) {
   const files = tree.filter(f => f.type === 'blob').map(f => ({ path:f.path, sha:f.sha })), web = path => `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
@@ -6844,7 +6852,7 @@ function cart(g) {
     $('renameForm').onsubmit = async e => {
       e.preventDefault();
       const name = $('newName').value.trim(); if (!name) return;
-      $('rename').close(); g.name = name; await db('games', 'put', g.id, g); render();
+      $('rename').close(); g.name = name; g.renamed = true; await db('games', 'put', g.id, g); render();
     };
     $('rename').showModal();
   });
@@ -6878,7 +6886,7 @@ function pick(id) {
 }
 async function render() {
   const kept = await db('games', 'getAll'), byName = (a, b) => a.name.localeCompare(b.name);
-  const mine = kept.filter(g => !g.shared).sort(byName);
+  const mine = kept.filter(g => !g.shared).map(g => g.renamed ? g : Object.assign(g, { name:splitName(g.name)[0] || g.name })).sort(byName);
   const given = shared.map(g => Object.assign(g, { cover:(kept.find(k => k.id === g.id) || {}).cover })).sort(byName);
   const fits = g => !era || (g.era || CONSOLE_ERA[g.system]) === era;
   const genres = CATEGORIES.map(([id, label, list]) => [id, label, [...list, ...given.filter(g => g.genre === id), ...mine.filter(g => g.genre === id)].filter(fits)]);
