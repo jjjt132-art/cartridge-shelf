@@ -1,4 +1,4 @@
-<!-- done 961c986c6d2063ed1dbc0340083c1caa3ddcdd69 -->
+<!-- done 5c60d9276d4155ab39f8812a5dc443fadc647784 -->
 # Upload games here
 
 **[Tap here to upload](https://github.com/jjjt132-art/cartridge-shelf/upload/main/upload)**, choose your files, then **Commit changes**. The rest happens by itself in a few minutes:
@@ -15,6 +15,25 @@ Only upload games you may share: this repo is public.
 
 ## Results
 <!-- results -->
+### 23 Dec 2026, 19:25
+
+| | Game | What happened |
+|---|---|---|
+| ✅ | **Bitterroot** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Black Castle2** | Added to **Action**, my best guess. Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Capybara Village Update1** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **FfS Demo v1-0-92** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. Labelled as a demo. No licence found, so check you may share it. |
+| ✅ | **Gb-wordyl 1.0.8 Mbc5 De** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+| ✅ | **Gb-wordyl 1.0.8 Mbc5 En** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+| ✅ | **Gb-wordyl 1.0.8 Mbc5 Es** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+| ✅ | **Gb-wordyl 1.0.8 Mbc5 Fr** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+| ✅ | **Gb-wordyl 1.0.8 Mbc5 Hu** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+| ✅ | **Gb-wordyl 1.0.8 Mbc5 It** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+| ✅ | **Gb-wordyl 1.0.8 Mbc5 Kw** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+| ✅ | **Gb-wordyl 1.0.8 Mbc5 La** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+| ✅ | **Gb-wordyl 1.0.8 Mbc5 Nl** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+| ✅ | **Gb-wordyl 1.0.8 Mbc5 Pt-br** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+
 ### 23 Dec 2026, 18:32
 
 | | Game | What happened |
@@ -43,6 +62,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Tobudx** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ↩️ | **Walfies Nonograms** | Already on the shelf, so the extra copy was removed. |
 | ❌ | **wolfling14-win.zip** | No NES or Game Boy game found inside. |
+
 
 ### 23 Dec 2026, 17:33
 
