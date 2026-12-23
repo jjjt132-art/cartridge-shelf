@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/build-app.yml']
+    # Changes to the shelf page alone reach phones without a new app
+    paths: ['app/**', '!app/web/**', '!app/page-version.json', '.github/workflows/build-app.yml']
 permissions:
   contents: write
 concurrency: build-app

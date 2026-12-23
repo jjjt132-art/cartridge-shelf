@@ -46,6 +46,7 @@ h1{font:400 clamp(20px,6vw,34px)/1.4 var(--pixel);margin:0;text-shadow:3px 3px 0
 #panel,#carts{display:flex;flex-direction:column;gap:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
 .empty{color:var(--mute);margin:0}
+#update{width:100%;padding:14px;margin:0 0 4px;background:var(--coin);border-color:var(--coin);color:#1b1500}
 #ages{display:flex;flex-wrap:wrap;gap:8px;margin-top:-12px}
 #ages button{padding:7px 12px;font-size:13px;border-radius:22px}
 .cart{display:flex;flex-direction:column;gap:6px}
@@ -72,6 +73,7 @@ h2{font-size:17px;margin:0 0 6px}
     <h1>Cartridge Shelf</h1>
     <p class="sub" id="sub">NES, Game Boy and Game Boy Color, in your browser.</p>
   </header>
+  <button id="update" hidden>New version ready. <b>Tap to update</b></button>
   <div id="tabs" role="tablist" aria-label="Game categories"></div>
   <div id="ages" role="group" aria-label="Era"></div>
   <div id="panel" role="tabpanel">
@@ -91,6 +93,7 @@ h2{font-size:17px;margin:0 0 6px}
     <p id="where">Games and saves stay in this browser only. Clearing site data removes them, so keep your original files.</p>
     <h2>Controls</h2>
     <p>Keyboard: arrows to move, X for A, Z for B, Enter for Start, Shift for Select. Esc opens the game menu. Gamepads work where the browser allows them. On phones, turn sideways for big touch controls.</p>
+    <p id="version"></p>
   </section>
 </main>
 
@@ -6761,6 +6764,7 @@ try { tab = localStorage.getItem('shelf-tab') || 'all'; } catch (e) {}
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
    and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
+const PAGE_VERSION = 1;
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
@@ -9960,6 +9964,9 @@ if (phoneApp) {
   $('where').textContent = 'Games and saves stay in this app. Uninstalling it or clearing its data removes them, so keep your original files.';
   // Back: game -> menu -> shelf -> close the app
   window.appBack = () => { if ($('player').hidden) phoneApp.postMessage('exit'); else if ($('menu').hidden) openMenu(true); else leave(); };
+  // A newer shelf is on the phone, ready to use
+  window.appUpdate = () => { $('update').hidden = false; };
+  $('update').onclick = () => { $('update').disabled = true; phoneApp.postMessage('update'); };
   window.appPause = () => { if (!$('player').hidden && $('menu').hidden) openMenu(true); };
 }
 
@@ -10021,7 +10028,8 @@ function pollGamepad() {
   for (const k in map) setKey(k, 'gamepad', map[k]);
 }
 
-render().then(loadShared);
+if (PAGE_VERSION) { $('version').textContent = 'Shelf version ' + PAGE_VERSION; }
+render().then(() => { if (phoneApp) phoneApp.postMessage('ready'); return loadShared(); });
 </script>
 </body>
 </html>
