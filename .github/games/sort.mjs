@@ -8,7 +8,7 @@ import { execFileSync } from 'child_process';
 import { chromium } from 'playwright-core';
 
 const git = (...a) => execFileSync('git', ['-c', 'core.quotepath=off', ...a], { encoding:'utf8', maxBuffer:1 << 28 });
-const GENRES = ['Shooting', 'Action', 'Arcade', 'Puzzle', 'Board', 'Sports'], OTHER = 'More', IN = 'upload', REPORT = IN + '/README.md';
+const GENRES = ['Shooting', 'Action', 'Arcade', 'Puzzle', 'Board', 'Sports', 'Horror'], OTHER = 'More', IN = 'upload', REPORT = IN + '/README.md';
 const isGame = f => /\.(nes|gbc?|zip)$/i.test(f), isArt = f => /\.(png|jpe?g|webp)$/i.test(f), stemOf = f => f.replace(/\.\w+$/, '');
 const flat = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
 const mb = n => n / 1048576;
@@ -130,7 +130,7 @@ function makerIn(text) {
   }
   const itch = text.match(/([\w-]+)\.itch\.io/i); return itch ? itch[1].replace(/(^|-)(\w)/g, (_, a, c) => (a ? ' ' : '') + c.toUpperCase()) : '';
 }
-const HINTS = { Puzzle:/puzzl\w*|word(?:le|yl)\w*|crossword|anagram|nonogram\w*|picross|sokoban|sudoku|minesweep\w*|match[- ]?(?:3|three)|falling blocks|logic|brain/gi, Shooting:/shoot[- ']*em[- ]?up|shmup|shooter|bullets?|spaceships?|invaders?|blaster|asteroids?|lasers?/gi,
+const HINTS = { Horror:/horror|haunted|zombies?|nightmare|slasher|friday the 13th|halloween|creepy|demonic/gi, Puzzle:/puzzl\w*|word(?:le|yl)\w*|crossword|anagram|nonogram\w*|picross|sokoban|sudoku|minesweep\w*|match[- ]?(?:3|three)|falling blocks|logic|brain/gi, Shooting:/shoot[- ']*em[- ]?up|shmup|shooter|bullets?|spaceships?|invaders?|blaster|asteroids?|lasers?/gi,
   Sports:/football|soccer|tennis|golf|hockey|basketball|baseball|rac(?:e|er|ing)\b|bowling|boxing|skat(?:e|ing)|\bski\w*|olympi\w*|sports?/gi, Board:/chess|checkers|draughts|solitaire|poker|mahjong|reversi|othello|dominoes|board game|card game/gi,
   Action:/platform(?:er|ing)|adventure|\brpg\b|metroidvania|dungeon|sword|\bjump\w*|quest|action|fight\w*|tower|knight|castle|hero\w*|explor\w*|enem(?:y|ies)|squirrel/gi, Arcade:/arcade|high ?scores?|snake|breakout|pong|\bmaze|pinball|endless/gi };
 function guess(name, text, tags) {

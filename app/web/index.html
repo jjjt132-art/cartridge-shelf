@@ -542,7 +542,7 @@ const BADGE = { old: 'Pre-70s style', 70: '70s style', 80: '80s style', '90': '9
 const CONSOLE_ERA = { nes: '80', zip: '80', gb: '80', gbc: '90' };  // added games: when the console came out
 const KINDS = [['', 'All games'], ['own', 'Originals'], ['nes', 'NES'], ['gb', 'Game Boy']];
 const SORTS = [['', 'By genre'], ['new', 'Newest first'], ['az', 'A to Z'], ['played', 'Most played']];
-const ABOUT = { shoot:'Dodge, aim and fire.', action:'Run, jump and climb.', arcade:'One more go.', puzzle:'Take your time.', board:'You against the computer.', sports:'Quick matches and high scores.', more:'Everything else.' };
+const ABOUT = { shoot:'Dodge, aim and fire.', action:'Run, jump and climb.', arcade:'One more go.', puzzle:'Take your time.', board:'You against the computer.', sports:'Quick matches and high scores.', horror:'Dark, creepy and not for young players.', more:'Everything else.' };
 const NAV = [['home', 'Home', 'M12 3 2 11h3v10h5v-6h4v6h5V11h3z'], ['games', 'Games', 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z'], ['mine', 'My games', 'M5 2h14v20h-3v-4h-2v4h-4v-4H8v4H5zM8 5v7h8V5z']];
 let era = '';
 
@@ -569,7 +569,7 @@ async function render() {
   const kept = await db('games', 'getAll'), byName = (a, b) => a.name.localeCompare(b.name);
   const mine = kept.filter(g => !g.shared).map(g => g.renamed ? g : Object.assign(g, { name:splitName(g.name)[0] || g.name })).sort(byName);
   const given = shared.map(g => Object.assign(g, { cover:(kept.find(k => k.id === g.id) || {}).cover })).sort(byName);
-  const genres = CATEGORIES.map(([id, label, list]) => [id, label, [...list, ...given.filter(g => g.genre === id), ...mine.filter(g => g.genre === id)]]);
+  const genres = CATEGORIES.map(([id, label, list]) => [id, label, [...list, ...given.filter(g => g.genre === id), ...mine.filter(g => g.genre === id)]]).filter(c => c[2].length);
   const loose = [...given, ...mine].filter(g => !genres.some(c => c[0] === g.genre));
   if (loose.length) genres.push(['more', 'More', loose]);
   const every = genres.flatMap(c => c[2]);
@@ -591,7 +591,7 @@ async function render() {
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const mix = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0; };
 function dailyPicks(genres, skip, day = today()) {
-  const main = genres.filter(c => c[0] !== 'more'), n = main.length, used = new Set();
+  const main = genres.filter(c => c[0] !== 'more' && c[0] !== 'horror'), n = main.length, used = new Set();
   const turns = main.map(([id, , list], i) => ({ id, i, list, turn:day - Math.floor((day - i) / n) - 1 }));  // days this genre has been shown
   return turns.filter(t => t.i !== day % n).sort((a, b) => mix(a.id + day) - mix(b.id + day)).map(({ list, turn }) => {
     const all = list.filter(g => !g.demo), left = all.filter(g => !skip.has(g.id));
@@ -640,7 +640,8 @@ function renderHome(genres, given, every) {
   const at = Object.fromEntries([...$('rows').querySelectorAll('.strip')].map(e => [e.dataset.row, e.scrollLeft]));
   $('rows').replaceChildren(...out);
   for (const e of $('rows').querySelectorAll('.strip')) if (at[e.dataset.row]) e.scrollLeft = at[e.dataset.row];
-  $('surprise').onclick = () => { const pool = every.filter(g => !plays[g.id]); start((pool.length ? pool : every)[Math.random() * (pool.length || every.length) | 0]); };
+  // Surprise me and Top picks leave horror out
+  $('surprise').onclick = () => { const tame = every.filter(g => g.genre !== 'horror'), pool = tame.filter(g => !plays[g.id]); start((pool.length ? pool : tame)[Math.random() * (pool.length || tame.length) | 0]); };
 }
 $('browseAll').onclick = () => go('games', { tab:'all' });
 $('browseAll').dataset.spot = 'browse'; $('surprise').dataset.spot = 'surprise';
@@ -3568,7 +3569,8 @@ const CATEGORIES = [
   ['arcade', 'Arcade', [trail, bastion, lantern, orchard, stack, trails, bubbles, steps, pests, columns]],
   ['puzzle', 'Puzzle', [crates, moles, echo, slide, nightSwitch, pairs, gems, merge, flood, pipes, codeBreaker, picture]],
   ['board', 'Board', [noughts, reversi, pegs, four, seeds, draughts, seaBattle]],
-  ['sports', 'Sports', [duel, keeper, turbo, hoop, golf, sprint, bowling, ski, hockey, archery]]
+  ['sports', 'Sports', [duel, keeper, turbo, hoop, golf, sprint, bowling, ski, hockey, archery]],
+  ['horror', 'Horror', []]  // added games only
 ];
 const BUILTINS = CATEGORIES.flatMap(c => c[2]);
 // Era of the classic each game takes its style from; the games themselves are new
