@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths: ['upload/**', '!upload/README.md', '*.nes', '*.gb', '*.gbc', '*.zip', '*.png', '*.jpg', '*.jpeg', '*.webp',
-            'Shooting/**', 'Action/**', 'Arcade/**', 'Puzzle/**', 'Board/**', 'Sports/**', 'Horror/**', 'More/**', '!**/readme.txt', '.github/games/**', '.github/workflows/sort-games.yml']
+            'Shooting/**', 'Action/**', 'Adventure/**', 'Arcade/**', 'Puzzle/**', 'Board/**', 'Sports/**', 'Horror/**', 'More/**', '!**/readme.txt', '.github/games/**', '.github/workflows/sort-games.yml']
 permissions:
   contents: write
 concurrency: sort-games

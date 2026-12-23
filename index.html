@@ -398,7 +398,7 @@ let view = 'home', tab = 'all', query = '', kind = '', sort = '';  // the shelf 
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
    and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
-const PAGE_VERSION = 17;
+const PAGE_VERSION = 19;
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
@@ -543,7 +543,7 @@ const BADGE = { old: 'Pre-70s style', 70: '70s style', 80: '80s style', '90': '9
 const CONSOLE_ERA = { nes: '80', zip: '80', gb: '80', gbc: '90' };  // added games: when the console came out
 const KINDS = [['', 'All games'], ['own', 'Originals'], ['nes', 'NES'], ['gb', 'Game Boy']];
 const SORTS = [['', 'By genre'], ['new', 'Newest first'], ['az', 'A to Z'], ['played', 'Most played']];
-const ABOUT = { shoot:'Dodge, aim and fire.', action:'Run, jump and climb.', arcade:'One more go.', puzzle:'Take your time.', board:'You against the computer.', sports:'Quick matches and high scores.', horror:'Dark, creepy and not for young players.', more:'Everything else.' };
+const ABOUT = { shoot:'Dodge, aim and fire.', action:'Run, jump and climb.', adventure:'Explore, collect and follow a story.', arcade:'One more go.', puzzle:'Take your time.', board:'You against the computer.', sports:'Quick matches and high scores.', horror:'Dark, creepy and not for young players.', more:'Everything else.' };
 const NAV = [['home', 'Home', 'M12 3 2 11h3v10h5v-6h4v6h5V11h3z'], ['games', 'Games', 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z'], ['mine', 'My games', 'M5 2h14v20h-3v-4h-2v4h-4v-4H8v4H5zM8 5v7h8V5z']];
 let era = '';
 
@@ -592,11 +592,11 @@ async function render() {
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const mix = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0; };
 function dailyPicks(genres, skip, day = today()) {
-  const main = genres.filter(c => c[0] !== 'more' && c[0] !== 'horror'), n = main.length, used = new Set();
-  const turns = main.map(([id, , list], i) => ({ id, i, list, turn:day - Math.floor((day - i) / n) - 1 }));  // days this genre has been shown
-  return turns.filter(t => t.i !== day % n).sort((a, b) => mix(a.id + day) - mix(b.id + day)).map(({ list, turn }) => {
+  const main = genres.filter(c => c[0] !== 'more' && c[0] !== 'horror' && c[2].some(g => !g.demo)), n = main.length, rest = Math.max(0, n - 5), used = new Set();  // five genres a day, the others rest
+  const turns = main.map(([id, , list], i) => { const at = (day - i + n) % n; return { id, list, on:at >= rest, turn:Math.floor((day - i) / n) * (n - rest) + at - rest }; });  // days this genre has been shown
+  return turns.filter(t => t.on).sort((a, b) => mix(a.id + day) - mix(b.id + day)).map(({ list, turn }) => {
     const all = list.filter(g => !g.demo), left = all.filter(g => !skip.has(g.id));
-    const order = (left.length ? left : all).sort((a, b) => mix(a.name) - mix(b.name) || a.name.localeCompare(b.name));
+    const order = (left.length > 1 ? left : all).sort((a, b) => mix(a.name) - mix(b.name) || a.name.localeCompare(b.name));
     for (let i = 0; i < order.length; i++) { const g = order[(turn + i) % order.length]; if (!used.has(g.name)) { used.add(g.name); return g; } }
   }).filter(Boolean);
 }
@@ -3567,6 +3567,7 @@ const archery = {
 const CATEGORIES = [
   ['shoot', 'Shooting', [salvage, moths, drift, towerGuard, tank, gallery, canyon, bugs, subs, rim]],
   ['action', 'Action', [rooftop, sky, glider, flip, duck, dig, lander, blast, climb, split, swing]],
+  ['adventure', 'Adventure', []],  // added games only
   ['arcade', 'Arcade', [trail, bastion, lantern, orchard, stack, trails, bubbles, steps, pests, columns]],
   ['puzzle', 'Puzzle', [crates, moles, echo, slide, nightSwitch, pairs, gems, merge, flood, pipes, codeBreaker, picture]],
   ['board', 'Board', [noughts, reversi, pegs, four, seeds, draughts, seaBattle]],
