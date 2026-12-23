@@ -6855,7 +6855,7 @@ let view = 'home', tab = 'all', query = '', kind = '', sort = '';  // the shelf 
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
    and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
-const PAGE_VERSION = 13;
+const PAGE_VERSION = 14;
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
@@ -7050,8 +7050,9 @@ function dailyPicks(genres, skip, day = today()) {
   const main = genres.filter(c => c[0] !== 'more'), n = main.length, used = new Set();
   const turns = main.map(([id, , list], i) => ({ id, i, list, turn:day - Math.floor((day - i) / n) - 1 }));  // days this genre has been shown
   return turns.filter(t => t.i !== day % n).sort((a, b) => mix(a.id + day) - mix(b.id + day)).map(({ list, turn }) => {
-    const order = list.filter(g => !g.demo).sort((a, b) => mix(a.name) - mix(b.name) || a.name.localeCompare(b.name));
-    for (let i = 0; i < order.length; i++) { const g = order[(turn + i) % order.length]; if (!skip.has(g.id) && !used.has(g.name)) { used.add(g.name); return g; } }
+    const all = list.filter(g => !g.demo), left = all.filter(g => !skip.has(g.id));
+    const order = (left.length ? left : all).sort((a, b) => mix(a.name) - mix(b.name) || a.name.localeCompare(b.name));
+    for (let i = 0; i < order.length; i++) { const g = order[(turn + i) % order.length]; if (!used.has(g.name)) { used.add(g.name); return g; } }
   }).filter(Boolean);
 }
 
