@@ -1,3 +1,7 @@
+Game Boy Wordyl 1.0.8 by bbbbbr. GPL version 3.
+Source code: https://github.com/bbbbbr/gb-wordyl
+Game page: https://bbbbbr.itch.io/gb-wordyl
+
 ===== LICENSE.txt =====
 GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

@@ -130,7 +130,7 @@ function makerIn(text) {
   }
   const itch = text.match(/([\w-]+)\.itch\.io/i); return itch ? itch[1].replace(/(^|-)(\w)/g, (_, a, c) => (a ? ' ' : '') + c.toUpperCase()) : '';
 }
-const HINTS = { Puzzle:/puzzl\w*|nonogram\w*|picross|sokoban|sudoku|minesweep\w*|match[- ]?(?:3|three)|falling blocks|logic|brain/gi, Shooting:/shoot[- ']*em[- ]?up|shmup|shooter|bullets?|spaceships?|invaders?|blaster|asteroids?|lasers?/gi,
+const HINTS = { Puzzle:/puzzl\w*|word(?:le|yl)\w*|crossword|anagram|nonogram\w*|picross|sokoban|sudoku|minesweep\w*|match[- ]?(?:3|three)|falling blocks|logic|brain/gi, Shooting:/shoot[- ']*em[- ]?up|shmup|shooter|bullets?|spaceships?|invaders?|blaster|asteroids?|lasers?/gi,
   Sports:/football|soccer|tennis|golf|hockey|basketball|baseball|rac(?:e|er|ing)\b|bowling|boxing|skat(?:e|ing)|\bski\w*|olympi\w*|sports?/gi, Board:/chess|checkers|draughts|solitaire|poker|mahjong|reversi|othello|dominoes|board game|card game/gi,
   Action:/platform(?:er|ing)|adventure|\brpg\b|metroidvania|dungeon|sword|\bjump\w*|quest|action|fight\w*|tower|knight|castle|hero\w*|explor\w*|enem(?:y|ies)|squirrel/gi, Arcade:/arcade|high ?scores?|snake|breakout|pong|\bmaze|pinball|endless/gi };
 function guess(name, text, tags) {
@@ -163,14 +163,20 @@ for (const f of todo) {
     if (/\s*[([](?:usa|europe|japan|world|usa, europe|japan, usa)[)\]]|\[!\]/i.test(label)) { say('✋', label, 'Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again.'); if (!waiting(f)) say('ℹ️', label, 'It is still in its folder, so players can see it. Delete it there if it should not be shared.'); continue; }
     const box = await unpack(f);
     if (!box.games.length) { say('❌', label, 'No NES or Game Boy game found inside.'); continue; }
-    const text = box.texts.map(t => t.text).join('\n'), picked = new Map();
+    // licence texts say nothing about the game itself, so they only count for the licence
+    const legal = t => /^\W*(licen[cs]e|copying)/i.test(t.name) || /^\s*(gnu general public|attribution-|creative commons)/i.test(t.text);
+    const text = box.texts.filter(t => !legal(t)).map(t => t.text).join('\n'), allText = box.texts.map(t => t.text).join('\n'), picked = new Map();
+    // one game in many languages: keep the English one
+    const LANG = /[\s_.-]+(?:\(|\[)?(en|eng|english|us|uk|de|ger|es|esp|spa|fr|fra|it|ita|nl|pt|pt-?br|br|hu|kw|la|pl|ru|ja|jp|jpn|sv|se|da|dk|fi|no|cs|cz|tr|ko|zh|cn|el|ca|ro)(?:\)|\])?$/i;
+    const stems = box.games.map(g => stemOf(g.name)), many = stem => stems.filter(s => LANG.test(s) && s.replace(LANG, '') === stem.replace(LANG, '')).length > 1;
     for (const g of box.games) {
       // PAL and NTSC copies of a game share its name; the header names a Game Boy game whose file is just "game.gb"
-      const inner = stemOf(g.name).replace(/[\s_.-]*(?:rc\d+[\s_.-]*)?\b(?:pal|ntsc)$|_(?:rc\d+_)?(?:pal|ntsc)$/i, ''), plain = /^(?:game|rom|main|build|release|output|out|final)$/i;
+      const spoken = LANG.test(stemOf(g.name)) && many(stemOf(g.name)) ? stemOf(g.name).match(LANG)[1].toLowerCase() : '';
+      const inner = (spoken ? stemOf(g.name).replace(LANG, '') : stemOf(g.name)).replace(/[\s_.-]*mbc\d\b/i, '').replace(/[\s_.-]*(?:rc\d+[\s_.-]*)?\b(?:pal|ntsc)$|_(?:rc\d+_)?(?:pal|ntsc)$/i, ''), plain = /^(?:game|rom|main|build|release|output|out|final)$/i;
       const header = g.system === 'nes' ? '' : Buffer.from(g.data.slice(0, 460), 'base64').subarray(0x134, 0x143).toString('latin1').replace(/[^ -~].*$/s, '').trim();
       const raw = plain.test(inner) && plain.test(stemOf(label)) && header.length > 3 ? header.toLowerCase() : /^(?:game|rom|main|build|release|output|out|a|final)$/i.test(inner) || flat(inner).length < 3 ? stemOf(label) : inner;
       const [name, maker] = await nameOf(raw); if (!name) continue;
-      const k = flat(name), rank = (/(^|[^a-z])pal([^a-z]|$)|\(e\)/i.test(g.name) ? 0 : 2) + (g.system === 'gbc' ? 1 : 0), seen = picked.get(k);
+      const k = flat(name), rank = (spoken ? /^(en|eng|english|us|uk)$/.test(spoken) ? 8 : 0 : 4) + (/(^|[^a-z])pal([^a-z]|$)|\(e\)/i.test(g.name) ? 0 : 2) + (g.system === 'gbc' ? 1 : 0), seen = picked.get(k);
       if (!seen || rank > seen.rank) picked.set(k, { ...g, title:name, maker:maker || (await nameOf(stemOf(label)))[1], demo:await isDemo(raw) || await isDemo(label), rank });
     }
     let kept = 0;
@@ -199,8 +205,8 @@ for (const f of todo) {
       if (old) { if (had) drop(had); drop(old.f); }
       if (pic) drop(pic.p.f); if (beside) drop(beside); drop(f);
       put(target, bytes); put(stemOf(target) + '.' + ext.toLowerCase(), art); known.set(sha, { f:target });
-      const licence = licenceIn(text) || info?.license || '';
-      if (text.trim()) put(`credits/${safe(g.title)}.txt`, box.texts.map(t => `===== ${t.name} =====\n${t.text.trim()}\n`).join('\n'));
+      const licence = licenceIn(allText) || info?.license || '';
+      if (allText.trim()) put(`credits/${safe(g.title)}.txt`, box.texts.map(t => `===== ${t.name} =====\n${t.text.trim()}\n`).join('\n'));
       say(old ? '🔄' : '✅', g.title, `${old ? 'Updated in' : 'Added to'} **${genre}**${genre === OTHER ? " (I couldn't tell the genre)" : chosen || old ? '' : ', my best guess'}. Cover: ${from}.${maker ? ` By ${maker}.` : ' Maker not found.'}${g.demo ? ' Labelled as a demo.' : ''} ${licence ? 'Licence: ' + licence + '.' : 'No licence found, so check you may share it.'}${mb(bytes.length) > 20 ? ' It is a big file.' : ''}`);
       kept++;
     }
