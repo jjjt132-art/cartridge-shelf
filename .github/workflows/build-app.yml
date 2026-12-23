@@ -3,15 +3,21 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    # Changes to the shelf page alone reach phones without a new app
+    # Changes to the shelf page alone reach phones and TVs without a new app
     paths: ['app/**', '!app/web/**', '!app/page-version.json', '.github/workflows/build-app.yml']
 permissions:
   contents: write
 concurrency: build-app
 jobs:
   apk:
+    strategy:
+      matrix:
+        include:
+          - { name: cartridge-shelf, tv: '' }
+          - { name: cartridge-shelf-tv, tv: '1' }
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env: { SHELF_TV: '${{ matrix.tv }}', CI: '1', EXPO_NO_TELEMETRY: '1' }
     defaults:
       run:
         working-directory: app
@@ -26,12 +32,20 @@ jobs:
       - name: Number this build
         run: node -e "const f='app.json',a=require('./'+f);a.expo.android.versionCode=+process.env.GITHUB_RUN_NUMBER;require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
       - run: npx expo prebuild --platform android --no-install
-        env: { CI: '1', EXPO_NO_TELEMETRY: '1' }
       - run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
         working-directory: app/android
-      - name: Put the APK on the releases page
+      - run: cp android/app/build/outputs/apk/release/app-release.apk ../${{ matrix.name }}.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.name }}', path: '${{ matrix.name }}.apk', compression-level: 0 }
+  release:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true, path: apks }
+      - name: Put both apps on the releases page
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk cartridge-shelf.apk
-          V=$(node -p "require('./app.json').expo.version")
-          gh release create "v$V-$GITHUB_RUN_NUMBER" cartridge-shelf.apk --title "Cartridge Shelf $V" --notes "Open cartridge-shelf.apk on an Android phone to install or update." --latest
+          V=$(node -p "require('./app/app.json').expo.version")
+          gh release create "v$V-$GITHUB_RUN_NUMBER" apks/cartridge-shelf.apk apks/cartridge-shelf-tv.apk --title "Cartridge Shelf $V" --notes "Phones: open cartridge-shelf.apk. Fire TV and Android TV: install cartridge-shelf-tv.apk." --latest

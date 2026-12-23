@@ -4,6 +4,7 @@ A shelf of 60 original retro-style games, plus NES and Game Boy games added here
 
 - **Play in a browser:** https://jjjt132-art.github.io/cartridge-shelf/
 - **Android app:** https://github.com/jjjt132-art/cartridge-shelf/releases/latest/download/cartridge-shelf.apk
+- **Fire TV and Android TV app:** open `jjjt132-art.github.io/cartridge-shelf/tv` in the Downloader app on the TV
 
 ## Add a game
 

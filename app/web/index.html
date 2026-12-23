@@ -67,6 +67,17 @@ h2{font-size:17px;margin:0 0 6px}
 .help{border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:14px}
 .help p{margin:0 0 10px;max-width:65ch}
 .help a{margin-right:14px}
+/* TV app: seen from the sofa and driven by a remote. Edges stay clear, as some TVs trim them. */
+.tv{overflow:hidden}.tv body{overflow:auto;scrollbar-width:none;cursor:none}
+.tv body::-webkit-scrollbar{display:none}
+.tv #shelf{max-width:none;padding:28px 48px 60px;gap:20px}
+.tv h1{font-size:24px}.tv header{display:flex;align-items:center;justify-content:space-between;gap:24px}.tv .sub{margin:0;font-size:14px}
+.tv #tabs,.tv #ages{position:static;margin:0 -10px;padding:5px 10px}.tv #tabs{gap:10px}.tv #ages{margin-top:-14px}
+.tv .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.tv .cart .name{font-size:16px}.tv .cart .sys{font-size:8px}
+.tv button{transition:transform .12s}.tv button:focus{outline:4px solid var(--coin);outline-offset:3px}
+.tv .cart .play:focus{transform:scale(1.07)}
+.tv .drop,.tv .help,.tv .edit,.tv .cart select{display:none!important}
 </style>
 <main id="shelf">
   <header>
@@ -141,6 +152,12 @@ h2{font-size:17px;margin:0 0 6px}
 #note{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;margin:0;width:max-content;max-width:90%;padding:6px 12px;border-radius:8px;background:#000c;color:var(--coin);font-size:13px;text-align:center;pointer-events:none}
 #note:empty{display:none}
 @media (orientation:landscape) and (pointer:coarse){#note{max-width:min(90%,calc((100vh - 12px)*1.11 - 16px));bottom:16px}}
+#remote,#keys{display:none}
+.tv #keys{display:grid;grid-template-columns:auto auto;gap:9px 12px;position:absolute;left:36px;bottom:40px;margin:0;color:var(--mute);font-size:14px;line-height:1.1}.tv #keys b{color:var(--coin);font-weight:500}.tv #reset{grid-column:1/-1}
+.tv #player{grid-template:"screen" minmax(0,1fr) / minmax(0,1fr);padding:0;gap:0}
+.tv #stage{border-radius:0}.tv #left,.tv #right{display:none}
+.tv #note{bottom:34px;max-width:86%;padding:10px 18px;font-size:18px}
+.tv #remote{display:block;max-width:none;font-size:16px}.tv #remote b{color:var(--ink)}
 </style>
 <section id="player" hidden>
   <div id="stage"></div>
@@ -171,6 +188,7 @@ h2{font-size:17px;margin:0 0 6px}
       <button id="full">Full screen</button>
       <button class="back" id="back" style="grid-column:1/-1">Back to shelf</button>
     </div>
+    <p id="remote"><b>Select</b> is A, <b>Rewind</b> is B, <b>Play</b> is Start, <b>Fast forward</b> is Select.<br>Bluetooth controllers work too: Select and Start together open this menu.</p>
   </div>
   <div class="sheet" id="turn" hidden>
     <div id="phone" aria-hidden="true"></div>
@@ -181,6 +199,7 @@ h2{font-size:17px;margin:0 0 6px}
       <button id="leave">Back to shelf</button>
     </div>
   </div>
+  <p id="keys"><b>Select</b><span>A</span><b>Rewind</b><span>B</span><b>Play</b><span>Start</span><b>Back</b><span>Menu</span></p>
   <p id="note" role="status"></p>
 </section>
 
@@ -203,6 +222,9 @@ dialog div{display:flex;gap:10px;justify-content:flex-end}
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+// Set by the TV app before the page loads
+const TV = !!window.SHELF_TV;
+if (TV) document.documentElement.classList.add('tv');
 const SYS = { nes:{label:'NES',shade:['#e0484f','#6a1a30']}, gb:{label:'GAME BOY',shade:['#8fae3b','#2f4a12']}, gbc:{label:'GB COLOR',shade:['#7b63d6','#2a1a6a']}, own:{label:'BUILT IN'}, zip:{label:'RETRO GAME'} };
 
 /* ---------- storage: IndexedDB, falling back to memory ---------- */
@@ -371,6 +393,7 @@ function cart(g) {
   } else art = coverFor(g);
   el.querySelector('.label').prepend(art);
   if (g.demo) { const tag = document.createElement('span'); tag.className = 'demo'; tag.textContent = 'Demo'; el.querySelector('.label').append(tag); }
+  el.querySelector('.play').dataset.spot = 'game ' + g.id;
   el.querySelector('.play').onclick = () => start(g);
   if (tab !== 'mine') return el;
   const genre = document.createElement('select');
@@ -438,12 +461,13 @@ async function render() {
   if (loose.length) genres.push(['more', 'More', loose]);
   const groups = [['mine', 'My games', mine], ...genres];
   if (tab !== 'all' && !groups.some(c => c[0] === tab)) tab = 'all';
-  const tabs = [['all', 'All', [...mine.filter(fits), ...given.filter(fits), ...BUILTINS.filter(fits)]], ...genres, groups[0]];
+  const tabs = [['all', 'All', [...mine.filter(fits), ...given.filter(fits), ...BUILTINS.filter(fits)]], ...genres, ...TV && !mine.length ? [] : [groups[0]]];
   $('tabs').replaceChildren(...tabs.map(([id, label, list]) => {
     const b = document.createElement('button');
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === tab));
     b.textContent = label;
     const n = document.createElement('small'); n.textContent = list.length; b.append(n);
+    b.dataset.spot = 'tab ' + id;
     b.onclick = () => pick(id);
     return b;
   }));
@@ -453,6 +477,7 @@ async function render() {
     const b = document.createElement('button');
     b.textContent = label;
     b.setAttribute('aria-pressed', String(id === era));
+    b.dataset.spot = 'era ' + id;
     b.onclick = () => pickEra(id);
     return b;
   }));
@@ -3405,7 +3430,8 @@ function sync() {
   }).catch(e => { console.error(e); say("The game couldn't carry on. Open Menu and restart it.", true); });
   return chain;
 }
-function openMenu(open) { $('menu').hidden = !open; releaseAll(); return sync(); }
+let padRest = false;  // ignore the controller until its buttons are let go
+function openMenu(open) { padRest = true; $('menu').hidden = !open; releaseAll(); return sync(); }
 
 async function guard(job, failure) {
   if (busy) return;
@@ -3426,7 +3452,7 @@ function start(game) {
   $('title').textContent = game.name;
   say('Loading…', true);
   $('fast').setAttribute('aria-pressed', 'false'); $('mute').setAttribute('aria-pressed', 'false');
-  running = false; current = game;
+  running = false; current = game; padRest = true;
   goSideways();
   sync();
   guard(async () => {
@@ -3500,6 +3526,77 @@ if (phoneApp) {
   window.appPause = () => { if (!$('player').hidden && $('menu').hidden) openMenu(true); };
 }
 
+/* ---------- remote control ----------
+   Arrows move a highlight between the buttons on screen, and Select presses it. */
+// Remotes send no key position, so these go by the key's name or number
+const REMOTE = { 37:'LEFT', 38:'UP', 39:'RIGHT', 40:'DOWN', 13:'A', 23:'A', 179:'START', 227:'B', 228:'SELECT' };
+const REMOTE_NAMES = { ArrowLeft:37, ArrowUp:38, ArrowRight:39, ArrowDown:40, Enter:13, Select:13, MediaPlayPause:179, MediaPlay:179, MediaPause:179, MediaRewind:227, MediaTrackPrevious:227, MediaFastForward:228, MediaTrackNext:228 };
+const remoteKey = e => REMOTE[REMOTE_NAMES[e.key] || e.keyCode];
+let spot = '', moved = 0;
+function spots() {
+  const box = $('player').hidden ? $('shelf') : $('menu').hidden ? null : $('menu');
+  return box ? [...box.querySelectorAll('button')].filter(b => b.offsetWidth) : [];
+}
+function land(b) { b.focus({ preventScroll:true }); b.scrollIntoView({ block:'center', inline:'nearest', behavior:'smooth' }); if (b.closest('#tabs, #ages, #update') || b.closest('.cart')?.offsetTop < 330) document.body.scrollTo({ top:0, behavior:'smooth' }) }
+// Pages redraw their buttons, so put the highlight back where it was
+function keepSpot() {
+  const all = spots();
+  if (!all.length || all.includes(document.activeElement)) return;
+  land(all[0].closest('#menu') ? $('resume') : all.find(b => b.dataset.spot === spot) || all.find(b => b.closest('.cart')) || all[0]);
+}
+function move(dir) {
+  if (performance.now() - moved < 90) return;
+  moved = performance.now(); keepSpot();
+  const from = document.activeElement.getBoundingClientRect(), side = dir === 'LEFT' || dir === 'RIGHT', back = dir === 'LEFT' || dir === 'UP';
+  const [near, far, a, z] = side ? ['left', 'right', 'top', 'bottom'] : ['top', 'bottom', 'left', 'right'];
+  let best = null, cost = 1e9;
+  for (const b of spots()) {
+    if (b === document.activeElement) continue;
+    const r = b.getBoundingClientRect(), gap = back ? from[near] - r[far] : r[near] - from[far];
+    if (gap < -4) continue;
+    const apart = Math.max(0, r[a] - from[z], from[a] - r[z]);
+    if (side && apart > 0) continue;  // left and right stay on the same row
+    const n = gap + apart * 3 + Math.abs((r[a] + r[z]) - (from[a] + from[z])) / 20;
+    if (n < cost) { cost = n; best = b; }
+  }
+  if (best) land(best);
+}
+const press = () => { keepSpot(); if (spots().includes(document.activeElement)) document.activeElement.click(); };
+if (TV) {
+  addEventListener('focusin', e => { if (e.target.dataset?.spot) spot = e.target.dataset.spot; });
+  $('sub').textContent = 'Arrows to look around, Select to play';
+  $('update').innerHTML = 'New version ready. <b>Press Select to update</b>';
+  $('where').textContent = '';
+  const phoneBack = window.appBack || (() => {});
+  // Back from the games goes up to the tabs first, and from there closes the app
+  window.appBack = () => {
+    if (!$('player').hidden || document.activeElement.closest('#tabs')) return phoneBack();
+    const t = $('tabs').querySelector('[aria-selected="true"]'); if (t) land(t);
+  };
+  let was = {}, since = 0;
+  setInterval(() => {
+    keepSpot();
+    if (!spots().length) { was = {}; return; }
+    let p; try { p = [...navigator.getGamepads()].find(Boolean); } catch (e) {}
+    if (!p) return;
+    const b = i => !!p.buttons[i]?.pressed;
+    if (padRest) { if (p.buttons.some(x => x.pressed)) return; padRest = false; }
+    const now = { UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5, A:b(0), B:b(1) };
+    for (const d of ['UP', 'DOWN', 'LEFT', 'RIGHT']) if (now[d] && (!was[d] || performance.now() - since > 380)) { since = performance.now() - (was[d] ? 260 : 0); move(d); break; }
+    if (now.A && !was.A) press(); else if (now.B && !was.B) { padRest = true; window.appBack(); }
+    was = now;
+  }, 40);
+  for (const type of ['keydown', 'keyup']) addEventListener(type, e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (type === 'keydown') window.appBack(); return; }
+    const k = remoteKey(e);
+    if (!k) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!spots().length) { if (!e.repeat && !$('player').hidden) setKey(k, 'remote' + k, type === 'keydown'); return; }
+    if (type === 'keyup') return;
+    if (k === 'A') { if (!e.repeat) press(); } else if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) move(k); else if (k === 'START' && !$('player').hidden && !e.repeat) openMenu(false);
+  }, true);
+}
+
 const KEYS = { ArrowUp:'UP', ArrowDown:'DOWN', ArrowLeft:'LEFT', ArrowRight:'RIGHT', KeyX:'A', KeyZ:'B', Enter:'START', ShiftLeft:'SELECT', ShiftRight:'SELECT' };
 for (const type of ['keydown', 'keyup']) addEventListener(type, e => {
   if ($('player').hidden || e.ctrlKey || e.metaKey) return;
@@ -3554,6 +3651,8 @@ function pollGamepad() {
   const p = [...pads].find(Boolean);
   if (!p) return;
   const b = i => !!p.buttons[i]?.pressed;
+  if (padRest) { if (p.buttons.some(x => x.pressed)) return; padRest = false; }
+  if (TV && b(8) && b(9)) return openMenu(true);
   const map = { A:b(0) || b(1), B:b(2) || b(3), SELECT:b(8), START:b(9), UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5 };
   for (const k in map) setKey(k, 'gamepad', map[k]);
 }

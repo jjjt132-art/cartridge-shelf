@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, Linking, StyleSheet } from 'react-native';
+import { AppState, BackHandler, Linking, Platform, StyleSheet } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import { NavigationBar } from 'expo-navigation-bar';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
-import bundledHtml, { PAGE_VERSION } from './page';
+import bundledHtml, { PAGE_VERSION, TV_APP } from './page';
 import { gamesRepo } from './shelf.config.json';
 import { createUpdates } from './updates';
 
@@ -15,6 +15,9 @@ const HOME = 'https://cartridge-shelf.local/';
 const START_LIMIT = 15000;  // a downloaded page that hasn't started by then is dropped
 const CHECK_EVERY = 10 * 60 * 1000;
 const { OrientationLock } = ScreenOrientation;
+// On a TV the page switches to its remote-control layout
+const TV = TV_APP || Platform.isTV;
+const source = page => ({ html: TV ? page.html.replace('<head>', '<head><script>window.SHELF_TV = 1</script>') : page.html, baseUrl: HOME });
 
 const file = name => new File(Paths.document, name);
 const updates = createUpdates({
@@ -32,12 +35,15 @@ export default function App() {
   const started = useRef(false);
   const lastCheck = useRef(0);
   const [playing, setPlaying] = useState(false);
-  const [view, setView] = useState(() => { const page = updates.current(); return { page, key: 0, source: { html: page.html, baseUrl: HOME } }; });
+  const [view, setView] = useState(() => { const page = updates.current(); return { page, key: 0, source: source(page) }; });
 
   const call = name => web.current?.injectJavaScript(`window.${name} && window.${name}(); true;`);
-  const show = page => { started.current = false; setPlaying(false); setView(v => ({ page, key: v.key + 1, source: { html: page.html, baseUrl: HOME } })); };
+  const show = page => { started.current = false; setPlaying(false); setView(v => ({ page, key: v.key + 1, source: source(page) })); };
+  // Remote buttons only reach the page while it has the focus
+  const focus = () => { if (TV) web.current?.requestFocus(); };
 
   useEffect(() => {
+    if (TV) return;
     ScreenOrientation.lockAsync(playing ? OrientationLock.LANDSCAPE : OrientationLock.PORTRAIT_UP).catch(() => {});
   }, [playing]);
 
@@ -53,7 +59,7 @@ export default function App() {
     };
     check();
     const back = BackHandler.addEventListener('hardwareBackPress', () => { call('appBack'); return true; });
-    const state = AppState.addEventListener('change', s => { if (s === 'background') call('appPause'); if (s === 'active') check(); });
+    const state = AppState.addEventListener('change', s => { if (s === 'background') call('appPause'); if (s === 'active') { focus(); check(); } });
     return () => { back.remove(); state.remove(); };
   }, [view.page]);
 
@@ -69,7 +75,7 @@ export default function App() {
   }, [view.key]);
 
   const onMessage = ({ nativeEvent: { data } }) => {
-    if (data === 'ready') { started.current = true; if (next.current) call('appUpdate'); }
+    if (data === 'ready') { started.current = true; focus(); if (next.current) call('appUpdate'); }
     else if (data === 'update' && next.current) { const page = next.current; next.current = null; show(page); }
     else if (data === 'play') setPlaying(true);
     else if (data === 'shelf') setPlaying(false);
@@ -85,8 +91,8 @@ export default function App() {
 
   return (
     <SafeAreaProvider style={styles.fill}>
-      <StatusBar style="light" hidden={playing} />
-      <NavigationBar style="light" hidden={playing} />
+      <StatusBar style="light" hidden={TV || playing} />
+      {!TV && <NavigationBar style="light" hidden={playing} />}
       <SafeAreaView style={styles.fill}>
         <WebView
           key={view.key}
@@ -95,6 +101,7 @@ export default function App() {
           style={styles.fill}
           originWhitelist={['*']}
           onMessage={onMessage}
+          onLoadEnd={focus}
           onShouldStartLoadWithRequest={onRequest}
           onRenderProcessGone={() => show(view.page)}  // Android closed the web view to free memory
           mediaPlaybackRequiresUserAction={false}
