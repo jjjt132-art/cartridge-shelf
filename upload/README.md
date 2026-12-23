@@ -1,4 +1,4 @@
-<!-- done 9851297cbafd77caa45737776ce8e14d2ead6648 -->
+<!-- done 7ec798d235a3dfe4678cad20ec576e378774168b -->
 # Upload games here
 
 **[Tap here to upload](https://github.com/jjjt132-art/cartridge-shelf/upload/main/upload)**, choose your files, then **Commit changes**. The rest happens by itself in a few minutes:
@@ -15,6 +15,12 @@ Only upload games you may share: this repo is public.
 
 ## Results
 <!-- results -->
+### 23 Dec 2026, 20:58
+
+| | Game | What happened |
+|---|---|---|
+| ✋ | **Tetris (Europe).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 ### 23 Dec 2026, 20:43
 
 | | Game | What happened |
@@ -30,11 +36,13 @@ Only upload games you may share: this repo is public.
 | ✅ | **Spooky Soccer** | Added to **Sports**, my best guess. Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ✅ | **Chessnovice** | Added to **Board**, my best guess. Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 
+
 ### 23 Dec 2026, 20:14
 
 | | Game | What happened |
 |---|---|---|
 | ✅ | **Kobayashi In Super Mario Bros** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 
 
 ### 23 Dec 2026, 19:59
@@ -49,6 +57,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Golf** | Added to **Sports**, my best guess. Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ✅ | **Kobayashi In Super Mario Bros** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ✅ | **Miroh Jr** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 
 
 
@@ -70,6 +79,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 La** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Nl** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Pt-br** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+
 
 
 
@@ -102,6 +112,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Tobudx** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ↩️ | **Walfies Nonograms** | Already on the shelf, so the extra copy was removed. |
 | ❌ | **wolfling14-win.zip** | No NES or Game Boy game found inside. |
+
 
 
 
