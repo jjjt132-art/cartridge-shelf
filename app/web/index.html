@@ -71,7 +71,7 @@ h2{font-size:17px;margin:0 0 6px}
 .tv{overflow:hidden}.tv body{overflow:auto;scrollbar-width:none;cursor:none}
 .tv body::-webkit-scrollbar{display:none}
 .tv #shelf{max-width:none;padding:28px 48px 60px;gap:20px}
-.tv h1{font-size:24px}.tv header{display:flex;align-items:center;justify-content:space-between;gap:24px}.tv .sub{margin:0;font-size:14px}
+.tv h1{font-size:24px;line-height:1.2}.tv h1,#gripShelf{white-space:nowrap;flex:none}.tv header{display:flex;align-items:center;justify-content:space-between;gap:24px}.tv .sub{margin:0 0 0 auto;font-size:14px}
 .tv #tabs,.tv #ages{position:static;margin:0 -10px;padding:5px 10px}.tv #tabs{gap:10px}.tv #ages{margin-top:-14px}
 .tv .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
 .tv .cart .name{font-size:16px}.tv .cart .sys{font-size:8px}
@@ -83,6 +83,7 @@ h2{font-size:17px;margin:0 0 6px}
   <header>
     <h1>Cartridge Shelf</h1>
     <p class="sub" id="sub">NES, Game Boy and Game Boy Color, in your browser.</p>
+    <button id="gripShelf" class="tvonly"></button>
   </header>
   <button id="update" hidden>New version ready. <b>Tap to update</b></button>
   <div id="tabs" role="tablist" aria-label="Game categories"></div>
@@ -3545,7 +3546,7 @@ try { sideways = localStorage.getItem('tv-grip') === 'side'; } catch (e) {}
 const TURNED = { RIGHT:'UP', UP:'LEFT', LEFT:'DOWN', DOWN:'RIGHT', START:'A', SELECT:'START' };
 function remoteKey(e) {
   const k = REMOTE[REMOTE_NAMES[e.key] || e.keyCode];
-  return sideways && !$('player').hidden && TURNED[k] || k;
+  return sideways && TURNED[k] || k;
 }
 /* Fire remotes report one button at a time: pressing the ring lets go of A, and the other way round.
    When one of the pair takes over from the other like that, both stay pressed. */
@@ -3585,6 +3586,7 @@ function autoFire() {
   setKey('A', 'auto', on && (own || ++beat % 4 < 2));
 }
 function showGrip() {  // keep in step with TURNED
+  $('gripShelf').textContent = sideways ? 'Remote: sideways' : 'Remote: upright'; $('sub').textContent = (sideways ? 'Ring on your left, Play to pick' : 'Rewind and Forward change genre');
   $('grip').textContent = sideways ? 'Hold remote upright' : 'Hold remote sideways';
   $('pressSelect').hidden = !sideways; $('auto').hidden = !current || current.system === 'own' && !SHOOTERS.includes(current); $('auto').textContent = 'Auto-fire: ' + (auto ? 'on' : 'off');
   // a button left alone on its row gets the full width
@@ -3601,15 +3603,38 @@ function spots() {
   const box = $('player').hidden ? $('shelf') : $('menu').hidden ? null : $('menu');
   return box ? [...box.querySelectorAll('button')].filter(b => b.offsetWidth) : [];
 }
-function land(b) { b.focus({ preventScroll:true }); b.scrollIntoView({ block:'center', inline:'nearest', behavior:'smooth' }); if (b.closest('#tabs, #ages, #update') || b.closest('.cart')?.offsetTop < 330) document.body.scrollTo({ top:0, behavior:'smooth' }) }
+/* The page follows the highlight closely, so it never leaves the screen however fast the ring is pressed */
+let goal = 0, gliding = 0, wantX = 0;
+function glide() {
+  const page = document.body, at = page.scrollTop, left = goal - at;
+  if (Math.abs(left) < 2) { page.scrollTop = goal; gliding = 0; return; }
+  page.scrollTop = at + Math.sign(left) * Math.max(2, Math.abs(left) * 0.35);
+  gliding = page.scrollTop === at ? 0 : requestAnimationFrame(glide);
+}
+function land(b, keepX) {
+  b.focus({ preventScroll:true });
+  const page = document.body, r = b.getBoundingClientRect();
+  if (!keepX) wantX = (r.left + r.right) / 2;
+  if (b.closest('#menu')) return;
+  if (b.closest('#tabs')) $('tabs').scrollLeft = b.offsetLeft - $('tabs').offsetLeft - 200;
+  const top = r.top + page.scrollTop;
+  goal = top < 330 ? 0 : Math.max(0, Math.min(page.scrollHeight - page.clientHeight, top - (page.clientHeight - r.height) / 2));
+  if (!gliding) gliding = requestAnimationFrame(glide);
+}
+// Rewind and Fast forward go to the genre before or after
+function skip(back) {
+  const here = document.activeElement.closest('.grid'), grids = [...$('carts').querySelectorAll('.grid')], i = grids.indexOf(here), to = grids[back ? i - 1 : i + 1];
+  const b = to ? to.querySelector('.play') : back && $('tabs').querySelector('[aria-selected="true"]');
+  if (b) land(b);
+}
 // Pages redraw their buttons, so put the highlight back where it was
 function keepSpot() {
   const all = spots();
   if (!all.length || all.includes(document.activeElement)) return;
   land(all[0].closest('#menu') ? $('resume') : all.find(b => b.dataset.spot === spot) || all.find(b => b.closest('.cart')) || all[0]);
 }
-function move(dir) {
-  if (performance.now() - moved < 90) return;
+function move(dir, held) {
+  if (performance.now() - moved < (held ? 130 : 40)) return;
   moved = performance.now(); keepSpot();
   const from = document.activeElement.getBoundingClientRect(), side = dir === 'LEFT' || dir === 'RIGHT', back = dir === 'LEFT' || dir === 'UP';
   const [near, far, a, z] = side ? ['left', 'right', 'top', 'bottom'] : ['top', 'bottom', 'left', 'right'];
@@ -3618,12 +3643,12 @@ function move(dir) {
     if (b === document.activeElement) continue;
     const r = b.getBoundingClientRect(), gap = back ? from[near] - r[far] : r[near] - from[far];
     if (gap < -4) continue;
-    const apart = Math.max(0, r[a] - from[z], from[a] - r[z]);
+    const apart = side ? Math.max(0, r[a] - from[z], from[a] - r[z]) : Math.max(0, r.left - wantX, wantX - r.right);
     if (side && apart > 0) continue;  // left and right stay on the same row
-    const n = gap + apart * 3 + Math.abs((r[a] + r[z]) - (from[a] + from[z])) / 20;
+    const n = gap + apart * 3 + (side ? 0 : Math.abs((r.left + r.right) / 2 - wantX) / 20);
     if (n < cost) { cost = n; best = b; }
   }
-  if (best) land(best);
+  if (best) land(best, !side);
 }
 const press = () => { keepSpot(); if (spots().includes(document.activeElement)) document.activeElement.click(); };
 if (TV) {
@@ -3632,7 +3657,7 @@ if (TV) {
   $('auto').onclick = () => { auto = !auto; try { localStorage.setItem('tv-auto-' + current.id, auto ? 'on' : 'off'); } catch (e) {} showGrip(); };
   $('pressSelect').onclick = async () => { await openMenu(false); setKey('SELECT', 'menu', true); setTimeout(() => setKey('SELECT', 'menu', false), 150); };
   addEventListener('focusin', e => { if (e.target.dataset?.spot) spot = e.target.dataset.spot; });
-  $('sub').textContent = 'Arrows to look around, Select to play';
+  $('gripShelf').dataset.spot = 'grip'; $('gripShelf').onclick = () => $('grip').click();
   $('update').innerHTML = 'New version ready. <b>Press Select to update</b>';
   $('where').textContent = '';
   const phoneBack = window.appBack || (() => {});
@@ -3651,7 +3676,7 @@ if (TV) {
     const b = i => !!p.buttons[i]?.pressed;
     if (padRest) { if (p.buttons.some(x => x.pressed)) return; padRest = false; }
     const now = { UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5, A:b(0), B:b(1) };
-    for (const d of ['UP', 'DOWN', 'LEFT', 'RIGHT']) if (now[d] && (!was[d] || performance.now() - since > 380)) { since = performance.now() - (was[d] ? 260 : 0); move(d); break; }
+    for (const d of ['UP', 'DOWN', 'LEFT', 'RIGHT']) if (now[d] && (!was[d] || performance.now() - since > 380)) { since = performance.now() - (was[d] ? 240 : 0); move(d, was[d]); break; }
     if (now.A && !was.A) { usingPad = true; press(); } else if (now.B && !was.B) { padRest = true; window.appBack(); }
     was = now;
   }, 40);
@@ -3663,7 +3688,7 @@ if (TV) {
     usingPad = false;
     if (!spots().length) { if (!e.repeat && !$('player').hidden) type === 'keydown' ? remoteDown(k) : remoteUp(k); return; }
     if (type === 'keyup') return;
-    if (k === 'A') { if (!e.repeat) press(); } else if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) move(k); else if (k === 'START' && !sideways && !$('player').hidden && !e.repeat) openMenu(false);
+    if (k === 'A') { if (!e.repeat) press(); } else if (isDir(k)) move(k, e.repeat); else if ($('player').hidden) { const n = REMOTE_NAMES[e.key] || e.keyCode; if (n === 227 || n === 228) skip(n === 227); } else if (k === 'START' && !sideways && !$('player').hidden && !e.repeat) openMenu(false);
   }, true);
 }
 
