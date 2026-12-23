@@ -1,4 +1,4 @@
-<!-- done 76922454633d30beee2f72b7b6cb24f8011d3e35 -->
+<!-- done 94b46e31e8bdb27ce1545f01b15b38cbb222c00d -->
 # Upload games here
 
 **[Tap here to upload](https://github.com/jjjt132-art/cartridge-shelf/upload/main/upload)**, choose your files, then **Commit changes**. The rest happens by itself in a few minutes:
@@ -15,6 +15,19 @@ Only upload games you may share: this repo is public.
 
 ## Results
 <!-- results -->
+### 23 Dec 2026, 21:47
+
+| | Game | What happened |
+|---|---|---|
+| ✋ | **Bugs Bunny Crazy Castle, The (USA).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+| ✋ | **Jackie Chan's Action Kung Fu (Europe).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+| ✋ | **James Bond Jr (Europe).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+| ✋ | **Jaws (USA).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+| ✋ | **Jeopardy! (USA).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+| ✋ | **Jeopardy! Junior Edition (USA).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+| ✋ | **Jurassic Park (Europe) (En,Fr,De,Es).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+| ✋ | **Rockman (Japan) (En).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 ### 23 Dec 2026, 21:12
 
 | | Game | What happened |
@@ -43,11 +56,13 @@ Only upload games you may share: this repo is public.
 | ✋ | **Super Mario Bros. 3 (Europe).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
 | ✅ | **Super Robin Hood** | Added to **More** (I couldn't tell the genre). Cover: its title screen. By Asia. No licence found, so check you may share it. |
 
+
 ### 23 Dec 2026, 20:58
 
 | | Game | What happened |
 |---|---|---|
 | ✋ | **Tetris (Europe).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 
 
 ### 23 Dec 2026, 20:43
@@ -67,11 +82,13 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 20:14
 
 | | Game | What happened |
 |---|---|---|
 | ✅ | **Kobayashi In Super Mario Bros** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 
 
 
@@ -88,6 +105,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Golf** | Added to **Sports**, my best guess. Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ✅ | **Kobayashi In Super Mario Bros** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ✅ | **Miroh Jr** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 
 
 
@@ -111,6 +129,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 La** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Nl** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Pt-br** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+
 
 
 
@@ -145,6 +164,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Tobudx** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ↩️ | **Walfies Nonograms** | Already on the shelf, so the extra copy was removed. |
 | ❌ | **wolfling14-win.zip** | No NES or Game Boy game found inside. |
+
 
 
 
