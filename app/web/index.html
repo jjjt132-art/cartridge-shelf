@@ -290,7 +290,9 @@ let shared = [];
 const TAG = /^((?:[\w. ]+ )?demo|demo [\w. ]+|E|U|J|W|UE|JU|JUE|EU|US|USA|Europe|Japan|World|Germany|France|Spain|PAL|NTSC|PD|Homebrew|Unl|Beta|Demo|Proto|Rev[ .-]?\w+|v ?\d[\w.]*)$/i;
 // Version numbers go ("Spacegulls-1.1", "Air Hockey rev1A"); a sequel number like "Adventure 2" stays
 function plainName(name) {
-  let n = name.replace(/_/g, ' ').trim(), was;
+  // "!oldTowers1_1" is Old Towers, version 1.1
+  let n = name.replace(/^[^\p{L}\p{N}]+(?=.)/u, '').replace(/([a-z])[ _-]?\d+[_ ]\d+$/i, '$1').replace(/_/g, ' ').trim(), was;
+  if (!/\s/.test(n)) n = n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^[a-z](?=.*[A-Z])/, c => c.toUpperCase());
   do { was = n; n = n.replace(/[\s.-]*\b(?:rev(?:ision)?|ver(?:sion)?|v|beta|alpha|rc)[\s.-]*\d[\w.]*$/i, '').replace(/(?:-\s*\d+\.\d[\w.]*|\s\d+\.\d[\w.]*)$/i, '').replace(/[\s.,-]*(?:final|homebrew|rom|demo)$/i, '').trim(); } while (n !== was);
   if (!/\s/.test(n)) n = n.replace(/-/g, ' ');
   if (n === n.toLowerCase()) n = n.replace(/(^|\s)\S/g, c => c.toUpperCase());
