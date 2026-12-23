@@ -3545,7 +3545,7 @@ function pollGamepad() {
   for (const k in map) setKey(k, 'gamepad', map[k]);
 }
 
-if (PAGE_VERSION) { $('version').textContent = 'Shelf version ' + PAGE_VERSION; }
+if (PAGE_VERSION) { $('version').textContent = 'Shelf version ' + PAGE_VERSION + (phoneApp ? '. New versions download by themselves when you open the app.' : ''); }
 render().then(() => { if (phoneApp) phoneApp.postMessage('ready'); return loadShared(); });
 </script>
 </body>

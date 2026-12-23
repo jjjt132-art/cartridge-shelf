@@ -6764,7 +6764,7 @@ try { tab = localStorage.getItem('shelf-tab') || 'all'; } catch (e) {}
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
    and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
-const PAGE_VERSION = 1;
+const PAGE_VERSION = 2;
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
@@ -10028,7 +10028,7 @@ function pollGamepad() {
   for (const k in map) setKey(k, 'gamepad', map[k]);
 }
 
-if (PAGE_VERSION) { $('version').textContent = 'Shelf version ' + PAGE_VERSION; }
+if (PAGE_VERSION) { $('version').textContent = 'Shelf version ' + PAGE_VERSION + (phoneApp ? '. New versions download by themselves when you open the app.' : ''); }
 render().then(() => { if (phoneApp) phoneApp.postMessage('ready'); return loadShared(); });
 </script>
 </body>
