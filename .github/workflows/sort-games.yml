@@ -1,0 +1,29 @@
+name: Sort new games
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['upload/**', '!upload/README.md', '*.nes', '*.gb', '*.gbc', '*.zip', '*.png', '*.jpg', '*.jpeg', '*.webp',
+            'Shooting/**', 'Action/**', 'Arcade/**', 'Puzzle/**', 'Board/**', 'Sports/**', 'More/**', '!**/readme.txt', '.github/games/**', '.github/workflows/sort-games.yml']
+permissions:
+  contents: write
+concurrency: sort-games
+jobs:
+  sort:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Get the browser driver
+        run: npm install --no-save --no-package-lock --prefix .github/games playwright-core@1.66.1
+      - run: node .github/games/sort.mjs
+      - name: Save the changes
+        run: |
+          rm -rf .github/games/node_modules
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="Cartridge Shelf" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Sort new games"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase -q; done; exit 1

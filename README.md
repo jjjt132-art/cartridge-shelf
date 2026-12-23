@@ -8,13 +8,12 @@ A shelf of 60 original retro-style games, plus NES and Game Boy games added here
 
 ## Add a game
 
-1. Open a genre folder, such as `Action`.
-2. Choose **Add file > Upload files** and add the game.
-3. Commit. Players see it the next time they open the shelf, usually within 10 minutes.
+**[Upload games here](https://github.com/jjjt132-art/cartridge-shelf/upload/main/upload)**, then commit. They are unzipped, named, tested,
+given a cover and genre, and added by themselves. See the [results](upload/README.md).
 
-Name files like `Game Name (Maker).nes`. The maker shows as the credit.
-`.nes`, `.gb`, `.gbc` and `.zip` files work. Delete a file to
-take a game down.
+`.nes`, `.gb`, `.gbc` and `.zip` files work. To choose the genre yourself, upload
+into a genre folder such as `Action`. Delete a file to take a game down.
+Players see changes the next time they open the shelf, usually within 10 minutes.
 
 For a cover, upload a picture (`.png`, `.jpg` or `.webp`) to the same folder with
 the same name as the game, such as `Game Name (Maker).jpg`. Square works best.

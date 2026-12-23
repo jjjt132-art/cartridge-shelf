@@ -322,7 +322,7 @@ function plainName(name) {
   let n = name.replace(/^[^\p{L}\p{N}]+(?=.)/u, '').replace(/([a-z])[ _-]?\d+[_ ]\d+$/i, '$1').replace(/_/g, ' ').trim(), was;
   if (!/\s/.test(n)) n = n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^[a-z](?=.*[A-Z])/, c => c.toUpperCase());
   do { was = n; n = n.replace(/[\s.-]*\b(?:rev(?:ision)?|ver(?:sion)?|v|beta|alpha|rc)[\s.-]*\d[\w.]*$/i, '').replace(/(?:-\s*\d+\.\d[\w.]*|\s\d+\.\d[\w.]*)$/i, '').replace(/[\s.,-]*(?:final|homebrew|rom|demo)$/i, '').trim(); } while (n !== was);
-  if (!/\s/.test(n)) n = n.replace(/-/g, ' ');
+  if (!/\s/.test(n)) n = n.replace(/-/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
   if (n === n.toLowerCase()) n = n.replace(/(^|\s)\S/g, c => c.toUpperCase());
   return n || name;
 }
@@ -335,7 +335,7 @@ const DEMO = /(^|[^a-z])demo([^a-z]|$)/i;
 let demoList = [];  // names from demos.txt in the shared repo, one on each line
 function readShared(tree) {
   const files = tree.filter(f => f.type === 'blob').map(f => ({ path:f.path, sha:f.sha })), web = path => `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
-  return files.filter(f => /\.(nes|gbc?|zip)$/i.test(f.path) && !f.path.startsWith('app/')).map(f => {
+  return files.filter(f => /\.(nes|gbc?|zip)$/i.test(f.path) && !/^(app|upload)\//.test(f.path)).map(f => {  // upload/ holds games still being sorted
     const [stem, ext] = f.path.match(/^(.*)\.(\w+)$/).slice(1), parts = stem.split('/'), folder = parts.length > 1 ? parts[0].toLowerCase() : '';
     const [name, maker] = splitName(parts.pop()), art = files.find(a => /\.(png|jpe?g|webp)$/i.test(a.path) && a.path.replace(/\.\w+$/, '').toLowerCase() === stem.toLowerCase());
     const genre = CATEGORIES.find(([id, label]) => id === folder || label.toLowerCase() === folder);
