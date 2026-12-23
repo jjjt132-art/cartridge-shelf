@@ -52,6 +52,7 @@ h1{font:400 clamp(20px,6vw,34px)/1.4 var(--pixel);margin:0;text-shadow:3px 3px 0
 .cart .play{display:flex;flex-direction:column;text-align:left;aspect-ratio:5/6;width:100%;padding:9px;background:#b9b6c6;color:#1d1a2e;border:0;border-radius:6px 6px 14px 14px;box-shadow:inset 0 -14px 0 #8f8ca0}
 .cart .label{display:flex;flex-direction:column;margin-bottom:14px;border-radius:5px;background:#0c0a1a;color:#fff;overflow:hidden;flex:1;min-height:0}
 .cart canvas,.cart img{flex:1;min-height:0;width:100%;object-fit:cover;image-rendering:pixelated}
+.cart img.photo{image-rendering:auto}
 .cart .name{font-weight:700;font-size:14px;line-height:1.2;padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cart .sys{font:400 7px/1 var(--pixel);color:var(--mute);padding:5px 8px 7px}
 .edit{display:flex;justify-content:space-around}
@@ -271,7 +272,7 @@ let tab = 'all';
 try { tab = localStorage.getItem('shelf-tab') || 'all'; } catch (e) {}
 /* ---------- games shared by the owner ----------
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
-   and an optional "Name (Maker).png" cover. On GitHub Pages the page finds its own repo. */
+   and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
@@ -281,7 +282,7 @@ function readShared(tree) {
   const files = tree.filter(f => f.type === 'blob').map(f => ({ path:f.path, sha:f.sha })), web = path => `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
   return files.filter(f => /\.(nes|gbc?)$/i.test(f.path)).map(f => {
     const [stem, ext] = f.path.match(/^(.*)\.(\w+)$/).slice(1), parts = stem.split('/'), folder = parts.length > 1 ? parts[0].toLowerCase() : '';
-    const [, name, maker] = parts.pop().match(/^(.*?)(?:\s*\(([^)]*)\))?$/), art = files.find(a => a.path.toLowerCase() === stem.toLowerCase() + '.png');
+    const [, name, maker] = parts.pop().match(/^(.*?)(?:\s*\(([^)]*)\))?$/), art = files.find(a => /\.(png|jpe?g|webp)$/i.test(a.path) && a.path.replace(/\.\w+$/, '').toLowerCase() === stem.toLowerCase());
     const genre = CATEGORIES.find(([id, label]) => id === folder || label.toLowerCase() === folder);
     return { id:'shared-' + f.sha, shared:true, system:ext.toLowerCase(), name:name || stem, maker:maker || '', genre:genre ? genre[0] : '', url:web(f.path), art:art ? web(art.path) : '' };
   });
@@ -309,6 +310,16 @@ async function fetchShared(g) {
   g.bytes = new Uint8Array(await r.arrayBuffer());
   await db('games', 'put', g.id, { ...g }).catch(() => {});
 }
+// A chosen cover is cut to the middle square and kept small
+async function shrink(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  try {
+    img.src = url; await img.decode();
+    const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 400;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 400, 400);
+    return c.toDataURL('image/jpeg', 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
 function cart(g) {
   const el = document.createElement('div'); el.className = 'cart';
   el.innerHTML = '<button class="play"><span class="label"><span class="name"></span><span class="sys"></span></span></button>';
@@ -316,7 +327,7 @@ function cart(g) {
   el.querySelector('.sys').textContent = g.era ? BADGE[g.era] : g.maker ? 'BY ' + g.maker : SYS[g.system].label;
   let art;
   if (g.cover || g.art) {
-    art = new Image(); art.alt = ''; art.src = g.art || g.cover;
+    art = new Image(); art.alt = ''; art.src = g.art || g.cover; if (g.art || g.ownCover) art.className = 'photo';
     art.onerror = () => art.replaceWith(coverFor(g));
   } else art = coverFor(g);
   el.querySelector('.label').prepend(art);
@@ -329,6 +340,15 @@ function cart(g) {
   genre.onchange = async () => { g.genre = genre.value; await db('games', 'put', g.id, g); render(); };
   const row = document.createElement('div'); row.className = 'edit';
   const small = (label, act) => { const b = document.createElement('button'); b.className = 'del'; b.textContent = label; b.onclick = act; row.append(b); };
+  small('Cover', () => {
+    const pick = document.createElement('input'); pick.type = 'file'; pick.accept = 'image/*';
+    pick.onchange = async () => {
+      if (!pick.files[0]) return;
+      try { g.cover = await shrink(pick.files[0]); g.ownCover = true; await db('games', 'put', g.id, g); $('msg').textContent = ''; render(); }
+      catch (e) { $('msg').textContent = "That picture couldn't be used. Try a photo or a screenshot."; }
+    };
+    pick.click();
+  });
   small('Rename', () => {
     $('newName').value = g.name;
     $('renameForm').onsubmit = async e => {
@@ -3336,7 +3356,7 @@ const leave = () => guard(async () => {
   await chain;
   if (core) {
     await core.pause();
-    if (current.system !== 'own') try { current.cover = core.canvas.toDataURL(); await db('games', 'put', current.id, current); } catch (e) {}
+    if (current.system !== 'own' && !current.ownCover) try { current.cover = core.canvas.toDataURL(); await db('games', 'put', current.id, current); } catch (e) {}
     await core.destroy(); core = null; render();
   }
   running = false;
