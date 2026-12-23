@@ -1,4 +1,4 @@
-<!-- done 9090192ee01f8b274e068906b7cd3fa6f992b827 -->
+<!-- done 159caf4d2d4c36c17f6760ecbfa25645b450a85e -->
 # Upload games here
 
 **[Tap here to upload](https://github.com/jjjt132-art/cartridge-shelf/upload/main/upload)**, choose your files, then **Commit changes**. The rest happens by itself in a few minutes:
@@ -17,6 +17,16 @@ Only upload games you may share: this repo is public.
 
 ## Results
 <!-- results -->
+### 23 Dec 2026, 23:57
+
+| | Game | What happened |
+|---|---|---|
+| ✅ | **Star Wars - The Empire Strikes Back** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ❌ | **Star Wars** | The screen stayed blank, so it may not run here. It was not added. |
+| ✅ | **Simpsons, The - Bart vs. the World** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Simpsons, The - Bartman Meets Radioactive Man** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+| ✅ | **Simpsons, The - Bart vs. the Space Mutants** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 ### 23 Dec 2026, 23:17
 
 | | Game | What happened |
@@ -27,6 +37,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Mach Rider** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ✅ | **Super Mario Bros. 3** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ✅ | **Spider-Man - Return of the Sinister Six** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 
 ### 23 Dec 2026, 22:59
 
@@ -47,6 +58,7 @@ Only upload games you may share: this repo is public.
 | 🖼️ | **Magic Jewelry** | Had no cover, so it got its title screen. |
 
 
+
 ### 23 Dec 2026, 22:20
 
 | | Game | What happened |
@@ -60,11 +72,13 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 22:14
 
 | | Game | What happened |
 |---|---|---|
 | ✋ | **J Park (Europe) (En,Fr,De,Es).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 
 
 
@@ -81,6 +95,7 @@ Only upload games you may share: this repo is public.
 | ✋ | **Jeopardy! Junior Edition (USA).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
 | ✋ | **Jurassic Park (Europe) (En,Fr,De,Es).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
 | ✋ | **Rockman (Japan) (En).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 
 
 
@@ -119,11 +134,13 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 20:58
 
 | | Game | What happened |
 |---|---|---|
 | ✋ | **Tetris (Europe).zip** | Held back. The name looks like a copy of a shop-bought game, and this repo is public. If it is free homebrew, rename it without the region and upload it again. |
+
 
 
 
@@ -153,11 +170,13 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 20:14
 
 | | Game | What happened |
 |---|---|---|
 | ✅ | **Kobayashi In Super Mario Bros** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 
 
 
@@ -189,6 +208,7 @@ Only upload games you may share: this repo is public.
 
 
 
+
 ### 23 Dec 2026, 19:25
 
 | | Game | What happened |
@@ -207,45 +227,6 @@ Only upload games you may share: this repo is public.
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 La** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Nl** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Pt-br** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
-
-
-
-
-
-
-
-
-
-
-
-### 23 Dec 2026, 18:32
-
-| | Game | What happened |
-|---|---|---|
-| ✅ | **ANOES SOHM DEMAKE** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ✅ | **All Hell Unleashed - Ultimate Edition** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ✅ | **Black Castle** | Added to **Action**, my best guess. Cover: its title screen. By User0x7f. No licence found, so check you may share it. |
-| ✅ | **Cold & Starving** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ✅ | **DODGE 1.5 RC1 PAL** | Added to **Arcade**, my best guess. Cover: its title screen. By Retrendo. No licence found, so check you may share it. |
-| ✅ | **DODGE 1.5 RC1 NTSC** | Added to **Arcade**, my best guess. Cover: its title screen. By Retrendo. No licence found, so check you may share it. |
-| ✅ | **Delia The Traveling Witch** | Added to **More** (I couldn't tell the genre). Cover: the picture in the zip. By John Bond. Licence: MIT. |
-| ❌ | **Duckstroma1+2_MSX.zip** | No NES or Game Boy game found inside. |
-| ✅ | **F13RTCB DEMAKE** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ✅ | **Gun Tne R** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ✅ | **HALLO31 DEMAKE** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| 🔄 | **Light From Within** | Updated in **Action**. Cover: the cover it had. By Atarath. Labelled as a demo. No licence found, so check you may share it. |
-| ✅ | **Mosh Lift** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ✅ | **Oopi's Quest** | Added to **Action**, my best guess. Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ✅ | **Opossum Country** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ✅ | **Super Bat Puncher** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. Labelled as a demo. No licence found, so check you may share it. |
-| ✅ | **Super Flappy Mario** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ↩️ | **The Tower Of Turmoil** | Already on the shelf, so the extra copy was removed. |
-| ✅ | **Böbl** | Added to **Action**, my best guess. Cover: its title screen. By Morphcatgames. No licence found, so check you may share it. |
-| ✅ | **Game** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ↩️ | **Ravens Gate** | Already on the shelf, so the extra copy was removed. |
-| ✅ | **Tobudx** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
-| ↩️ | **Walfies Nonograms** | Already on the shelf, so the extra copy was removed. |
-| ❌ | **wolfling14-win.zip** | No NES or Game Boy game found inside. |
 
 
 
