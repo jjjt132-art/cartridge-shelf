@@ -1,4 +1,4 @@
-<!-- done 86482d01b9a5714e0f066f73c24e5ed2f15fce2a -->
+<!-- done f997b3f490c56940d7f4f730edfb09fb9c05da53 -->
 # Upload games here
 
 **[Tap here to upload](https://github.com/jjjt132-art/cartridge-shelf/upload/main/upload)**, choose your files, then **Commit changes**. The rest happens by itself in a few minutes:
@@ -15,6 +15,12 @@ Only upload games you may share: this repo is public.
 
 ## Results
 <!-- results -->
+### 23 Dec 2026, 20:14
+
+| | Game | What happened |
+|---|---|---|
+| ✅ | **Kobayashi In Super Mario Bros** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 ### 23 Dec 2026, 19:59
 
 | | Game | What happened |
@@ -27,6 +33,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Golf** | Added to **Sports**, my best guess. Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ✅ | **Kobayashi In Super Mario Bros** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ✅ | **Miroh Jr** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
+
 
 ### 23 Dec 2026, 19:25
 
@@ -46,6 +53,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 La** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Nl** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
 | ✅ | **Gb-wordyl 1.0.8 Mbc5 Pt-br** | Added to **Action**, my best guess. Cover: its title screen. By the Installation Information. Licence: GPL. |
+
 
 
 ### 23 Dec 2026, 18:32
@@ -76,6 +84,7 @@ Only upload games you may share: this repo is public.
 | ✅ | **Tobudx** | Added to **More** (I couldn't tell the genre). Cover: its title screen. Maker not found. No licence found, so check you may share it. |
 | ↩️ | **Walfies Nonograms** | Already on the shelf, so the extra copy was removed. |
 | ❌ | **wolfling14-win.zip** | No NES or Game Boy game found inside. |
+
 
 
 
