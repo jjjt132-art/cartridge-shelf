@@ -20,7 +20,7 @@ the same name as the game, such as `Game Name (Maker).jpg`. Square works best.
 
 ## Choose the Top picks
 
-Edit `picks.txt`: one game name on each line. They show on the home screen in that order.
+They change by themselves every day. To pin a game to the front of the row, add its name to `picks.txt`.
 
 ## Label a demo
 

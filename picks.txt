@@ -1,7 +1,4 @@
-# The Top picks row on the home screen: one game name on each line, in order.
-# The first five that are on the shelf are shown.
-Barrel Climb
-Star Salvage
-Bubble Burst
-Sea Battle
-Light From Within
+# Top picks change by themselves every day.
+# To keep a game at the front of the row, add its name on a new line below.
+# Example (delete the # to use it):
+# Barrel Climb

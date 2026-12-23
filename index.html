@@ -6855,7 +6855,7 @@ let view = 'home', tab = 'all', query = '', kind = '', sort = '';  // the shelf 
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
    and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
-const PAGE_VERSION = 12;
+const PAGE_VERSION = 13;
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
@@ -6879,7 +6879,7 @@ function splitName(raw) {
 }
 const DEMO = /(^|[^a-z])demo([^a-z]|$)/i;
 let addedOn = {};  // when each shared game arrived, from added.json
-let picks = ['Barrel Climb', 'Star Salvage', 'Bubble Burst', 'Sea Battle', 'Light From Within'];  // picks.txt in the shared repo replaces these
+let picks = [];  // games pinned to the front of Top picks, from picks.txt in the shared repo
 let demoList = [];  // names from demos.txt in the shared repo, one on each line
 function readShared(tree) {
   const files = tree.filter(f => f.type === 'blob').map(f => ({ path:f.path, sha:f.sha })), web = path => `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
@@ -6905,7 +6905,7 @@ async function loadShared() {
     const names = t => t.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#')).map(l => splitName(l.trim().replace(/\.(nes|gbc?|zip)$/i, ''))[0]);
     demoList = names(demos).map(n => n.toLowerCase());
     try { addedOn = JSON.parse(dates); } catch (e) {}
-    if (names(best).length) picks = names(best);
+    picks = names(best);
     shared = readShared(tree); render();
     try { localStorage.setItem('shelf-shared', JSON.stringify({ repo, tree, demos:demoList, dates:addedOn, picks, at:Date.now() })); } catch (e) {}
   } catch (e) { console.warn('Shared games:', e.message); }  // the last list still shows
@@ -7042,6 +7042,19 @@ async function render() {
   view === 'home' ? renderHome(genres, given, every) : renderGames(genres, mine, every);
 }
 
+/* Top picks change at midnight and are the same for everyone: five genres a day, and the next game from each.
+   Every game in a genre has its turn before one comes round again. */
+const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const mix = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0; };
+function dailyPicks(genres, skip, day = today()) {
+  const main = genres.filter(c => c[0] !== 'more'), n = main.length, used = new Set();
+  const turns = main.map(([id, , list], i) => ({ id, i, list, turn:day - Math.floor((day - i) / n) - 1 }));  // days this genre has been shown
+  return turns.filter(t => t.i !== day % n).sort((a, b) => mix(a.id + day) - mix(b.id + day)).map(({ list, turn }) => {
+    const order = list.filter(g => !g.demo).sort((a, b) => mix(a.name) - mix(b.name) || a.name.localeCompare(b.name));
+    for (let i = 0; i < order.length; i++) { const g = order[(turn + i) % order.length]; if (!skip.has(g.id) && !used.has(g.name)) { used.add(g.name); return g; } }
+  }).filter(Boolean);
+}
+
 /* ---------- home: rows of five, with a few words in between ---------- */
 function renderHome(genres, given, every) {
   const row = (id, title, about, list, more) => {
@@ -7058,11 +7071,14 @@ function renderHome(genres, given, every) {
 
   const recent = every.filter(g => plays[g.id]).sort((a, b) => plays[b.id].at - plays[a.id].at);
   const latest = [...given].sort((a, b) => b.added - a.added);
-  const best = picks.map(n => every.find(g => g.name.toLowerCase() === n.toLowerCase())).filter(Boolean);
+  const pinned = picks.map(n => every.find(g => g.name.toLowerCase() === n.toLowerCase())).filter(Boolean);
+  // only games everyone has, and none that Newly added already shows
+  const open = genres.map(([id, label, list]) => [id, label, list.filter(g => g.system === 'own' || g.shared)]);
+  const best = [...new Set([...pinned, ...dailyPicks(open, new Set([...latest.slice(0, 5), ...pinned].map(g => g.id)))])].slice(0, 5);
   const own = BUILTINS.length, out = [];
   if (recent.length) out.push(row('recent', 'Keep playing', 'Your latest games on this device.', recent, recent.length > 5 && (() => go('games', { tab:'all', sort:'played' }))));
   if (latest.length) out.push(row('new', 'Newly added', 'Fresh on the shelf.', latest, () => go('games', { tab:'all', sort:'new' })));
-  if (best.length) out.push(row('picks', 'Top picks', 'Good places to start.', best));
+  if (best.length) out.push(row('picks', 'Top picks', 'Five different games every day.', best));
   out.push(note(`${own} originals, five eras`, `These ${own} games were made for this shelf, each in the style of its time. Pick an era to look around.`, chips(ERAS.slice(1), id => go('games', { tab:'all', era:id }), 'era')));
   // each genre leads with its newest added games, then the originals not already shown above
   const seen = new Set(best.map(g => g.id));
