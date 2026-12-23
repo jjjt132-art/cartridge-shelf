@@ -56,7 +56,8 @@ async function open() {
 }
 await open();
 const b64 = f => fs.readFileSync(f).toString('base64');
-const nameOf = raw => page.evaluate(n => splitName(n), raw);
+// "(Build Final)", "(v2)" and the like are not the maker
+const nameOf = raw => page.evaluate(n => splitName(n), raw.replace(/\s*[([](?:final|build|release|version|update|beta|v?\d)[^)\]]*[)\]]/gi, ''));
 const isDemo = raw => page.evaluate(n => DEMO.test(n), raw);
 
 // Games, texts and pictures inside a file. A plain game file counts as holding itself.
@@ -77,7 +78,9 @@ const unpack = f => page.evaluate(([name, data]) => {
 
 // Plays the game for a while without touching it and keeps the picture that stays longest and shows most: the title screen
 async function tryOut(system, data) {
-  const run = page.evaluate(async ([system, data]) => {
+  // games from Retro Puzzle Maker wait on its own "Created with" screen, so press START once to reach the title
+  const splash = Buffer.from(data, 'base64').includes('PATCH TARGET');
+  const run = page.evaluate(async ([system, data, splash]) => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     start({ id:'try-' + Math.random(), system, name:'Trying', bytes:toBytes(data) });
     for (let i = 0; i < 60 && !core && (busy || i < 4); i++) await wait(250);
@@ -88,6 +91,7 @@ async function tryOut(system, data) {
     let old = null, stay = 0, best = { score:0 }, crash = '';
     for (let i = 0; i < 100; i++) {
       await wait(250);
+      if (splash && i === 12) { core.press('START', true); await wait(120); core.press('START', false); await wait(800); best = { score:0 }; old = null; stay = 0; }
       if (/crashed/.test($('note').textContent)) { crash = 'It crashed while running.'; break; }
       if (i === 72 && best.kinds < 14 || i === 84 && best.kinds < 14) { core.press('START', true); await wait(120); core.press('START', false); }
       if (i >= 72 && best.kinds >= 14) break;
@@ -106,7 +110,7 @@ async function tryOut(system, data) {
     }
     await leave();
     return best.kinds >= 3 ? { png:best.png, crash } : { problem:crash || 'The screen stayed blank, so it may not run here.' };
-  }, [system, data]);
+  }, [system, data, splash]);
   try { return await Promise.race([run, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 90000))]); }
   catch (e) { await open(); return { problem:'It stopped responding while being tried.' }; }
 }
@@ -130,7 +134,7 @@ function makerIn(text) {
   }
   const itch = text.match(/([\w-]+)\.itch\.io/i); return itch ? itch[1].replace(/(^|-)(\w)/g, (_, a, c) => (a ? ' ' : '') + c.toUpperCase()) : '';
 }
-const HINTS = { Horror:/horror|haunted|zombies?|nightmare|slasher|friday the 13th|halloween|creepy|demonic/gi, Puzzle:/puzzl\w*|word(?:le|yl)\w*|crossword|anagram|nonogram\w*|picross|sokoban|sudoku|minesweep\w*|match[- ]?(?:3|three)|falling blocks|logic|brain/gi, Shooting:/shoot[- ']*em[- ]?up|shmup|shooter|bullets?|spaceships?|invaders?|blaster|asteroids?|lasers?/gi,
+const HINTS = { Horror:/horror|haunted|zombies?|nightmare|slasher|friday the 13th|halloween|demonic/gi, Puzzle:/puzzl\w*|word(?:le|yl)\w*|crossword|anagram|nonogram\w*|picross|sokoban|sudoku|minesweep\w*|match[- ]?(?:3|three)|falling blocks|logic|brain/gi, Shooting:/shoot[- ']*em[- ]?up|shmup|shooter|bullets?|spaceships?|invaders?|blaster|asteroids?|lasers?/gi,
   Sports:/football|soccer|tennis|golf|hockey|basketball|baseball|rac(?:e|er|ing)\b|bowling|boxing|skat(?:e|ing)|\bski\w*|olympi\w*|sports?/gi, Board:/chess|checkers|draughts|solitaire|poker|mahjong|reversi|othello|dominoes|board game|card game/gi,
   Adventure:/adventure|\brpg\b|role[- ]playing|dungeon|quest|explor\w*|story|inventory|surviv\w*|village|talk to/gi, Action:/platform(?:er|ing)|metroidvania|sword|\bjump\w*|action|fight\w*|tower|knight|castle|hero\w*|enem(?:y|ies)|squirrel/gi, Arcade:/arcade|high ?scores?|snake|breakout|pong|\bmaze|pinball|endless/gi };
 function guess(name, text, tags) {
