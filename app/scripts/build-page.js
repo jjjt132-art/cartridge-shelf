@@ -14,7 +14,6 @@ const swap = (from, to) => {
 
 const LIBS = {
   'https://cdn.jsdelivr.net/npm/jsnes@3.1.0/dist/jsnes.min.js': 'jsnes/dist/jsnes.min.js',
-  'https://cdn.jsdelivr.net/npm/wasmboy@0.7.1/dist/wasmboy.ts.iife.js': 'wasmboy/dist/wasmboy.ts.iife.js',
   'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js': 'fflate/umd/index.js',
 };
 for (const [url, file] of Object.entries(LIBS)) {

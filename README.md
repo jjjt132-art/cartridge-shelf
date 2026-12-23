@@ -38,3 +38,7 @@ does not always mean free to re-share.
 The code is in `app`. The shelf itself is one page, `app/web/index.html`. After changing it, run `npm run update` in `app` and push: phones with the app (1.7.0 or later) download the new page when they next open it. A page that fails to start is dropped and the app goes back to its own copy.
 
 Any other change in `app` makes GitHub build a new APK, which has to be installed by hand.
+
+## Emulators
+
+NES: [jsnes](https://github.com/bfirsh/jsnes) (Apache 2.0). Game Boy: [binjgb](https://github.com/binji/binjgb) (MIT).
