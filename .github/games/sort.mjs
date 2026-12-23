@@ -13,6 +13,8 @@ const isGame = f => /\.(nes|gbc?|zip)$/i.test(f), isArt = f => /\.(png|jpe?g|web
 const flat = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
 const mb = n => n / 1048576;
 
+const report = [];
+const say = (icon, name, text) => { report.push(`| ${icon} | **${name.replace(/\|/g, '/')}** | ${text.replace(/\|/g, '/')} |`); console.log(icon, name, '-', text); };
 // ---- what is there, and what is new ----
 const tracked = () => git('ls-files', '-z').split('\0').filter(f => f && fs.existsSync(f));
 const before = fs.existsSync(REPORT) ? fs.readFileSync(REPORT, 'utf8') : '';
@@ -25,18 +27,17 @@ const top = f => f.split('/')[0], genreOf = f => GENRES.concat(OTHER).find(g => 
 const inShelf = f => f.split('/').length === 2 && GENRES.concat(OTHER).includes(top(f));
 const waiting = f => top(f) === IN || !f.includes('/');
 const files = tracked();
+for (const f of files.filter(f => top(f) === IN && /\.(7z|rar|gz|tar)$/i.test(f) && (again || added.includes(f)))) say('❌', path.basename(f), 'Only .zip archives can be opened. Unpack it and upload the game file inside.');
 const todo = files.filter(f => isGame(f) && (waiting(f) ? again || added.includes(f) : inShelf(f) && added.includes(f)));
 const pictures = files.filter(f => isArt(f) && (waiting(f) ? again || added.includes(f) : inShelf(f) && added.includes(f) && !files.some(g => isGame(g) && stemOf(g).toLowerCase() === stemOf(f).toLowerCase())));
 const bare = () => tracked().filter(f => inShelf(f) && isGame(f) && !tracked().concat(fresh).some(a => isArt(a) && stemOf(a).toLowerCase() === stemOf(f).toLowerCase()));
 const fresh = [];  // files written during this run
-const report = [];
-const say = (icon, name, text) => { report.push(`| ${icon} | **${name.replace(/\|/g, '/')}** | ${text.replace(/\|/g, '/')} |`); console.log(icon, name, '-', text); };
 
 // When each game arrived, for the "Newly added" row
 const DATES = 'added.json';
 let dates = {}; try { dates = JSON.parse(fs.readFileSync(DATES, 'utf8')); } catch (e) {}
 const undated = () => tracked().filter(f => inShelf(f) && isGame(f) && !dates[f]);
-if (!todo.length && !pictures.length && !bare().length && !undated().length) { console.log('Nothing to do'); process.exit(0); }
+if (!todo.length && !pictures.length && !bare().length && !undated().length && !report.length) { console.log('Nothing to do'); process.exit(0); }
 
 // ---- the shelf page, opened in a real browser ----
 const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync('index.html')); });
@@ -69,6 +70,8 @@ const unpack = f => page.evaluate(([name, data]) => {
     else if (/\.(txt|md|nfo)$/i.test(n) || /^(licen[cs]e|readme|copying)$/i.test(n)) out.texts.push({ name:n, text:new TextDecoder().decode(b.subarray(0, 60000)) });
     else if (/\.(png|jpe?g|webp)$/i.test(n) && b.length < 4e6) out.art.push({ name:n, data:toText(b) });
   }
+  // notes about a bundled emulator say nothing about the game
+  out.texts = out.texts.filter(t => !/^#?\s*(binjgb|jsnes|gb ?studio|mgba|mesen|emulatorjs)\b/i.test(t.text.trim()) && !/fork of .*emulator/i.test(t.text));
   return out;
 }, [path.basename(f), b64(f)]);
 
@@ -162,7 +165,10 @@ for (const f of todo) {
     if (!box.games.length) { say('❌', label, 'No NES or Game Boy game found inside.'); continue; }
     const text = box.texts.map(t => t.text).join('\n'), picked = new Map();
     for (const g of box.games) {
-      const inner = stemOf(g.name), raw = /^(?:game|rom|main|build|release|output|out|a|final)$/i.test(inner) || flat(inner).length < 3 ? stemOf(label) : inner;
+      // PAL and NTSC copies of a game share its name; the header names a Game Boy game whose file is just "game.gb"
+      const inner = stemOf(g.name).replace(/[\s_.-]*(?:rc\d+[\s_.-]*)?\b(?:pal|ntsc)$|_(?:rc\d+_)?(?:pal|ntsc)$/i, ''), plain = /^(?:game|rom|main|build|release|output|out|final)$/i;
+      const header = g.system === 'nes' ? '' : Buffer.from(g.data.slice(0, 460), 'base64').subarray(0x134, 0x143).toString('latin1').replace(/[^ -~].*$/s, '').trim();
+      const raw = plain.test(inner) && plain.test(stemOf(label)) && header.length > 3 ? header.toLowerCase() : /^(?:game|rom|main|build|release|output|out|a|final)$/i.test(inner) || flat(inner).length < 3 ? stemOf(label) : inner;
       const [name, maker] = await nameOf(raw); if (!name) continue;
       const k = flat(name), rank = (/(^|[^a-z])pal([^a-z]|$)|\(e\)/i.test(g.name) ? 0 : 2) + (g.system === 'gbc' ? 1 : 0), seen = picked.get(k);
       if (!seen || rank > seen.rank) picked.set(k, { ...g, title:name, maker:maker || (await nameOf(stemOf(label)))[1], demo:await isDemo(raw) || await isDemo(label), rank });

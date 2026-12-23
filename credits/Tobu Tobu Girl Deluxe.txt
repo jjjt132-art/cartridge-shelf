@@ -1,0 +1,6 @@
+Tobu Tobu Girl Deluxe by Tangram Games, music by potato-tan.
+https://tangramgames.itch.io/tobu-tobu-girl-deluxe
+
+Source code: MIT licence.
+Images, text, sound and music: Creative Commons Attribution 4.0 International.
+https://github.com/SimonLarsen/tobutobugirl-dx
