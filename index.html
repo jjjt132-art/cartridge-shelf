@@ -6761,11 +6761,18 @@ const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.host
 const repo = GAME_REPO || pagesRepo();
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
 let shared = [];
+// "Super_Tilt_Bro_(E)" -> "Super Tilt Bro"; "Name (Maker)" -> name and maker. Region and version tags are dropped.
+const TAG = /^(E|U|J|W|UE|JU|JUE|EU|US|USA|Europe|Japan|World|Germany|France|Spain|PAL|NTSC|PD|Homebrew|Unl|Beta|Demo|Proto|Rev ?\w+|v ?\d[\w.]*)$/i;
+function splitName(raw) {
+  let maker = '';
+  const name = raw.replace(/_/g, ' ').replace(/\s*[([]([^)\]]*)[)\]]/g, (_, t) => { if (!t.split(',').every(x => TAG.test(x.trim())) && !maker) maker = t.trim(); return ''; }).replace(/\s+/g, ' ').trim();
+  return [name, maker];
+}
 function readShared(tree) {
   const files = tree.filter(f => f.type === 'blob').map(f => ({ path:f.path, sha:f.sha })), web = path => `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
   return files.filter(f => /\.(nes|gbc?)$/i.test(f.path)).map(f => {
     const [stem, ext] = f.path.match(/^(.*)\.(\w+)$/).slice(1), parts = stem.split('/'), folder = parts.length > 1 ? parts[0].toLowerCase() : '';
-    const [, name, maker] = parts.pop().match(/^(.*?)(?:\s*\(([^)]*)\))?$/), art = files.find(a => /\.(png|jpe?g|webp)$/i.test(a.path) && a.path.replace(/\.\w+$/, '').toLowerCase() === stem.toLowerCase());
+    const [name, maker] = splitName(parts.pop()), art = files.find(a => /\.(png|jpe?g|webp)$/i.test(a.path) && a.path.replace(/\.\w+$/, '').toLowerCase() === stem.toLowerCase());
     const genre = CATEGORIES.find(([id, label]) => id === folder || label.toLowerCase() === folder);
     return { id:'shared-' + f.sha, shared:true, system:ext.toLowerCase(), name:name || stem, maker:maker || '', genre:genre ? genre[0] : '', url:web(f.path), art:art ? web(art.path) : '' };
   });
