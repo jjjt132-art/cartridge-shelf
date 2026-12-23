@@ -10,4 +10,6 @@
 You can upload several games and pictures at once. To choose the genre yourself, upload into that genre's folder instead, such as `Puzzle`.
 A newer version of a game replaces the old one.
 
+To rename a game, use Rename on the Games tab in the app and choose Rename for everyone.
+
 Only upload games you may share: this repo is public.

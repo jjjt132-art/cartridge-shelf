@@ -61,7 +61,7 @@ h1{font:700 28px/1.2 var(--body);letter-spacing:-.01em;margin:0}
 #nav button{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;border-radius:10px;padding:8px 4px;font-size:12px;color:var(--mute)}
 #nav svg{width:22px;height:22px;fill:currentColor}#nav [aria-current]{color:var(--coin)}
 .title{display:flex;align-items:baseline;justify-content:space-between}#count{margin:0;color:var(--mute);font-size:14px}
-#bar{display:flex;gap:10px}
+#bar{display:flex;gap:10px}#bar #search{min-width:0;flex:1}#renameBtn[aria-pressed=true]{background:var(--coin);color:#1b1130;border-color:var(--coin)}.play{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}.renaming .play{outline:2px dashed var(--coin);outline-offset:3px}.tv #renameBtn{display:none}
 #search{flex:1;min-width:0;font:400 16px/1.2 var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:12px 18px;appearance:none;-webkit-appearance:none}
 #search::placeholder{color:var(--mute)}#search:focus-visible{outline:3px solid var(--coin);outline-offset:1px}
 #filterBtn{border-radius:22px}#filterBtn.on{border-color:var(--coin);color:var(--coin)}
@@ -148,6 +148,7 @@ h2{font-size:17px;margin:0 0 6px}
     <div id="bar">
       <input type="search" id="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search">
       <button id="filterBtn" aria-expanded="false" aria-controls="filters">Filters</button>
+      <button id="renameBtn" aria-pressed="false">Rename</button>
     </div>
     <div id="filters" hidden></div>
     <div id="tabs" role="tablist" aria-label="Genres"></div>
@@ -276,11 +277,12 @@ h2{font-size:17px;margin:0 0 6px}
 <style>
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:min(340px,90vw);padding:18px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
-dialog div{display:flex;gap:10px;justify-content:flex-end}
+dialog div{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}#renameUndo,#renameAll{flex:1 0 100%}#renameHint{margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.4}#renameHint:empty,dialog [hidden]{display:none}
 </style>
 <dialog id="rename">
   <form id="renameForm"><label>Name<input id="newName" maxlength="60" autocomplete="off"></label>
-  <div><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button type="submit">Save</button></div></form>
+  <p id="renameHint"></p>
+  <div><button type="button" id="renameUndo">Use original name</button><button type="button" id="renameAll">Rename for everyone</button><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button type="submit">Save</button></div></form>
 </dialog>
 <dialog id="confirm">
   <p id="confirmText"></p>
@@ -398,7 +400,7 @@ let view = 'home', tab = 'all', query = '', kind = '', sort = '';  // the shelf 
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
    and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
-const PAGE_VERSION = 19;
+const PAGE_VERSION = 20;
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
@@ -425,6 +427,15 @@ function splitName(raw) {
 const DEMO = /(^|[^a-z])demo([^a-z]|$)/i;
 let addedOn = {};  // when each shared game arrived, from added.json
 let picks = [];  // games pinned to the front of Top picks, from picks.txt in the shared repo
+// Names changed on this device, by game id. exact holds names changed for everyone, from names.json in the shared repo
+let myNames = {}, exact = {}, renaming = false;
+try { myNames = JSON.parse(localStorage.getItem('shelf-names')) || {}; } catch (e) {}
+const keepNames = () => { try { localStorage.setItem('shelf-names', JSON.stringify(myNames)); } catch (e) {} };
+function called(g) {
+  g.real ??= g.name;
+  if (myNames[g.id] === g.real) { delete myNames[g.id]; keepNames(); }
+  g.name = myNames[g.id] || g.real; return g;
+}
 let demoList = [];  // names from demos.txt in the shared repo, one on each line
 function readShared(tree) {
   const files = tree.filter(f => f.type === 'blob').map(f => ({ path:f.path, sha:f.sha })), web = path => `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
@@ -432,27 +443,28 @@ function readShared(tree) {
     const [stem, ext] = f.path.match(/^(.*)\.(\w+)$/).slice(1), parts = stem.split('/'), folder = parts.length > 1 ? parts[0].toLowerCase() : '';
     const [name, maker] = splitName(parts.pop()), art = files.find(a => /\.(png|jpe?g|webp)$/i.test(a.path) && a.path.replace(/\.\w+$/, '').toLowerCase() === stem.toLowerCase());
     const genre = CATEGORIES.find(([id, label]) => id === folder || label.toLowerCase() === folder);
-    return { id:'shared-' + f.sha, shared:true, system:ext.toLowerCase(), name:name || stem, added:Date.parse(addedOn[f.path]) || 0, maker:maker || '', demo:DEMO.test(f.path.split('/').pop()) || demoList.includes((name || stem).toLowerCase()), genre:genre ? genre[0] : '', url:web(f.path), art:art ? web(art.path) : '' };
+    return { id:'shared-' + f.sha, shared:true, path:f.path, sha:f.sha, system:ext.toLowerCase(), name:exact[f.sha] || name || stem, added:Date.parse(addedOn[f.path]) || 0, maker:maker || '', demo:DEMO.test(f.path.split('/').pop()) || demoList.includes((name || stem).toLowerCase()), genre:genre ? genre[0] : '', url:web(f.path), art:art ? web(art.path) : '' };
   });
 }
 async function loadShared() {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return;
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('shelf-shared')); } catch (e) {}
-  if (saved && saved.repo === repo) { demoList = saved.demos || []; addedOn = saved.dates || {}; picks = saved.picks || picks; shared = readShared(saved.tree); render(); } else saved = null;
+  if (saved && saved.repo === repo) { demoList = saved.demos || []; addedOn = saved.dates || {}; exact = saved.exact || {}; picks = saved.picks || picks; shared = readShared(saved.tree); render(); } else saved = null;
   if (saved && saved.dates && Date.now() - saved.at < 600000) return;  // GitHub allows 60 checks an hour
   try {
     const r = await fetch(`https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`);
     if (!r.ok) throw new Error('GitHub answered ' + r.status);
     const tree = (await r.json()).tree.map(({ path, sha, type }) => ({ path, sha, type }));
     const read = f => tree.some(t => t.path === f) ? fetch(`https://raw.githubusercontent.com/${repo}/HEAD/${f}`).then(r => r.ok ? r.text() : '').catch(() => '') : '';
-    const [demos, dates, best] = await Promise.all([read('demos.txt'), read('added.json'), read('picks.txt')]);
+    const [demos, dates, best, given] = await Promise.all([read('demos.txt'), read('added.json'), read('picks.txt'), read('names.json')]);
     const names = t => t.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#')).map(l => splitName(l.trim().replace(/\.(nes|gbc?|zip)$/i, ''))[0]);
     demoList = names(demos).map(n => n.toLowerCase());
     try { addedOn = JSON.parse(dates); } catch (e) {}
+    try { exact = given ? JSON.parse(given) : {}; } catch (e) {}
     picks = names(best);
     shared = readShared(tree); render();
-    try { localStorage.setItem('shelf-shared', JSON.stringify({ repo, tree, demos:demoList, dates:addedOn, picks, at:Date.now() })); } catch (e) {}
+    try { localStorage.setItem('shelf-shared', JSON.stringify({ repo, tree, demos:demoList, dates:addedOn, exact, picks, at:Date.now() })); } catch (e) {}
   } catch (e) { console.warn('Shared games:', e.message); }  // the last list still shows
 }
 // A shared game is downloaded the first time it is played, then kept for offline play
@@ -479,6 +491,41 @@ async function shrink(file) {
     return c.toDataURL('image/jpeg', 0.85);
   } finally { URL.revokeObjectURL(url); }
 }
+// Press and hold (or right-click) a game to rename it
+function holdFor(el, act) {
+  let timer = 0, x = 0, y = 0, held = false;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  el.addEventListener('pointerdown', e => { held = false; x = e.clientX; y = e.clientY; stop(); if (e.button === 0) timer = setTimeout(() => { timer = 0; held = true; act(); }, 550); });
+  el.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(t, stop);
+  el.addEventListener('contextmenu', e => { e.preventDefault(); if (held || $('rename').open) return; stop(); held = e.pointerType !== 'mouse'; act(); });
+  el.addEventListener('click', e => { if (held) { held = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+}
+// Your own games keep their new name in the file list. The rest get it on this device, or for everyone through GitHub
+function rename(g) {
+  const own = !g.shared && g.system !== 'own', box = $('newName');
+  box.value = g.name;
+  $('renameUndo').hidden = own || g.name === real(g); $('renameUndo').textContent = 'Use “' + real(g) + '”';
+  $('renameAll').hidden = !g.shared;
+  $('renameHint').textContent = own ? '' : g.shared ? "Save changes it on this device. Rename for everyone opens GitHub, where the shelf's owner confirms it." : 'This changes it on this device.';
+  const set = async name => {
+    $('rename').close();
+    if (own) { g.name = name; g.renamed = true; await db('games', 'put', g.id, g); }
+    else { if (name === real(g)) delete myNames[g.id]; else myNames[g.id] = name; keepNames(); }
+    render();
+  };
+  const typed = () => box.value.replace(/\s+/g, ' ').trim();
+  $('renameForm').onsubmit = e => { e.preventDefault(); if (typed()) set(typed()); };
+  $('renameUndo').onclick = () => set(real(g));
+  $('renameAll').onclick = async () => {
+    const name = typed(); if (!name || name === real(g)) return;
+    const note = `Commit this file to rename the game for everyone.\n\nGame: ${g.path}\nId: ${g.sha}\nNew name: ${name}\n`;
+    const a = document.createElement('a'); a.href = `https://github.com/${repo}/new/main?filename=${encodeURIComponent(`upload/rename-${g.sha.slice(0, 7)}.txt`)}&value=${encodeURIComponent(note)}`;
+    if (!phoneApp) { a.target = '_blank'; a.rel = 'noopener'; }
+    await set(name); a.click();
+  };
+  $('rename').showModal(); box.select();
+}
 function cart(g, place = '') {
   const el = document.createElement('div'); el.className = 'cart';
   el.innerHTML = '<button class="play"><span class="label"><span class="name"></span><span class="sys"></span></span></button>';
@@ -497,7 +544,10 @@ function cart(g, place = '') {
   el.querySelector('.label').prepend(art);
   if (g.demo) { const tag = document.createElement('span'); tag.className = 'demo'; tag.textContent = 'Demo'; el.querySelector('.label').append(tag); }
   el.querySelector('.play').dataset.spot = 'game ' + place + g.id;
-  el.querySelector('.play').onclick = () => start(g);
+  const play = el.querySelector('.play');
+  if (renaming) play.setAttribute('aria-label', 'Rename ' + g.name);
+  play.onclick = () => renaming ? rename(g) : start(g);
+  if (!TV) holdFor(play, () => rename(g));
   if (view !== 'mine') return el;
   const genre = document.createElement('select');
   genre.setAttribute('aria-label', 'Genre for ' + g.name);
@@ -515,15 +565,7 @@ function cart(g, place = '') {
     };
     pick.click();
   });
-  small('Rename', () => {
-    $('newName').value = g.name;
-    $('renameForm').onsubmit = async e => {
-      e.preventDefault();
-      const name = $('newName').value.trim(); if (!name) return;
-      $('rename').close(); g.name = name; g.renamed = true; await db('games', 'put', g.id, g); render();
-    };
-    $('rename').showModal();
-  });
+  small('Rename', () => rename(g));
   small(g.demo ? 'Not a demo' : 'Demo', async () => { g.demo = !g.demo; await db('games', 'put', g.id, g); render(); });
   small('Remove', () => {
     $('confirmText').textContent = `Remove ${g.name} and its save state from this browser?`;
@@ -557,7 +599,7 @@ function countPlay(g) {
 
 const scroller = () => TV ? document.body : document.scrollingElement;
 function go(to, change = {}) {
-  view = to;
+  view = to; renaming = false;
   if (change.tab !== undefined) tab = change.tab;
   if (to === 'games') { era = change.era ?? ''; sort = change.sort ?? ''; kind = change.kind ?? ''; query = ''; $('search').value = ''; $('filters').hidden = !era; }
   $('msg').textContent = '';
@@ -569,7 +611,8 @@ const make = (tag, cls, text) => { const e = document.createElement(tag); if (cl
 async function render() {
   const kept = await db('games', 'getAll'), byName = (a, b) => a.name.localeCompare(b.name);
   const mine = kept.filter(g => !g.shared).map(g => g.renamed ? g : Object.assign(g, { name:splitName(g.name)[0] || g.name })).sort(byName);
-  const given = shared.map(g => Object.assign(g, { cover:(kept.find(k => k.id === g.id) || {}).cover })).sort(byName);
+  BUILTINS.forEach(called);
+  const given = shared.map(g => Object.assign(called(g), { cover:(kept.find(k => k.id === g.id) || {}).cover })).sort(byName);
   const genres = CATEGORIES.map(([id, label, list]) => [id, label, [...list, ...given.filter(g => g.genre === id), ...mine.filter(g => g.genre === id)]]).filter(c => c[2].length);
   const loose = [...given, ...mine].filter(g => !genres.some(c => c[0] === g.genre));
   if (loose.length) genres.push(['more', 'More', loose]);
@@ -591,18 +634,20 @@ async function render() {
    Every game in a genre has its turn before one comes round again. */
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const mix = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0; };
+const real = g => g.real || g.name;  // a new name must not reshuffle the picks
 function dailyPicks(genres, skip, day = today()) {
   const main = genres.filter(c => c[0] !== 'more' && c[0] !== 'horror' && c[2].some(g => !g.demo)), n = main.length, rest = Math.max(0, n - 5), used = new Set();  // five genres a day, the others rest
   const turns = main.map(([id, , list], i) => { const at = (day - i + n) % n; return { id, list, on:at >= rest, turn:Math.floor((day - i) / n) * (n - rest) + at - rest }; });  // days this genre has been shown
   return turns.filter(t => t.on).sort((a, b) => mix(a.id + day) - mix(b.id + day)).map(({ list, turn }) => {
     const all = list.filter(g => !g.demo), left = all.filter(g => !skip.has(g.id));
-    const order = (left.length > 1 ? left : all).sort((a, b) => mix(a.name) - mix(b.name) || a.name.localeCompare(b.name));
-    for (let i = 0; i < order.length; i++) { const g = order[(turn + i) % order.length]; if (!used.has(g.name)) { used.add(g.name); return g; } }
+    const order = (left.length > 1 ? left : all).sort((a, b) => mix(real(a)) - mix(real(b)) || real(a).localeCompare(real(b)));
+    for (let i = 0; i < order.length; i++) { const g = order[(turn + i) % order.length]; if (!used.has(real(g))) { used.add(real(g)); return g; } }
   }).filter(Boolean);
 }
 
 /* ---------- home: rows of five, with a few words in between ---------- */
 function renderHome(genres, given, every) {
+  document.body.classList.remove('renaming');
   const row = (id, title, about, list, more) => {
     const el = make('section', 'row'), head = make('header'), words = make('div');
     words.append(make('h2', '', title), make('p', '', about)); head.append(words);
@@ -617,7 +662,7 @@ function renderHome(genres, given, every) {
 
   const recent = every.filter(g => plays[g.id]).sort((a, b) => plays[b.id].at - plays[a.id].at);
   const latest = [...given].sort((a, b) => b.added - a.added);
-  const pinned = picks.map(n => every.find(g => g.name.toLowerCase() === n.toLowerCase())).filter(Boolean);
+  const pinned = picks.map(n => every.find(g => real(g).toLowerCase() === n.toLowerCase())).filter(Boolean);
   // only games everyone has, and none that Newly added already shows
   const open = genres.map(([id, label, list]) => [id, label, list.filter(g => g.system === 'own' || g.shared)]);
   const best = [...new Set([...pinned, ...dailyPicks(open, new Set([...latest.slice(0, 5), ...pinned].map(g => g.id)))])].slice(0, 5);
@@ -651,9 +696,11 @@ document.querySelectorAll('.logo').forEach(i => { i.src = 'data:image/png;base64
 
 /* ---------- games: the whole shelf, with search and filters ---------- */
 const matches = g => (!era || (g.era || CONSOLE_ERA[g.system]) === era) && (!kind || (kind === 'gb' ? /^gbc?$/ : kind === 'nes' ? /^(nes|zip)$/ : /^own$/).test(g.system)) &&
-  query.toLowerCase().split(/\s+/).every(w => (g.name + ' ' + (g.maker || '')).toLowerCase().includes(w));
+  query.toLowerCase().split(/\s+/).every(w => (g.name + ' ' + (g.real || '') + ' ' + (g.maker || '')).toLowerCase().includes(w));
 function renderGames(genres, mine, every) {
   const own = view === 'mine';
+  document.body.classList.toggle('renaming', renaming); $('renameBtn').setAttribute('aria-pressed', String(renaming)); $('renameBtn').textContent = renaming ? 'Done' : 'Rename';
+  if (!own) $('msg').textContent = renaming ? 'Tap a game to rename it.' : '';
   $('viewTitle').textContent = own ? 'My games' : 'Games';
   $('bar').hidden = $('tabs').hidden = own; $('drop').hidden = !own;
   if (own) {
@@ -688,6 +735,7 @@ function renderGames(genres, mine, every) {
   else $('carts').replaceChildren(...genres.map(([, label, games]) => [label, games.filter(matches)]).filter(c => c[1].length).flatMap(([label, games]) => [make('h2', '', label), grid(games)]));
 }
 $('filterBtn').dataset.spot = 'filters';
+$('renameBtn').onclick = () => { renaming = !renaming; render(); };
 $('filterBtn').onclick = () => { $('filters').hidden = !$('filters').hidden; $('filterBtn').setAttribute('aria-expanded', String(!$('filters').hidden)); if (TV && !$('filters').hidden) land($('filters').querySelector('button')); };
 let typing = 0;
 $('search').oninput = () => { clearTimeout(typing); typing = setTimeout(() => { query = $('search').value.trim(); render(); }, 150); };

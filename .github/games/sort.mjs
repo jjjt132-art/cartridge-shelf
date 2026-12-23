@@ -26,6 +26,33 @@ const again = !last || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';  /
 const top = f => f.split('/')[0], genreOf = f => GENRES.concat(OTHER).find(g => f.split('/').slice(0, -1).some(p => p.toLowerCase() === g.toLowerCase()));
 const inShelf = f => f.split('/').length === 2 && GENRES.concat(OTHER).includes(top(f));
 const waiting = f => top(f) === IN || !f.includes('/');
+// When each game arrived, for the "Newly added" row
+const DATES = 'added.json';
+let dates = {}; try { dates = JSON.parse(fs.readFileSync(DATES, 'utf8')); } catch (e) {}
+
+// ---- new names, sent from the app as upload/rename-….txt ----
+// The game is found by its id, so it doesn't matter if it has moved since
+const NAMES = 'names.json';
+let names = {}; try { names = JSON.parse(fs.readFileSync(NAMES, 'utf8')); } catch (e) {}
+for (const f of tracked().filter(f => /^upload\/rename-[\w-]+\.txt$/i.test(f))) {
+  const text = fs.readFileSync(f, 'utf8'), field = k => (text.match(new RegExp(`^${k}:[ \\t]*(.+?)\\s*$`, 'mi')) || [])[1] || '';
+  const id = field('Id').toLowerCase(), name = field('New name').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 60).trim();
+  const inFile = name.replace(/[\\/:*?"<>|()[\]]/g, ' ').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '');
+  fs.rmSync(f);
+  const shas = Object.fromEntries(git('ls-files', '-s', '-z').split('\0').filter(Boolean).map(l => [l.slice(l.indexOf('\t') + 1), l.split(' ')[1]]));
+  const game = Object.keys(shas).find(g => shas[g] === id && inShelf(g) && isGame(g) && fs.existsSync(g));
+  if (!game || !inFile) { say('❌', name || path.basename(f), game ? "That name can't be used." : "The game to rename wasn't found on the shelf."); continue; }
+  const old = path.basename(stemOf(game)), tags = old.match(/(?:\s*\([^()]*\))*$/)[0], stem = `${top(game)}/${inFile}${tags}`;
+  if (tracked().some(g => isGame(g) && g !== game && stemOf(g).toLowerCase() === stem.toLowerCase())) { say('❌', name, `Another game in ${top(game)} already has this name.`); continue; }
+  for (const g of tracked().filter(g => stemOf(g).toLowerCase() === stemOf(game).toLowerCase() && (isGame(g) || isArt(g)))) {
+    const to = stem + g.slice(stemOf(g).length); if (to === g) continue;
+    git('mv', '-f', g, to); if (dates[g]) { dates[to] = dates[g]; delete dates[g]; }
+  }
+  names[id] = name;  // the shelf shows this spelling, whatever the file is called
+  say('✏️', name, `Renamed from ${old.slice(0, old.length - tags.length)}.`);
+}
+if (Object.keys(names).length) fs.writeFileSync(NAMES, JSON.stringify(names, null, 1) + '\n');
+
 const files = tracked();
 for (const f of files.filter(f => top(f) === IN && /\.(7z|rar|gz|tar)$/i.test(f) && (again || added.includes(f)))) say('❌', path.basename(f), 'Only .zip archives can be opened. Unpack it and upload the game file inside.');
 const todo = files.filter(f => isGame(f) && (waiting(f) ? again || added.includes(f) : inShelf(f) && added.includes(f)));
@@ -33,9 +60,6 @@ const pictures = files.filter(f => isArt(f) && (waiting(f) ? again || added.incl
 const bare = () => tracked().filter(f => inShelf(f) && isGame(f) && !tracked().concat(fresh).some(a => isArt(a) && stemOf(a).toLowerCase() === stemOf(f).toLowerCase()));
 const fresh = [];  // files written during this run
 
-// When each game arrived, for the "Newly added" row
-const DATES = 'added.json';
-let dates = {}; try { dates = JSON.parse(fs.readFileSync(DATES, 'utf8')); } catch (e) {}
 const undated = () => tracked().filter(f => inShelf(f) && isGame(f) && !dates[f]);
 if (!todo.length && !pictures.length && !bare().length && !undated().length && !report.length) { console.log('Nothing to do'); process.exit(0); }
 
