@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Cartridge Shelf",
+    "slug": "cartridge-shelf",
+    "version": "1.3.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#17142a",
+    "platforms": ["android"],
+    "android": {
+      "package": "com.josh.cartridgeshelf",
+      "adaptiveIcon": {
+        "backgroundColor": "#2a2150",
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-mono.png"
+      }
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-screen-orientation",
+      ["expo-navigation-bar", { "enforceContrast": false }],
+      ["expo-splash-screen", { "backgroundColor": "#17142a", "image": "./assets/icon-foreground.png", "imageWidth": 200 }]
+    ]
+  }
+}
