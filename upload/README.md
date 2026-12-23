@@ -1,4 +1,4 @@
-<!-- new -->
+<!-- done 11cc2544412f6ba53a9ba5264cb1253cfd027fd0 -->
 # Upload games here
 
 **[Tap here to upload](https://github.com/jjjt132-art/cartridge-shelf/upload/main/upload)**, choose your files, then **Commit changes**. The rest happens by itself in a few minutes:
@@ -12,3 +12,14 @@ You can upload several games and pictures at once. To choose the genre yourself,
 A newer version of a game replaces the old one.
 
 Only upload games you may share: this repo is public.
+
+## Results
+<!-- results -->
+### 23 Dec 2026, 17:33
+
+| | Game | What happened |
+|---|---|---|
+| 🖼️ | **Nova the Squirrel** | Had no cover, so it got its title screen. |
+| 🖼️ | **The Tower Of Turmoil** | Had no cover, so it got its title screen. |
+| 🖼️ | **Ravens Gate** | Had no cover, so it got its title screen. |
+| 🖼️ | **Walfies Nonograms** | Had no cover, so it got its title screen. |
