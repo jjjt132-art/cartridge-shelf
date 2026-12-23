@@ -153,7 +153,8 @@ h2{font-size:17px;margin:0 0 6px}
 #note:empty{display:none}
 @media (orientation:landscape) and (pointer:coarse){#note{max-width:min(90%,calc((100vh - 12px)*1.11 - 16px));bottom:16px}}
 #remote,#keys{display:none}
-.tv #keys{display:grid;grid-template-columns:auto auto;gap:9px 12px;position:absolute;left:36px;bottom:40px;margin:0;color:var(--mute);font-size:14px;line-height:1.1}.tv #keys b{color:var(--coin);font-weight:500}.tv #reset{grid-column:1/-1}
+.tv #keys{display:grid;grid-template-columns:auto auto;gap:9px 12px;position:absolute;left:36px;bottom:40px;margin:0;color:var(--mute);font-size:14px;line-height:1.1}.tv #keys b{color:var(--coin);font-weight:500}
+.tvonly{display:none}.tv .tvonly{display:block}#pressSelect{grid-column:1/-1}#pad{width:330px;max-width:100%;height:auto}#pad text{font:500 11px var(--body);fill:var(--ink)}#pad .b{fill:#3a345e}#pad .k{fill:var(--coin)}#pad .d{fill:#1b1500}
 .tv #player{grid-template:"screen" minmax(0,1fr) / minmax(0,1fr);padding:0;gap:0}
 .tv #stage{border-radius:0}.tv #left,.tv #right{display:none}
 .tv #note{bottom:34px;max-width:86%;padding:10px 18px;font-size:18px}
@@ -184,11 +185,13 @@ h2{font-size:17px;margin:0 0 6px}
       <button id="load">Load state</button>
       <button id="fast" aria-pressed="false">2× speed</button>
       <button id="mute" aria-pressed="false">Mute</button>
+      <button id="grip" class="tvonly">Hold remote sideways</button>
       <button id="reset">Restart</button>
+      <button id="pressSelect" class="tvonly" hidden>Press Select</button>
       <button id="full">Full screen</button>
       <button class="back" id="back" style="grid-column:1/-1">Back to shelf</button>
     </div>
-    <p id="remote"><b>Select</b> is A, <b>Rewind</b> is B, <b>Play</b> is Start, <b>Fast forward</b> is Select.<br>Bluetooth controllers work too: Select and Start together open this menu.</p>
+    <div id="remote"></div>
   </div>
   <div class="sheet" id="turn" hidden>
     <div id="phone" aria-hidden="true"></div>
@@ -199,7 +202,7 @@ h2{font-size:17px;margin:0 0 6px}
       <button id="leave">Back to shelf</button>
     </div>
   </div>
-  <p id="keys"><b>Select</b><span>A</span><b>Rewind</b><span>B</span><b>Play</b><span>Start</span><b>Back</b><span>Menu</span></p>
+  <p id="keys"></p>
   <p id="note" role="status"></p>
 </section>
 
@@ -3531,7 +3534,24 @@ if (phoneApp) {
 // Remotes send no key position, so these go by the key's name or number
 const REMOTE = { 37:'LEFT', 38:'UP', 39:'RIGHT', 40:'DOWN', 13:'A', 23:'A', 179:'START', 227:'B', 228:'SELECT' };
 const REMOTE_NAMES = { ArrowLeft:37, ArrowUp:38, ArrowRight:39, ArrowDown:40, Enter:13, Select:13, MediaPlayPause:179, MediaPlay:179, MediaPause:179, MediaRewind:227, MediaTrackPrevious:227, MediaFastForward:228, MediaTrackNext:228 };
-const remoteKey = e => REMOTE[REMOTE_NAMES[e.key] || e.keyCode];
+/* On its side, with the ring to the left: the remote's right edge is now the top.
+   Play and Rewind sit under the right thumb, so they become A and B. */
+let sideways = false;
+try { sideways = localStorage.getItem('tv-grip') === 'side'; } catch (e) {}
+const TURNED = { RIGHT:'UP', UP:'LEFT', LEFT:'DOWN', DOWN:'RIGHT', START:'A', SELECT:'START' };
+function remoteKey(e) {
+  const k = REMOTE[REMOTE_NAMES[e.key] || e.keyCode];
+  return sideways && !$('player').hidden && TURNED[k] || k;
+}
+function showGrip() {  // keep in step with TURNED
+  $('grip').textContent = sideways ? 'Hold remote upright' : 'Hold remote sideways';
+  $('pressSelect').hidden = !sideways;
+  const keys = sideways ? [['Play', 'A'], ['Rewind', 'B'], ['Forward', 'Start'], ['Back', 'Menu']] : [['Select', 'A'], ['Rewind', 'B'], ['Play', 'Start'], ['Back', 'Menu']];
+  $('keys').innerHTML = keys.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('');
+  $('remote').innerHTML = (sideways ? `<svg id="pad" viewBox="0 0 330 84" role="img" aria-label="The remote on its side, ring to the left"><rect x="1" y="4" width="328" height="76" rx="12" fill="#0c0a1a" stroke="#a7a0c8"/><circle class="b" cx="54" cy="42" r="31"/><circle cx="54" cy="42" r="17" fill="#0c0a1a"/><text x="54" y="46" text-anchor="middle">Move</text>
+    <circle class="b" cx="138" cy="18" r="9"/><circle class="b" cx="138" cy="42" r="9"/><circle class="k" cx="138" cy="66" r="9"/><circle class="k" cx="172" cy="18" r="9"/><circle class="k" cx="172" cy="42" r="9"/><circle class="k" cx="172" cy="66" r="9"/>
+    <text class="d" x="172" y="46" text-anchor="middle">A</text><text class="d" x="172" y="70" text-anchor="middle">B</text><text x="186" y="22">Forward: Start</text><text x="186" y="46">Play: A</text><text x="186" y="70">Rewind: B</text><text x="126" y="70" text-anchor="end">Menu</text></svg>` : '<b>Select</b> is A, <b>Rewind</b> is B, <b>Play</b> is Start, <b>Fast forward</b> is Select.') + (sideways ? '<br>Ring on your left. Press Back for this menu.' : '<br>Bluetooth controllers work too: Select and Start together open this menu.');
+}
 let spot = '', moved = 0;
 function spots() {
   const box = $('player').hidden ? $('shelf') : $('menu').hidden ? null : $('menu');
@@ -3563,6 +3583,9 @@ function move(dir) {
 }
 const press = () => { keepSpot(); if (spots().includes(document.activeElement)) document.activeElement.click(); };
 if (TV) {
+  showGrip();
+  $('grip').onclick = () => { sideways = !sideways; try { localStorage.setItem('tv-grip', sideways ? 'side' : 'up'); } catch (e) {} showGrip(); };
+  $('pressSelect').onclick = async () => { await openMenu(false); setKey('SELECT', 'menu', true); setTimeout(() => setKey('SELECT', 'menu', false), 150); };
   addEventListener('focusin', e => { if (e.target.dataset?.spot) spot = e.target.dataset.spot; });
   $('sub').textContent = 'Arrows to look around, Select to play';
   $('update').innerHTML = 'New version ready. <b>Press Select to update</b>';
@@ -3593,7 +3616,7 @@ if (TV) {
     e.preventDefault(); e.stopImmediatePropagation();
     if (!spots().length) { if (!e.repeat && !$('player').hidden) setKey(k, 'remote' + k, type === 'keydown'); return; }
     if (type === 'keyup') return;
-    if (k === 'A') { if (!e.repeat) press(); } else if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) move(k); else if (k === 'START' && !$('player').hidden && !e.repeat) openMenu(false);
+    if (k === 'A') { if (!e.repeat) press(); } else if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) move(k); else if (k === 'START' && !sideways && !$('player').hidden && !e.repeat) openMenu(false);
   }, true);
 }
 
