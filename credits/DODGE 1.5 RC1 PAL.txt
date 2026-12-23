@@ -1,0 +1,45 @@
+===== README.txt =====
+DODGE! – Nintendo Entertainment System
+Version 1.5 | November 2026
+
+ABOUT
+
+DODGE! is a fast-paced arcade survival game, originally developed for the Commodore 64 and adapted for the Nintendo Entertainment System.
+
+Avoid falling obstacles, moving walls, snakes, fists and other dangers. Survive as long as possible and beat your high score as the difficulty increases.
+
+INCLUDED FILES
+
+DODGE_V1.5_PAL.nes
+European NES systems (50 Hz)
+
+DODGE_V1.5_NTSC.nes
+North American NES and Japanese Famicom systems (60 Hz)
+
+CONTROLS
+
+D-Pad Left / Right – Move
+A / B / START – Start or restart the game
+
+HOW TO PLAY
+
+Avoid obstacles and watch out for warning symbols. The longer you survive, the more challenging the game becomes.
+
+COMPATIBILITY
+
+Both regional versions have been tested using NES emulation. Choose the ROM that matches your system or emulator settings.
+
+Enjoy the game and good luck beating your high score!
+
+Thank you for playing DODGE!
+
+
+CREDITS
+
+- Developed by: [Dein Entwicklername]
+- Originally developed for the Commodore 64.
+- NES edition released in November 2026.
+
+WEBSITE
+
+- https://retrendo.itch.io

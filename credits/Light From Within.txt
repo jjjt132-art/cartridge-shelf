@@ -1,0 +1,45 @@
+===== Read Me.txt =====
+==============================
+Light From Within Demo (Rev-A)
+==============================
+
+Thank you for playing!
+This game is designed for use on original NES hardware.
+For emulation, Mesen version 0.9.9 or higher is recommended.
+Other emulators may not support all features.
+
+Please follow me for updates on the physical release!
+
+atarath.itch.io/light-from-within
+atarath.bsky.social
+
+
+======================
+Controls
+======================
+
+Up / Down / Left / Right ..... Movement
+
+A ............................ Use equipped item / Equip or unequip in inventory
+B ............................ Same as A
+
+Start ........................ Pause / Inventory / Confirm
+Select ....................... Map / Menu select / Toggle music (inventory)
+Start + Select ............... Change font (inventory)
+
+======================
+Mechanics
+======================
+
+Spin Attack .......... With sword: Hold A or B, then release for extra damage.
+
+Strafe ............... With no item: Hold A or B + press a direction.
+                        - Locks facing, increases speed. Useful for dodging and provides small invincibility window.
+
+Dive ................. While swimming: Press A or B.
+                        - Dodges attacks but player drowns faster.
+
+Bullet Time .......... Triggered when all hearts are lost.
+                        - Heal with a potion.
+                        - Enemies defeated or tiles broken restore hearts.
+                        - If Eirian is unlocked, he may grant a saving throw.
