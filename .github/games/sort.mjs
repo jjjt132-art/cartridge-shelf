@@ -61,7 +61,7 @@ const bare = () => tracked().filter(f => inShelf(f) && isGame(f) && !tracked().c
 const fresh = [];  // files written during this run
 
 const undated = () => tracked().filter(f => inShelf(f) && isGame(f) && !dates[f]);
-if (!todo.length && !pictures.length && !bare().length && !undated().length && !report.length) { console.log('Nothing to do'); process.exit(0); }
+if (!todo.length && !pictures.length && !undated().length && !report.length) { console.log('Nothing to do'); process.exit(0); }
 
 // ---- the shelf page, opened in a real browser ----
 const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync('index.html')); });
@@ -220,7 +220,7 @@ for (const f of todo) {
       const maker = safe(g.maker || oldMaker || info?.developer || makerIn(text)), tags = [].concat(info?.tags || [], info?.typetag || []).join(' ');
       const chosen = genreOf(f), genre = chosen || old && top(old.f) || guess(g.title, text, tags) || OTHER;
       const target = `${genre}/${safe(g.title)}${maker ? ` (${maker})` : ''}${g.demo ? ' (Demo)' : ''}.${g.system}`;
-      // cover: a picture of yours, else the one it had, else one from the zip, else its title screen
+      // cover: a picture of yours, else the one it had, else one from the zip, else none: the app then makes a logo cover
       let pic = pics.filter(p => !p.used).map(p => ({ p, n:Math.max(alike(p.name, g.title), alike(p.name, stemOf(label))) })).sort((a, b) => b.n - a.n)[0];
       if (pic && pic.n < .6 && !(pics.length === 1 && todo.length === 1 && picked.size === 1 && waiting(pic.p.f))) pic = null;
       const beside = artOf(f), had = old && artOf(old.f), inZip = box.art.find(a => /cover|box|front|title|label|logo/i.test(a.name));
@@ -229,10 +229,10 @@ for (const f of todo) {
       else if (beside) { from = 'your picture'; art = fs.readFileSync(beside); ext = beside.split('.').pop(); }
       else if (had) { from = 'the cover it had'; art = fs.readFileSync(had); ext = had.split('.').pop(); }
       else if (inZip) { from = 'the picture in the zip'; art = Buffer.from(inZip.data, 'base64'); ext = inZip.name.split('.').pop(); }
-      else { from = 'its title screen'; art = Buffer.from(test.png, 'base64'); }
+      else from = 'a logo cover with its name';
       if (old) { if (had) drop(had); drop(old.f); }
       if (pic) drop(pic.p.f); if (beside) drop(beside); drop(f);
-      put(target, bytes); put(stemOf(target) + '.' + ext.toLowerCase(), art); known.set(sha, { f:target });
+      put(target, bytes); if (art) put(stemOf(target) + '.' + ext.toLowerCase(), art); known.set(sha, { f:target });
       const licence = licenceIn(allText) || info?.license || '';
       if (allText.trim()) put(`credits/${safe(g.title)}.txt`, box.texts.map(t => `===== ${t.name} =====\n${t.text.trim()}\n`).join('\n'));
       say(old ? '🔄' : '✅', g.title, `${old ? 'Updated in' : 'Added to'} **${genre}**${genre === OTHER ? " (I couldn't tell the genre)" : chosen || old ? '' : ', my best guess'}. Cover: ${from}.${maker ? ` By ${maker}.` : ' Maker not found.'}${g.demo ? ' Labelled as a demo.' : ''} ${licence ? 'Licence: ' + licence + '.' : 'No licence found, so check you may share it.'}${mb(bytes.length) > 20 ? ' It is a big file.' : ''}`);
@@ -248,13 +248,6 @@ for (const p of pics.filter(p => !p.used)) {
   if (!hit || hit.n < .6) { say('❓', path.basename(p.f), 'No game with a name like this picture. Rename the picture after its game and upload it again.'); continue; }
   const had = artOf(hit.g.f), data = fs.readFileSync(p.f); if (had) drop(had); drop(p.f); put(stemOf(hit.g.f) + '.' + p.f.split('.').pop().toLowerCase(), data);
   say('🖼️', hit.g.name, 'New cover from your picture.');
-}
-// Games with no cover get their title screen
-for (const f of bare()) {
-  const box = await unpack(f).catch(() => null), g = box?.games[0]; if (!g) continue;
-  const name = (await nameOf(path.basename(stemOf(f))))[0], test = await tryOut(g.system, g.data);
-  if (test.png) { put(stemOf(f) + '.png', Buffer.from(test.png, 'base64')); say('🖼️', name, 'Had no cover, so it got its title screen.'); }
-  else say('⚠️', name, test.problem + " It's on the shelf without a cover.");
 }
 // Nothing may vanish: if a game would be lost, stop here and save no changes
 const namesAfter = new Set((await shelf()).map(g => flat(g.name))), lost = [...namesBefore].filter(n => !namesAfter.has(n));
