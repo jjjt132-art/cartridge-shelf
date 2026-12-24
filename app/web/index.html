@@ -55,7 +55,7 @@ h1{font:700 28px/1.2 var(--body);letter-spacing:-.01em;margin:0}
 .strip .cart .label{background:none;margin:0;border-radius:0;overflow:visible}
 .strip .cart canvas,.strip .cart img{border-radius:12px}
 .strip .cart .name{padding:9px 2px 0;font-size:15px;font-weight:500}.strip .cart .sys{padding:3px 2px 0}
-.strip .demo{bottom:auto;top:8px;right:8px}
+.strip .demo{bottom:auto;top:8px;left:8px;right:auto}
 #top{display:contents}#brand,#top>.tvonly{display:none}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#1c1833;border-top:1px solid var(--line)}
 #nav button{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;border-radius:10px;padding:8px 4px;font-size:12px;color:var(--mute)}
@@ -103,6 +103,8 @@ h1{font:700 28px/1.2 var(--body);letter-spacing:-.01em;margin:0}
 .cart .sys{font:400 13px/1.2 var(--body);color:var(--mute);padding:3px 8px 8px}
 .edit{display:flex;flex-wrap:wrap;justify-content:space-around}
 .cart .label{position:relative}
+.cart{position:relative}.fav{position:absolute;z-index:1;bottom:24px;right:9px;width:44px;height:46px;padding:10px;border:0;border-radius:8px;line-height:0}.cart .fav,.cart .fav[aria-pressed="true"]{background:none}.cart.heart .name{padding-right:38px}.fav svg{width:26px;height:26px;fill:none;stroke:var(--mute);stroke-width:2}.fav.on svg{fill:#ff5a6a;stroke:#ff5a6a}.fav svg{width:24px;height:24px}.strip .fav{bottom:0;right:-4px}
+.tv .fav:not(.on){display:none}
 .demo{position:absolute;bottom:50px;right:6px;padding:5px 9px;border:3px solid #1b1130;border-radius:20px;background:var(--coin);color:#1b1130;font:700 12px/1 var(--body);text-transform:uppercase;letter-spacing:.04em}
 .edit .del{background:none;border:0;color:var(--mute);padding:10px 6px;font-size:13px}
 select,dialog input{font:500 14px/1.2 var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:42px}
@@ -169,7 +171,7 @@ h2{font-size:17px;margin:0 0 6px}
     <p><a href="https://hh.gbdev.io/" target="_blank" rel="noopener">Homebrew Hub</a> <a href="https://itch.io/games/tag-nes-rom" target="_blank" rel="noopener">NES games on itch.io</a> <a href="https://itch.io/games/tag-gameboy-rom" target="_blank" rel="noopener">Game Boy games on itch.io</a></p>
     <p id="where">Games and saves stay in this browser only. Clearing site data removes them, so keep your original files.</p>
     <h2>Controls</h2>
-    <p>Keyboard: arrows to move, X for A, Z for B, Enter for Start, Shift for Select. Esc opens the game menu. Gamepads work where the browser allows them. On phones, turn sideways for big touch controls.</p>
+    <p>Keyboard: arrows to move, X for A, Z for B, Enter for Start, Shift for Select. Esc opens the game menu. In two-player games, player 2 uses W A S D, with G for A and F for B. Gamepads work where the browser allows them. On phones, turn sideways for big touch controls.</p>
     <p id="version"></p>
   </section>
 </main>
@@ -220,7 +222,7 @@ h2{font-size:17px;margin:0 0 6px}
 @media (orientation:landscape) and (pointer:coarse){#note{max-width:min(90%,calc((100vh - 12px)*1.11 - 16px));bottom:16px}}
 #remote,#keys{display:none}
 .tv #keys{display:grid;grid-template-columns:auto auto;gap:9px 12px;position:absolute;left:36px;bottom:40px;margin:0;color:var(--mute);font-size:14px;line-height:1.1}.tv #keys b{color:var(--coin);font-weight:500}
-.tvonly{display:none}.tv .tvonly{display:block}.tv .options .full{grid-column:1/-1}.tv .options{gap:8px 10px}.tv .options button{min-height:38px;padding:8px 14px}.tv .sheet{gap:10px;padding:10px 16px}#pad{width:330px;max-width:100%;height:auto}#pad text{font:500 11px var(--body);fill:var(--ink)}#pad .b{fill:#3a345e}#pad .k{fill:var(--coin)}#pad .d{fill:#1b1500}
+.tvonly{display:none}.tv .tvonly{display:block}.tv .options{gap:8px 10px;grid-template-columns:repeat(3,1fr);width:min(100%,620px)}.tv #sub b{color:var(--coin);font-weight:500}.tv .options button{min-height:38px;padding:8px 14px}.tv .sheet{gap:10px;padding:10px 16px}#pad{width:330px;max-width:100%;height:auto}#pad text{font:500 11px var(--body);fill:var(--ink)}#pad .b{fill:#3a345e}#pad .k{fill:var(--coin)}#pad .d{fill:#1b1500}
 .tv #player{grid-template:"screen" minmax(0,1fr) / minmax(0,1fr);padding:0;gap:0}
 .tv #stage{border-radius:0}.tv #left,.tv #right{display:none}
 .tv #note{bottom:34px;max-width:86%;padding:10px 18px;font-size:18px}
@@ -251,6 +253,8 @@ h2{font-size:17px;margin:0 0 6px}
       <button id="load">Load state</button>
       <button id="fast" aria-pressed="false">2× speed</button>
       <button id="mute" aria-pressed="false">Mute</button>
+      <button id="fav">Add to favourites</button>
+      <button id="two" hidden>Two players: off</button>
       <button id="grip" class="tvonly">Hold remote sideways</button>
       <button id="auto" class="tvonly">Auto-fire: on</button>
       <button id="steady" class="tvonly">Keep moving: off</button>
@@ -547,6 +551,10 @@ function cart(g, place = '') {
   const play = el.querySelector('.play');
   if (renaming) play.setAttribute('aria-label', 'Rename ' + g.name);
   play.onclick = () => renaming ? rename(g) : start(g);
+  // on TV the heart only shows; Play or Y turns it on
+  const heart = document.createElement(TV ? 'span' : 'button'); heart.className = 'fav'; heart.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 6.9 0l.9.9.9-.9a4.9 4.9 0 0 1 6.9 0 4.9 4.9 0 0 1 0 7z"/></svg>';
+  if (!TV) { heart.dataset.spot = 'fav ' + place + g.id; heart.onclick = () => { heart.focus({ preventScroll:true }); setFav(g, !(g.id in favs)); }; }
+  el.game = g; if (!renaming && view !== 'mine') { el.append(heart); showFav(el); }
   if (!TV) holdFor(play, () => rename(g));
   if (view !== 'mine') return el;
   const genre = document.createElement('select');
@@ -566,13 +574,14 @@ function cart(g, place = '') {
     pick.click();
   });
   small('Rename', () => rename(g));
+  small(g.id in favs ? 'Remove favourite' : 'Favourite', async () => { await setFav(g, !(g.id in favs)); render(); });
   small(g.demo ? 'Not a demo' : 'Demo', async () => { g.demo = !g.demo; await db('games', 'put', g.id, g); render(); });
   small('Remove', () => {
     $('confirmText').textContent = `Remove ${g.name} and its save state from this browser?`;
     $('remove').onclick = async () => {
       $('confirm').close();
       for (const s of ['games', 'states', 'sram']) await db(s, 'delete', g.id);
-      await db('sram', 'delete', g.id + '-flash');
+      await db('sram', 'delete', g.id + '-flash'); await dropPlace(g); delete favs[g.id];
       render();
     };
     $('confirm').showModal();
@@ -583,7 +592,7 @@ function cart(g, place = '') {
 const ERAS = [['', 'Any era'], ['old', 'Pre-70s'], ['70', '70s'], ['80', '80s'], ['90', '90s'], ['00', '2000s+']];
 const BADGE = { old: 'Pre-70s style', 70: '70s style', 80: '80s style', '90': '90s style', '00': '2000s style' };
 const CONSOLE_ERA = { nes: '80', zip: '80', gb: '80', gbc: '90' };  // added games: when the console came out
-const KINDS = [['', 'All games'], ['own', 'Originals'], ['nes', 'NES'], ['gb', 'Game Boy']];
+const KINDS = [['', 'All games'], ['fav', 'Favourites'], ['own', 'Originals'], ['nes', 'NES'], ['gb', 'Game Boy']];
 const SORTS = [['', 'By genre'], ['new', 'Newest first'], ['az', 'A to Z'], ['played', 'Most played']];
 const ABOUT = { shoot:'Dodge, aim and fire.', action:'Run, jump and climb.', adventure:'Explore, collect and follow a story.', arcade:'One more go.', puzzle:'Take your time.', board:'You against the computer.', sports:'Quick matches and high scores.', horror:'Dark, creepy and not for young players.', more:'Everything else.' };
 const NAV = [['home', 'Home', 'M12 3 2 11h3v10h5v-6h4v6h5V11h3z'], ['games', 'Games', 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z'], ['mine', 'My games', 'M5 2h14v20h-3v-4h-2v4h-4v-4H8v4H5zM8 5v7h8V5z']];
@@ -596,6 +605,21 @@ function countPlay(g) {
   const p = plays[g.id] || { n:0 }; plays[g.id] = { n:p.n + 1, at:Date.now() };
   try { localStorage.setItem('shelf-plays', JSON.stringify(plays)); } catch (e) {}
 }
+
+// Favourites, kept on this device: id -> when it was added
+let favs = {};
+try { favs = JSON.parse(localStorage.getItem('shelf-favs')) || {}; } catch (e) {}
+async function setFav(g, on) {
+  if (on) favs[g.id] = Date.now(); else delete favs[g.id];
+  try { localStorage.setItem('shelf-favs', JSON.stringify(favs)); } catch (e) {}
+  menuButtons(); if (!$('player').hidden) return;
+  for (const el of document.querySelectorAll('.cart')) if (el.game?.id === g.id) showFav(el);
+  if (view !== 'home' && kind !== 'fav') return;
+  // the row can appear or go, so keep the page where it was under the finger
+  const at = document.activeElement.dataset?.spot, top = document.activeElement.getBoundingClientRect().top; await render();
+  const same = at && document.querySelector(`[data-spot="${CSS.escape(at)}"]`); if (same && !TV) { scroller().scrollTop += same.getBoundingClientRect().top - top; same.focus({ preventScroll:true }); }
+}
+function showFav(el) { const on = el.game.id in favs, b = el.querySelector('.fav'); if (!b) return; el.classList.toggle('heart', !TV || on); b.classList.toggle('on', on); if (b.tagName === 'BUTTON') { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', 'Favourite ' + el.game.name); } }
 
 const scroller = () => TV ? document.body : document.scrollingElement;
 function go(to, change = {}) {
@@ -668,6 +692,8 @@ function renderHome(genres, given, every) {
   const best = [...new Set([...pinned, ...dailyPicks(open, new Set([...latest.slice(0, 5), ...pinned].map(g => g.id)))])].slice(0, 5);
   const own = BUILTINS.length, out = [];
   if (recent.length) out.push(row('recent', 'Keep playing', 'Your latest games on this device.', recent, recent.length > 5 && (() => go('games', { tab:'all', sort:'played' }))));
+  const loved = every.filter(g => g.id in favs).sort((a, b) => favs[b.id] - favs[a.id]);
+  if (loved.length) out.push(row('favs', 'Favourites', 'The games you marked with a heart.', loved, loved.length > 5 && (() => go('games', { tab:'all', kind:'fav' }))));
   if (latest.length) out.push(row('new', 'Newly added', 'Fresh on the shelf.', latest, () => go('games', { tab:'all', sort:'new' })));
   if (best.length) out.push(row('picks', 'Top picks', 'Five different games every day.', best));
   out.push(note(`${own} originals, five eras`, `These ${own} games were made for this shelf, each in the style of its time, with levels that get harder as you go. Pick an era to look around.`, chips(ERAS.slice(1), id => go('games', { tab:'all', era:id }), 'era')));
@@ -695,7 +721,7 @@ $('brand').onclick = () => go('home');
 document.querySelectorAll('.logo').forEach(i => { i.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfgAAAC4CAMAAAA42Q6VAAABgFBMVEUAAAASCiTIHjoqGmqksNT/wh7/97Dm6/j/ehrckBT///9cZpCP0//Y9P//sCoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABjLg+pAAAAgHRSTlMA//////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIsXCxsAAAVISURBVHja7d3djqM4EAbQ7t2Z2d6Z7n3/x91Eaksly4YyYPJ3vpuIgDH45KIEBL+9hbzfOG9ym4AHDx48+KdH/70x/1zS+xwJfPACXsDL7dH3Iu/Bf3/iHHV+4MGDBw8e/NFF3Wz8cmJ/dbK0fqndyDaz2ke4vccAHjx48ODBj8LPwi75cUnvwOtB+VWlHoDeul+dZLeZ0b71wxntv6xPFXjgwYMHD/5l4c+6YDFS3MVB+XlJHLCl5evndTkOaFxuta8Hv/7uyPYj++tt3yoSwYMHDx48+Bb63yel4F+LukxxtzYovfVxsNbWxyKy/v6M9lvOr3URCDx48ODBg78H+Ii/Bt8a5N5gx8Eq3/WKqxZcHOTe/ve0j9tljy8ul/23xgM8ePDgwYN/tOLu45KlCxhlfUlc7q3vPcwR19f9723f+2FuWf8SVT148ODBgz8d/us7n98ZhY/o2Zs09cnH5RZGb335Pm4f4WK7Fmarfa/fiBi3XzvezPkd8rAlePDgwYMHfzB8QS/JPmz5EdIbpCWsevtYhEX4teKshV+W4/G1fixx//XDliPtW8cPHjx48ODBP0pxl/nT5BF/Yuz1sffPjGf+aRI8ePDgwYOv4cvAnw2fKe6e/cVHp74UGjx48ODBvxz8SHH3VeWzypbibg0ePngBL+BlDD6+zOgW8NnizouMwYMHDx48+PHiruA/ArwcOBERePDgwYN/avhHK+4EvIAX8LIOX08+sAb/1clnJ+DBgwcPHjz42xZ3caKAe4af/eDCvT5Acej+wYMHDx78S8DXkwf24L9W8rmSI+GP+iNk64VBM/8cOXIcR5x3d//gwYMHD/5l4DPF3a3h3xsTEmTSmiBoaSLepe1G+t17HEsTNeztHzx48ODBvw78luJu7cUIM+BbE/ZmTnipHXjw4MGDB6+4uw/4OMleZvLdervW9y34kfZbLuCsHcfe8198+SF48ODBgwffgB+dVPBo+FiwZCYXXirO6vatyYtH2mfT2/9ocbe1f/DgwYMHD/4e4eOEvvWAvSde9J9tH4uoOPlQpn0GvrX/bHG3t3/w4MGDBw8+m/++M9pua3EXB230wkm2fW+7Pf2vHUe2uNvbP3jw4MGDB3+P8K0iaymtmyNbMtpvr2jrHceW4m5L/8N/qAAPHjx48OBPgN8CuHQBBzx48ODBgwc/JzX8n0uy8GspJ/5xSYQry70fxlHtmw85NgDj/jPwe/sHDx48ePCvC1/wz8iPRrIXcNZugsTBuQ5WBI2DN6P92mSCvf1ni7s9/YMHDx48+NeGr3MFqT+PzLWoyxR3sbhpFUURrrXdWe0zD1tu2c/e/sGDBw8ePPgs/pE/goI/UtzEoqt1Aaa1Xev7XnGXbb/1xQhb9pM5fvDgwYMHD34N/syiLlvcxSIrk3rgWutbF1h6+/nYmBp+S/vM8Q/NNAkePHjw4F8W/syiLlPctYqjkt5yb8B7N0d6+68HPtt/D35L+8zxgwcPHjx48EvwtyjqSjIT686Y6K+Gv8WEg3v3Cx48ePDgwWeKu7OLurXiri7wZuSMPmYfP3jw4MGDB9+Cj7j/fqdAHbl8RS7Lf6pkTmD2wIEHDx48ePDPWNwV/AhVL++BL0VcvQwePHjw4MGDPx6+dZFmVjF3RHEnOwMePHjw4F8GvoU/6wJOq7gDDx48eAEv84u7s27KgAcPHjx48DIXvvdQ5eybMuDBgwcPHrycU9zVmX1TBjx48ODBg5fbXMSZfVOmBQ8dvIAX8DLnQs6M4q4HXS9DBy/gBbzMw3+IP/wJeAEv4GUt/wMGlgL9ZmBS1AAAAABJRU5ErkJggg=='; });
 
 /* ---------- games: the whole shelf, with search and filters ---------- */
-const matches = g => (!era || (g.era || CONSOLE_ERA[g.system]) === era) && (!kind || (kind === 'gb' ? /^gbc?$/ : kind === 'nes' ? /^(nes|zip)$/ : /^own$/).test(g.system)) &&
+const matches = g => (kind !== 'fav' || g.id in favs) && (!era || (g.era || CONSOLE_ERA[g.system]) === era) && (!kind || kind === 'fav' || (kind === 'gb' ? /^gbc?$/ : kind === 'nes' ? /^(nes|zip)$/ : /^own$/).test(g.system)) &&
   query.toLowerCase().split(/\s+/).every(w => (g.name + ' ' + (g.real || '') + ' ' + (g.maker || '')).toLowerCase().includes(w));
 function renderGames(genres, mine, every) {
   const own = view === 'mine';
@@ -952,7 +978,7 @@ function nesCore(game) {
   const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 240;
   const ctx = canvas.getContext('2d'), img = ctx.createImageData(256, 240), pixels = new Uint32Array(img.data.buffer);
   const L = new Float32Array(16384), R = new Float32Array(16384);
-  let w = 0, r = 0, muted = false, raf = 0, last = 0, acc = 0, speed = 1, node = null, sram = null, dirty = false;
+  let w = 0, r = 0, muted = false, raf = 0, last = 0, acc = 0, speed = 1, node = null, sram = null, dirty = false, crashed = false;
   const nes = new jsnes.NES({
     sampleRate: audioCtx ? audioCtx.sampleRate : 48000,
     onFrame: fb => { for (let i = 0; i < 61440; i++) pixels[i] = 0xff000000 | fb[i]; },
@@ -966,14 +992,14 @@ function nesCore(game) {
     acc += Math.min(now - last, 100) * speed; last = now;
     let ran = false;
     try { while (acc >= 1000 / 60.1) { nes.frame(); acc -= 1000 / 60.1; ran = true; } }
-    catch (e) { stop(); $('note').textContent = 'The game crashed. Restart it, or try another copy of the ROM.'; }
+    catch (e) { stop(); crashed = true; $('note').textContent = 'The game crashed. Restart it, or try another copy of the ROM.'; }
     if (ran) ctx.putImageData(img, 0, 0);
     if (((w - r) & 16383) > 6000) r = (w - 2048) & 16383;
   }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   async function flush() { if (dirty) { dirty = false; await db('sram', 'put', game.id, sram.slice()); } const m = nes.mmap; if (m && m.flashed) { m.flashed = false; await db('sram', 'put', game.id + '-flash', m.getFlash()); } }
   async function boot() {
-    const problem = nesProblem(game.bytes);
+    crashed = false; const problem = nesProblem(game.bytes);
     if (problem) throw Object.assign(new Error('rom'), { plain:problem });
     nes.loadROM(game.bytes);
     const saved = await db('sram', 'get', game.id);
@@ -1000,7 +1026,8 @@ function nesCore(game) {
     },
     async play() { if (!raf) { last = performance.now(); acc = 0; raf = requestAnimationFrame(frame); } },
     async pause() { stop(); await flush(); },
-    press(key, down) { down ? nes.buttonDown(1, BTN[key]) : nes.buttonUp(1, BTN[key]); },
+    press(key, down, player = 1) { down ? nes.buttonDown(player, BTN[key]) : nes.buttonUp(player, BTN[key]); },
+    broken: () => crashed,
     async getState() { return JSON.stringify(nes.toJSON()); },
     async setState(s) { nes.fromJSON(JSON.parse(s)); },
     setSpeed(x) { speed = x; },
@@ -1119,7 +1146,12 @@ const rnd = n => Math.random() * n | 0;
 const pickOne = list => list[rnd(list.length)];
 // the label at the top right; the engine draws it last, over everything else
 let corner = null;
-const lives = (c, g) => { corner = ['LIVES ' + g.lives, g.lives > 1 ? '#ff9aa0' : '#ff5060']; };
+// two people playing: g.two is set, g.wins counts the matches, and player 2 may have their own keys
+const lives = (c, g) => { if (!g.two) corner = ['LIVES ' + g.lives, g.lives > 1 ? '#ff9aa0' : '#ff5060']; };
+const P2 = ['#8fd3ff', '#ff9aa0'];
+const whose = g => g.turn === 1 ? 1 : 2;
+// the player to move, in words: against the computer, or against each other
+const turnText = g => g.two ? 'PLAYER ' + whose(g) : g.turn === 1 ? 'YOUR TURN' : 'CPU...';
 const right = (c, s) => { corner = [String(s), '#a7a0c8']; };
 const way = held => held.UP ? [0,-1] : held.DOWN ? [0,1] : held.LEFT ? [-1,0] : held.RIGHT ? [1,0] : null;
 const lean = (held, a = 'LEFT', b = 'RIGHT') => (held[b] ? 1 : 0) - (held[a] ? 1 : 0);
@@ -2410,14 +2442,14 @@ const stack = {
 };
 
 const trails = {
-  id:'light-trails', name:'Light Trails', help:['Pad: turn', 'Make your rival crash first'],
+  id:'light-trails', name:'Light Trails', duo:3, live:true, help:['Pad: turn', 'Make your rival crash first'],
   hint: g => g.level === 3 ? 'MIND THE BLOCKS' : g.level === 5 ? 'TWO RIVALS NOW' : 'BOX YOUR RIVAL IN',
   round(L) {
     const cells = Array(1280).fill(0), foes = [{ x:33, y:16, dx:-1, dy:0 }];
     if (L > 4) { foes[0].y = 8; foes.push({ x:33, y:24, dx:-1, dy:0 }); }
     if (L > 2) for (let k = 0; k < Math.min(6, L - 1); k++) { const x = 14 + rnd(12), y = k % 2 ? 3 + rnd(9) : 20 + rnd(9); for (const i of [0, 1, 40, 41]) cells[y * 40 + x + i] = 3; }
     cells[16 * 40 + 6] = 1; for (const f of foes) cells[f.y * 40 + f.x] = 2;
-    return { cells, foes, me:{ x:6, y:16, dx:1, dy:0 }, turns:[], wait:30, beat:0 };
+    return { cells, foes, me:{ x:6, y:16, dx:1, dy:0 }, turns:[], turns2:[], wait:30, beat:0 };
   },
   fresh(L) { return Object.assign(this.round(L), { level:L, lives:3, score:0 }); },
   open: (cells, x, y) => x >= 0 && x < 40 && y >= 0 && y < 32 && !cells[y * 40 + x],
@@ -2426,18 +2458,20 @@ const trails = {
     for (let h = 0; h < q.length && seen.size < cap; h++) for (const [dx, dy] of DIRS4) { const a = q[h][0] + dx, b = q[h][1] + dy, i = b * 40 + a; if (this.open(cells, a, b) && !seen.has(i)) { seen.add(i); q.push([a, b]); } }
     return seen.size;
   },
-  step(g, held, beep, tap) {
-    for (const [k, d] of [['UP',[0,-1]],['DOWN',[0,1]],['LEFT',[-1,0]],['RIGHT',[1,0]]]) if (tap[k] && g.turns.length < 2) { const from = g.turns[g.turns.length - 1] || [g.me.dx, g.me.dy]; if (d[0] !== -from[0] && d[0] !== from[0]) g.turns.push(d); }
+  step(g, held, beep, tap, held2, tap2) {
+    const steer = (keys, turns, o) => { for (const [k, d] of [['UP',[0,-1]],['DOWN',[0,1]],['LEFT',[-1,0]],['RIGHT',[1,0]]]) if (keys[k] && turns.length < 2) { const from = turns[turns.length - 1] || [o.dx, o.dy]; if (d[0] !== -from[0] && d[0] !== from[0]) turns.push(d); } };
+    steer(tap, g.turns, g.me); if (g.two) steer(tap2, g.turns2, g.foes[0]);
     if (g.wait) { g.wait--; return true; }
     if (++g.beat < Math.max(4, 7 - g.level * 0.3)) return true; g.beat = 0;
     const me = g.me; if (g.turns.length) [me.dx, me.dy] = g.turns.shift();
     // rivals look less far ahead, and slip up more, on the early levels
     const L = g.level, cap = 10 + L * 10, slip = Math.max(0.006, 0.08 - L * 0.009);
-    for (const f of g.foes) { const ways = [[f.dx, f.dy], [f.dy, f.dx], [-f.dy, -f.dx]].map(([dx, dy], i) => [this.space(g.cells, f.x + dx, f.y + dy, cap) + (i ? 0 : 3) + Math.random() * (Math.random() < slip ? 90 : 2) - (this.open(g.cells, f.x + dx, f.y + dy) ? 0 : 40), dx, dy]).sort((a, b) => b[0] - a[0]); [f.dx, f.dy] = [ways[0][1], ways[0][2]]; f.x += f.dx; f.y += f.dy; }
+    if (g.two) { const f = g.foes[0]; if (g.turns2.length) [f.dx, f.dy] = g.turns2.shift(); f.x += f.dx; f.y += f.dy; } else for (const f of g.foes) { const ways = [[f.dx, f.dy], [f.dy, f.dx], [-f.dy, -f.dx]].map(([dx, dy], i) => [this.space(g.cells, f.x + dx, f.y + dy, cap) + (i ? 0 : 3) + Math.random() * (Math.random() < slip ? 90 : 2) - (this.open(g.cells, f.x + dx, f.y + dy) ? 0 : 40), dx, dy]).sort((a, b) => b[0] - a[0]); [f.dx, f.dy] = [ways[0][1], ways[0][2]]; f.x += f.dx; f.y += f.dy; }
     me.x += me.dx; me.y += me.dy; const same = (a, b) => a.x === b.x && a.y === b.y;
     const dead = !this.open(g.cells, me.x, me.y) || g.foes.some(f => same(f, me));
     for (const f of g.foes) if (!this.open(g.cells, f.x, f.y) || same(f, me) || g.foes.some(o => o !== f && same(o, f))) f.dead = true;
     for (const f of g.foes) if (f.dead) { burst(g, f.x * 4 - f.dx * 4 + 2, f.y * 4 + 18 - f.dy * 4, '#ff9a4a', 14); g.score += 50; beep(660, 0.2); } else g.cells[f.y * 40 + f.x] = 2;
+    if (g.two && (dead || g.foes[0].dead)) { beep(90, 0.4); if (dead && g.foes[0].dead) { Object.assign(g, this.round(this.duo)); card(g, 'BOTH CRASHED!', 'NOBODY SCORES', 110); return true; } return wonRound(this, g, dead ? 2 : 1); }
     g.foes = g.foes.filter(f => !f.dead);
     if (dead) { hurt(g, beep, 0); burst(g, me.x * 4 + 2 - me.dx * 4, me.y * 4 + 18 - me.dy * 4, '#8fd3ff', 14); if (g.lives) { Object.assign(g, this.round(L)); card(g, 'CRASH!', 'TRY THAT ONE AGAIN', 70); } return g.lives > 0; }
     g.cells[me.y * 40 + me.x] = 1; if (g.t % 3 === 0) g.score++;
@@ -3034,15 +3068,17 @@ const picture = {
 
 // ---- Board games ----
 // Every match won brings a better opponent; a match lost costs a life and is played again.
-const settle = (g, beep, result, wait = 100) => { g.end = result; g.wait = wait; g.turn = 0; if (result === 'win') { g.score += 100 + g.level * 20; beep(1320, 0.4); } else if (result === 'draw') { g.score += 30; beep(300, 0.2); } else { g.lives--; beep(90, 0.4); } };
-const nextMatch = (def, g) => { if (g.lives <= 0) return false; if (g.end === 'win') g.level++; Object.assign(g, def.match(g.level)); return true; };
-const verdict = g => ({ win:'YOU WIN!', draw:'DRAW: PLAY AGAIN', lose:g.lives ? 'CPU WINS: ' + (g.lives === 1 ? '1 LIFE' : g.lives + ' LIVES') + ' LEFT' : 'CPU WINS' })[g.end];
-const verdictColor = g => ({ win:'#6dffb0', draw:'#ffc94a', lose:'#ff7880' })[g.end];
+const settle = (g, beep, result, wait = 100) => { if (g.two) { g.end = result; g.wait = wait + 40; g.turn = 0; if (result === 'draw') return beep(300, 0.2); g.wins[result === 'win' ? 0 : 1]++; return beep(1320, 0.4); } g.end = result; g.wait = wait; g.turn = 0; if (result === 'win') { g.score += 100 + g.level * 20; beep(1320, 0.4); } else if (result === 'draw') { g.score += 30; beep(300, 0.2); } else { g.lives--; beep(90, 0.4); } };
+// player 1 and player 2 take turns to go first
+const lead = (def, g) => { g.turn = g.first; g.wait = 0; if (def.lead) def.lead(g); return true; };
+const nextMatch = (def, g) => { if (g.two) { g.first = 3 - g.first; Object.assign(g, def.match(def.duo)); return lead(def, g); } if (g.lives <= 0) return false; if (g.end === 'win') g.level++; Object.assign(g, def.match(g.level)); return true; };
+const verdict = g => g.two ? { win:'PLAYER 1 WINS!', draw:'DRAW: PLAY AGAIN', lose:'PLAYER 2 WINS!' }[g.end] : ({ win:'YOU WIN!', draw:'DRAW: PLAY AGAIN', lose:g.lives ? 'CPU WINS: ' + (g.lives === 1 ? '1 LIFE' : g.lives + ' LIVES') + ' LEFT' : 'CPU WINS' })[g.end];
+const verdictColor = g => g.two && g.end !== 'draw' ? P2[g.end === 'win' ? 0 : 1] : ({ win:'#6dffb0', draw:'#ffc94a', lose:'#ff7880' })[g.end];
 // the computer plays carelessly this often: a lot at first, hardly ever later on
 const careless = (L, from = 0.5) => Math.max(0.02, from - (L - 1) * from / 6);
 
 const noughts = {
-  id:'noughts', name:'Noughts', help:['Pad: move   A: place an X', 'Get a full line before CPU'],
+  id:'noughts', name:'Noughts', duo:4, help:['Pad: move   A: place an X', 'Get a full line before CPU'],
   hint: g => g.size === 3 ? (g.level === 1 ? 'THREE IN A ROW WINS' : 'CPU IS THINKING HARDER') : g.level === 4 ? 'BIG BOARD: FOUR IN A ROW' : 'FOUR IN A ROW WINS',
   match(L) { const size = L < 4 ? 3 : 5, b = Array(size * size).fill(0); return { level:L, size, b, at:size * size >> 1, turn:1, wait:0, end:'', line:[] }; },
   fresh(L) { return Object.assign(this.match(L), { lives:3, draws:0, score:0 }); },
@@ -3053,23 +3089,23 @@ const noughts = {
     const lines = this.lines(size), worth = i => { let s = Math.random() * 2 - Math.hypot(i % size - (size - 1) / 2, (i / size | 0) - (size - 1) / 2) * 0.5; for (const l of lines) if (l.includes(i)) { const me = l.filter(j => b[j] === 2).length, you = l.filter(j => b[j] === 1).length; if (!you) s += [1, 6, me === l.length - 1 ? 900 : 40, 900][me]; if (!me) s += [1, 5, you === l.length - 1 ? 400 : 45, 400][you]; } return s; };
     return free.map(i => [worth(i), i]).sort((a, b) => b[0] - a[0])[0][1];
   },
-  place(g, i, p, beep) { g.b[i] = p; beep(p === 1 ? 520 : 260, 0.05); const l = this.won(g.b, g.size, p); if (l) { g.line = l; settle(g, beep, p === 1 ? 'win' : 'lose'); } else if (g.b.every(Boolean)) { settle(g, beep, 'draw', 80); if (++g.draws % 2 === 0) g.end = 'win'; } else { g.turn = 3 - p; g.wait = 28; } },
+  place(g, i, p, beep) { g.b[i] = p; beep(p === 1 ? 520 : 260, 0.05); const l = this.won(g.b, g.size, p); if (l) { g.line = l; settle(g, beep, p === 1 ? 'win' : 'lose'); } else if (g.b.every(Boolean)) { settle(g, beep, 'draw', 80); if (!g.two && ++g.draws % 2 === 0) g.end = 'win'; } else { g.turn = 3 - p; g.wait = 28; } },
   step(g, held, beep, tap) {
     if (g.end) return --g.wait > 0 || nextMatch(this, g); cursor(g, tap, g.size, g.size);
-    if (g.turn === 2) { if (--g.wait <= 0) this.place(g, this.cpu(g), 2, beep); } else if (tap.A) { if (g.b[g.at]) beep(110, 0.05); else this.place(g, g.at, 1, beep); } return true;
+    if (g.turn === 2 && !g.two) { if (--g.wait <= 0) this.place(g, this.cpu(g), 2, beep); } else if (tap.A) { if (g.b[g.at]) beep(110, 0.05); else this.place(g, g.at, g.turn, beep); } return true;
   },
   over: () => 'CPU WINS',
   draw(c, g) {
     if (g.mode === 'title') return text(c, 'X  O  X', 96, '#8fd3ff'); const s = 114 / g.size, ox = 23, oy = 17, r = s * 0.28;
     for (let k = 1; k < g.size; k++) { box(c, '#5b4a9e', ox + k * s - 1, oy, 2, 114); box(c, '#5b4a9e', ox, oy + k * s - 1, 114, 2); }
     g.b.forEach((v, i) => { const x = ox + (i % g.size + .5) * s, y = oy + ((i / g.size | 0) + .5) * s, hot = g.line.includes(i); c.lineWidth = g.size === 3 ? 4 : 3; if (v === 1) { c.strokeStyle = hot ? '#fff' : '#8fd3ff'; c.beginPath(); c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); c.stroke(); } if (v === 2) { c.strokeStyle = hot ? '#fff' : '#ff7880'; c.beginPath(); c.arc(x, y, r * 1.1, 0, 7); c.stroke(); } });
-    if (!g.end) ring(c, g.turn === 1 ? '#ffc94a' : '#4a4468', ox + g.at % g.size * s + 3, oy + (g.at / g.size | 0) * s + 3, s - 6, s - 6);
-    text(c, g.end ? verdict(g) : g.turn === 1 ? 'YOUR TURN' : 'CPU...', 141, g.end ? verdictColor(g) : '#a7a0c8'); lives(c, g);
+    if (!g.end) ring(c, g.two ? P2[g.turn - 1] : g.turn === 1 ? '#ffc94a' : '#4a4468', ox + g.at % g.size * s + 3, oy + (g.at / g.size | 0) * s + 3, s - 6, s - 6);
+    text(c, g.end ? verdict(g) : turnText(g), 141, g.end ? verdictColor(g) : g.two ? P2[g.turn - 1] : '#a7a0c8'); lives(c, g);
   }
 };
 
 const reversi = {
-  id:'reversi', name:'Reversi', help:['Pad: move   A: place a disc', 'Trap red discs to turn them'],
+  id:'reversi', name:'Reversi', duo:4, help:['Pad: move   A: place a disc', 'Trap red discs to turn them'],
   hint: g => g.level === 1 ? 'SMALL DOTS SHOW WHERE YOU CAN GO' : g.level === 2 ? 'CORNERS CAN NEVER BE TURNED' : g.level === 4 ? 'FULL SIZE BOARD' : 'MOST DISCS AT THE END WINS',
   match(L) { const n = L < 4 ? 6 : 8, b = Array(n * n).fill(0), m = n / 2; b[(m - 1) * n + m - 1] = b[m * n + m] = 2; b[(m - 1) * n + m] = b[m * n + m - 1] = 1; return { level:L, n, b, at:(m - 2) * n + m - 1, turn:1, wait:0, end:'', last:-1, note:'' }; },
   fresh(L) { return Object.assign(this.match(L), { lives:3, score:0 }); },
@@ -3081,21 +3117,21 @@ const reversi = {
   moves(b, n, p) { return b.map((v, i) => i).filter(i => this.flips(b, n, i, p).length); },
   place(g, i, p, beep) {
     const f = this.flips(g.b, g.n, i, p); for (const j of f) g.b[j] = p; g.b[i] = p; g.last = i; beep(p === 1 ? 520 : 260, 0.06); if (p === 1) g.score += f.length; const other = 3 - p; g.note = ''; g.wait = 40;
-    if (this.moves(g.b, g.n, other).length) g.turn = other; else if (this.moves(g.b, g.n, p).length) { g.turn = p; g.note = other === 1 ? 'NO MOVE FOR YOU' : 'NO MOVE FOR CPU'; g.wait = 70; } else { const me = g.b.filter(v => v === 1).length, cpu = g.b.filter(v => v === 2).length; settle(g, beep, me > cpu ? 'win' : me < cpu ? 'lose' : 'draw', 130); }
+    if (this.moves(g.b, g.n, other).length) g.turn = other; else if (this.moves(g.b, g.n, p).length) { g.turn = p; g.note = g.two ? 'NO MOVE FOR P' + other : other === 1 ? 'NO MOVE FOR YOU' : 'NO MOVE FOR CPU'; g.wait = 70; } else { const me = g.b.filter(v => v === 1).length, cpu = g.b.filter(v => v === 2).length; settle(g, beep, me > cpu ? 'win' : me < cpu ? 'lose' : 'draw', 130); }
   },
   worth(b, n, i, L) { const x = Math.min(i % n, n - 1 - i % n), y = Math.min(i / n | 0, n - 1 - (i / n | 0)), d = b.slice(); for (const j of this.flips(b, n, i, 2)) d[j] = 2; d[i] = 2; const place = !x && !y ? 30 : x + y === 1 || (x === 1 && y === 1) ? -10 : !x || !y ? 4 : 0; return place + (L > 2 ? -this.moves(d, n, 1).length * 1.2 : 0) + (L > 4 && this.moves(d, n, 1).some(k => [0, n - 1, n * n - n, n * n - 1].includes(k)) ? -20 : 0) + this.flips(b, n, i, 2).length * (L < 3 ? 1 : 0.2) + Math.random() * 2; },
   step(g, held, beep, tap) {
     if (g.end) return --g.wait > 0 || nextMatch(this, g); cursor(g, tap, g.n, g.n); if (g.wait) { g.wait--; return true; }
-    if (g.turn === 2) { const ms = this.moves(g.b, g.n, 2); this.place(g, Math.random() < careless(g.level, 0.6) ? pickOne(ms) : ms.map(i => [this.worth(g.b, g.n, i, g.level), i]).sort((a, b) => b[0] - a[0])[0][1], 2, beep); }
-    else if (tap.A) { if (this.flips(g.b, g.n, g.at, 1).length) this.place(g, g.at, 1, beep); else { beep(110, 0.06); pop(g, 80, 70, 'THAT TRAPS NOTHING', '#ff7880'); } } return true;
+    if (g.turn === 2 && !g.two) { const ms = this.moves(g.b, g.n, 2); this.place(g, Math.random() < careless(g.level, 0.6) ? pickOne(ms) : ms.map(i => [this.worth(g.b, g.n, i, g.level), i]).sort((a, b) => b[0] - a[0])[0][1], 2, beep); }
+    else if (tap.A) { if (this.flips(g.b, g.n, g.at, g.turn).length) this.place(g, g.at, g.turn, beep); else { beep(110, 0.06); pop(g, 80, 70, 'THAT TRAPS NOTHING', '#ff7880'); } } return true;
   },
   over: () => 'CPU WINS',
   draw(c, g) {
     if (g.mode === 'title') { dot(c, '#f1eefc', 72, 94, 7); return dot(c, '#ff7880', 88, 94, 7); } const s = 116 / g.n | 0, ox = (160 - s * g.n) / 2, oy = 16;
-    const ok = g.turn === 1 && !g.wait ? this.moves(g.b, g.n, 1) : [], would = ok.includes(g.at) ? this.flips(g.b, g.n, g.at, 1) : [];
-    for (let i = 0; i < g.n * g.n; i++) { const x = ox + i % g.n * s, y = oy + (i / g.n | 0) * s, h = s / 2 - 0.5; box(c, i === g.last ? '#2f7a50' : '#24603f', x, y, s - 1, s - 1); if (g.b[i]) { dot(c, g.b[i] === 1 ? '#f1eefc' : '#ff7880', x + h, y + h, s * .37); if (would.includes(i)) dot(c, '#f1eefc', x + h, y + h, 2); } else if (ok.includes(i)) dot(c, '#8fd39a', x + h, y + h, 2); }
-    if (!g.end) ring(c, '#ffc94a', ox + g.at % g.n * s, oy + (g.at / g.n | 0) * s, s - 1, s - 1); const me = g.b.filter(v => v === 1).length, cpu = g.b.filter(v => v === 2).length;
-    text(c, 'YOU ' + me, 141, '#f1eefc', 4, 'left'); text(c, 'CPU ' + cpu, 141, '#ff7880', 156, 'right'); text(c, g.end ? verdict(g).split(':')[0] : g.note || (g.turn === 1 ? 'YOUR TURN' : 'CPU...'), 141, g.end ? verdictColor(g) : '#a7a0c8'); lives(c, g);
+    const mine = g.turn === 1 || (g.two && g.turn === 2), ok = mine && !g.wait ? this.moves(g.b, g.n, g.turn) : [], would = ok.includes(g.at) ? this.flips(g.b, g.n, g.at, g.turn) : [];
+    for (let i = 0; i < g.n * g.n; i++) { const x = ox + i % g.n * s, y = oy + (i / g.n | 0) * s, h = s / 2 - 0.5; box(c, i === g.last ? '#2f7a50' : '#24603f', x, y, s - 1, s - 1); if (g.b[i]) { dot(c, g.b[i] === 1 ? '#f1eefc' : '#ff7880', x + h, y + h, s * .37); if (would.includes(i)) dot(c, g.turn === 1 ? '#f1eefc' : '#ff7880', x + h, y + h, 2); } else if (ok.includes(i)) dot(c, '#8fd39a', x + h, y + h, 2); }
+    if (!g.end) ring(c, g.two ? P2[whose(g) - 1] : '#ffc94a', ox + g.at % g.n * s, oy + (g.at / g.n | 0) * s, s - 1, s - 1); const me = g.b.filter(v => v === 1).length, cpu = g.b.filter(v => v === 2).length;
+    text(c, (g.two ? 'P1 ' : 'YOU ') + me, 141, '#f1eefc', 4, 'left'); text(c, (g.two ? 'P2 ' : 'CPU ') + cpu, 141, '#ff7880', 156, 'right'); text(c, g.end ? verdict(g).split(':')[0] : g.note || turnText(g), 141, g.end ? verdictColor(g) : '#a7a0c8'); lives(c, g);
   }
 };
 
@@ -3129,7 +3165,7 @@ const pegs = {
 };
 
 const four = {
-  id:'drop-four', name:'Drop Four', help:['Left, Right: move  A: drop', 'Line up four to win'], hint: g => g.level === 1 ? 'ACROSS, DOWN OR DIAGONAL' : g.level === 4 ? 'CPU NOW THINKS AHEAD' : 'LINE UP FOUR',
+  id:'drop-four', name:'Drop Four', duo:1, help:['Left, Right: move  A: drop', 'Line up four to win'], hint: g => g.level === 1 ? 'ACROSS, DOWN OR DIAGONAL' : g.level === 4 ? 'CPU NOW THINKS AHEAD' : 'LINE UP FOUR',
   match: L => ({ level:L, b:Array(42).fill(0), at:3, turn:L % 2 ? 1 : 2, wait:L % 2 ? 0 : 40, end:'', line:[], fall:null }), fresh(L) { return Object.assign(this.match(L), { lives:3, score:0 }); },
   row(b, col) { for (let y = 5; y >= 0; y--) if (!b[y * 7 + col]) return y; return -1; },
   won(b, p) { for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) for (const [dx, dy] of [[1,0],[0,1],[1,1],[1,-1]]) { const l = []; for (let n = 0; n < 4; n++) { const a = x + dx * n, d = y + dy * n; if (a > 6 || d < 0 || d > 5 || b[d * 7 + a] !== p) break; l.push(d * 7 + a); } if (l.length === 4) return l; } return null; },
@@ -3139,18 +3175,18 @@ const four = {
   drop(g, col, p, beep) { const y = this.row(g.b, col); g.b[y * 7 + col] = p; g.fall = { i:y * 7 + col, y:22, to:42 + y * 18 }; beep(p === 1 ? 520 : 260, 0.06); const l = this.won(g.b, p); if (l) { g.line = l; settle(g, beep, p === 1 ? 'win' : 'lose', 130); } else if (g.b.every(Boolean)) settle(g, beep, 'draw', 110); else { g.turn = 3 - p; g.wait = 34; } },
   step(g, held, beep, tap) {
     if (g.fall && (g.fall.y += 7) >= g.fall.to) g.fall = null; if (tap.LEFT) g.at = (g.at + 6) % 7; if (tap.RIGHT) g.at = (g.at + 1) % 7; if (g.end) return --g.wait > 0 || nextMatch(this, g); if (g.wait) g.wait--;
-    if (g.turn === 2) { if (!g.wait) this.drop(g, this.cpu(g), 2, beep); return true; } if ((tap.A || tap.DOWN) && !g.fall) { if (this.row(g.b, g.at) >= 0) this.drop(g, g.at, 1, beep); else beep(110, 0.06); } return true;
+    if (g.turn === 2 && !g.two) { if (!g.wait) this.drop(g, this.cpu(g), 2, beep); return true; } if ((tap.A || tap.DOWN) && !g.fall) { if (this.row(g.b, g.at) >= 0) this.drop(g, g.at, g.turn, beep); else beep(110, 0.06); } return true;
   },
   over: () => 'CPU WINS',
   draw(c, g) {
     if (g.mode === 'title') return [56, 72, 88, 104].forEach(x => dot(c, '#ffc94a', x, 94, 6)); box(c, '#2f4a9e', 16, 32, 128, 110);
     g.b.forEach((v, i) => { const x = 26 + i % 7 * 18, y = 42 + (i / 7 | 0) * 18, f = g.fall && g.fall.i === i; dot(c, '#0c0a1a', x, y, 7); if (v) dot(c, v === 1 ? '#ffc94a' : '#ff7880', x, f ? g.fall.y : y, 7); if (g.line.includes(i)) dot(c, '#fff', x, y, 3); });
-    if (g.turn === 1) { dot(c, '#ffc94a', 26 + g.at * 18, 23, 7); const y = this.row(g.b, g.at); if (y >= 0) dot(c, '#5a5030', 26 + g.at * 18, 42 + y * 18, 3); } if (g.end) text(c, verdict(g), 25, verdictColor(g)); lives(c, g);
+    if (g.turn === 1 || (g.two && g.turn === 2)) { dot(c, g.turn === 1 ? '#ffc94a' : '#ff7880', 26 + g.at * 18, 23, 7); const y = this.row(g.b, g.at); if (y >= 0) dot(c, '#5a5030', 26 + g.at * 18, 42 + y * 18, 3); } if (g.end) text(c, verdict(g), 25, verdictColor(g)); lives(c, g);
   }
 };
 
 const seeds = {
-  id:'seed-sowing', name:'Seed Sowing', help:['Pad: pick a pit   A: sow it', 'Most seeds in your store wins'],
+  id:'seed-sowing', name:'Seed Sowing', duo:1, pit: g => g.turn === 2 ? 12 - g.at : g.at, help:['Pad: pick a pit   A: sow it', 'Most seeds in your store wins'],
   hint: g => g.level === 1 ? 'END IN YOUR STORE: GO AGAIN' : g.level === 2 ? 'END IN YOUR EMPTY PIT: STEAL' : 'FILL THE STORE ON THE RIGHT',
   match: L => ({ level:L, b:[4,4,4,4,4,4,0,4,4,4,4,4,4,0], at:2, turn:1, wait:0, hand:null, last:-1, end:'', note:'' }), fresh(L) { return Object.assign(this.match(L), { lives:3, score:0 }); },
   // pits 0-5 and store 6 are yours; 7-12 and store 13 are the computer's
@@ -3160,30 +3196,30 @@ const seeds = {
   // seeds go down one at a time, so you can follow them
   drop(g, beep) {
     const h = g.hand; if (h.n) { do h.at = (h.at + 1) % 14; while (h.at === (h.p === 1 ? 13 : 6)); g.b[h.at]++; h.n--; g.last = h.at; beep(h.at === 6 || h.at === 13 ? 660 : 300 + h.at * 12, 0.05); g.wait = 9; return; }
-    const r = g.plan; g.b = r.b; g.hand = null; g.wait = 30; if (r.got) { g.note = (h.p === 1 ? 'YOU STOLE ' : 'CPU STOLE ') + r.got; beep(h.p === 1 ? 990 : 150, 0.25); } else if (r.again) { g.note = h.p === 1 ? 'GO AGAIN!' : 'CPU GOES AGAIN'; beep(880, 0.15); } g.turn = r.again ? h.p : 3 - h.p;
+    const r = g.plan; g.b = r.b; g.hand = null; g.wait = 30; if (r.got) { g.note = (g.two ? 'PLAYER ' + h.p : h.p === 1 ? 'YOU' : 'CPU') + ' STOLE ' + r.got; beep(g.two || h.p === 1 ? 990 : 150, 0.25); } else if (r.again) { g.note = g.two ? 'PLAYER ' + h.p + ' GOES AGAIN' : h.p === 1 ? 'GO AGAIN!' : 'CPU GOES AGAIN'; beep(880, 0.15); } g.turn = r.again ? h.p : 3 - h.p;
     if (this.empty(g.b)) { for (let k = 0; k < 6; k++) { g.b[6] += g.b[k]; g.b[13] += g.b[7 + k]; g.b[k] = g.b[7 + k] = 0; } settle(g, beep, g.b[6] > g.b[13] ? 'win' : g.b[6] < g.b[13] ? 'lose' : 'draw', 140); g.score += g.b[6]; }
   },
   step(g, held, beep, tap) {
     if (g.end) return --g.wait > 0 || nextMatch(this, g); if (tap.LEFT) g.at = (g.at + 5) % 6; if (tap.RIGHT) g.at = (g.at + 1) % 6; if (g.wait) { g.wait--; return true; } if (g.hand) { this.drop(g, beep); return true; }
-    if (g.turn === 2) {
+    if (g.turn === 2 && !g.two) {
       const open = [7,8,9,10,11,12].filter(i => g.b[i]), L = g.level, best = (b, p) => Math.max(0, ...[0,1,2,3,4,5].map(k => p === 1 ? k : k + 7).filter(i => b[i]).map(i => { const n = b.slice(); this.sow(n, i, p); return n[p === 1 ? 6 : 13] - b[p === 1 ? 6 : 13]; }));
       const worth = i => { const b = g.b.slice(), r = this.sow(b, i, 2); return b[13] - g.b[13] + (r.again ? 2 : L > 2 ? -best(b, 1) * 0.8 : 0) + Math.random() * Math.max(0.3, 3 - L * 0.5); };
       this.take(g, Math.random() < careless(L, 0.55) ? pickOne(open) : open.map(i => [worth(i), i]).sort((a, b) => b[0] - a[0])[0][1], 2);
-    } else if (tap.A) { if (g.b[g.at]) this.take(g, g.at, 1); else { beep(110, 0.06); g.note = 'THAT PIT IS EMPTY'; } } return true;
+    } else if (tap.A) { const i = this.pit(g); if (g.b[i]) this.take(g, i, g.turn); else { beep(110, 0.06); g.note = 'THAT PIT IS EMPTY'; } } return true;
   },
   over: () => 'CPU WINS',
   draw(c, g) {
     if (g.mode === 'title') return [0,1,2].forEach(i => dot(c, ['#ffc94a','#6dffb0','#ff7880'][i], 66 + i * 14, 94, 5)); box(c, '#6b4a35', 3, 32, 154, 82);
-    const end = g.turn === 1 && !g.hand && !g.end && g.b[g.at] ? this.sow(g.b.slice(), g.at, 1).last : -1;
+    const mine = g.turn === 1 || (g.two && g.turn === 2), end = mine && !g.hand && !g.end && g.b[this.pit(g)] ? this.sow(g.b.slice(), this.pit(g), g.turn).last : -1;
     const pit = (i, x, y) => { dot(c, g.last === i ? '#6a4a30' : '#3a2416', x, y, 9); if (end === i) { c.strokeStyle = '#6dffb0'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 8, 0, 7); c.stroke(); } for (let k = 0; k < Math.min(8, g.b[i]); k++) dot(c, i < 6 ? '#8ad8a0' : '#e8a0a0', x + Math.cos(k * 2.4) * (k ? 5 : 0), y + Math.sin(k * 2.4) * (k ? 5 : 0), 1.6); text(c, '' + g.b[i], i < 6 ? y + 18 : y - 11, '#f1eefc', x); };
-    for (let k = 0; k < 6; k++) { pit(k, 33 + k * 19, 91); pit(12 - k, 33 + k * 19, 55); } box(c, end === 6 ? '#2f6a4a' : '#3a2416', 140, 42, 14, 62); box(c, '#3a2416', 6, 42, 14, 62); text(c, '' + g.b[13], 77, '#ff7880', 13); text(c, '' + g.b[6], 77, '#6dffb0', 147); text(c, 'CPU', 113, '#ff7880', 13); text(c, 'YOU', 113, '#6dffb0', 147);
-    if (g.turn === 1 && !g.hand && !g.end) ring(c, '#ffc94a', 23 + g.at * 19, 81, 20, 20); if (g.hand) text(c, 'IN HAND ' + g.hand.n, 27, '#ffc94a');
-    text(c, g.end ? verdict(g) : g.note || (g.turn === 1 ? 'YOUR TURN' : 'CPU...'), 130, g.end ? verdictColor(g) : '#6dffb0'); lives(c, g);
+    for (let k = 0; k < 6; k++) { pit(k, 33 + k * 19, 91); pit(12 - k, 33 + k * 19, 55); } box(c, end === 6 ? '#2f6a4a' : '#3a2416', 140, 42, 14, 62); box(c, '#3a2416', 6, 42, 14, 62); if (end === 13) box(c, '#6a3a3a', 6, 42, 14, 62); text(c, '' + g.b[13], 77, '#ff7880', 13); text(c, '' + g.b[6], 77, '#6dffb0', 147); text(c, g.two ? 'P2' : 'CPU', 113, '#ff7880', 13); text(c, g.two ? 'P1' : 'YOU', 113, '#6dffb0', 147);
+    if (mine && !g.hand && !g.end) ring(c, '#ffc94a', 23 + g.at * 19, g.turn === 1 ? 81 : 45, 20, 20); if (g.hand) text(c, 'IN HAND ' + g.hand.n, 27, '#ffc94a');
+    text(c, g.end ? verdict(g) : g.note || turnText(g), 130, g.end ? verdictColor(g) : '#6dffb0'); lives(c, g);
   }
 };
 
 const draughts = {
-  id:'draughts', name:'Draughts', help:['A: pick a piece, then a square', 'You must jump when you can'], hint: g => g.level === 1 ? 'GREEN PIECES CAN MOVE' : g.level === 2 ? 'REACH THE FAR SIDE FOR A KING' : 'TAKE EVERY RED PIECE', goal: g => [12 - g.b.filter(v => v < 0).length, 12],
+  id:'draughts', name:'Draughts', duo:1, lead(g) { g.turn = g.first === 1 ? 1 : -1; g.at = g.first === 1 ? 42 : 21; }, help:['A: pick a piece, then a square', 'You must jump when you can'], hint: g => g.level === 1 ? 'GREEN PIECES CAN MOVE' : g.level === 2 ? 'REACH THE FAR SIDE FOR A KING' : 'TAKE EVERY RED PIECE', goal: g => [12 - g.b.filter(v => v < 0).length, 12],
   match: L => ({ level:L, b:Array.from({ length:64 }, (_, i) => { const y = i >> 3; return (i % 8 + y) % 2 ? (y < 3 ? -1 : y > 4 ? 1 : 0) : 0; }), at:42, from:-1, chain:-1, turn:1, wait:0, end:'', quiet:0, last:[] }), fresh(L) { return Object.assign(this.match(L), { lives:2, score:0 }); },
   // 1 man, 2 king; negative for the computer
   from(b, i, jumps) { const v = b[i], p = Math.sign(v), out = [], x = i % 8, y = i >> 3; for (const dy of Math.abs(v) === 2 ? [-1, 1] : [-p]) for (const dx of [-1, 1]) { const a = x + dx, d = y + dy, a2 = x + dx * 2, d2 = y + dy * 2; if (jumps) { if (a2 >= 0 && a2 < 8 && d2 >= 0 && d2 < 8 && Math.sign(b[d * 8 + a]) === -p && !b[d2 * 8 + a2]) out.push({ f:i, t:d2 * 8 + a2, x:d * 8 + a }); } else if (a >= 0 && a < 8 && d >= 0 && d < 8 && !b[d * 8 + a]) out.push({ f:i, t:d * 8 + a, x:-1 }); } return out; },
@@ -3195,25 +3231,25 @@ const draughts = {
   play(g, m, beep) {
     const me = g.turn === 1, was = Math.abs(g.b[m.f]); g.chain = this.apply(g.b, m); g.from = g.chain; g.last = [m.f, m.t]; beep(me ? 520 : 260, 0.06); g.wait = 34; const X = 27.5 + m.t % 8 * 15, Y = 21.5 + (m.t >> 3) * 15;
     if (m.x >= 0) { g.quiet = 0; burst(g, 27.5 + m.x % 8 * 15, 21.5 + (m.x >> 3) * 15, me ? '#e0484f' : '#f1eefc'); if (me) { g.score += 20; pop(g, X, Y, 20); } } else g.quiet++; if (was === 1 && Math.abs(g.b[m.t]) === 2) { pop(g, X, Y, 'KING!', '#ffc94a'); beep(880, 0.2); }
-    if (g.chain < 0) g.turn = -g.turn; if (g.chain >= 0 && g.turn === 1) { g.at = g.chain; pop(g, X, Y - 10, 'JUMP AGAIN', '#6dffb0'); }
+    if (g.chain < 0) g.turn = -g.turn; if (g.chain >= 0 && (g.turn === 1 || g.two)) { g.at = g.chain; pop(g, X, Y - 10, 'JUMP AGAIN', '#6dffb0'); }
     if (!this.moves(g.b, g.turn, g.chain).length) settle(g, beep, g.turn === 1 ? 'lose' : 'win', 140); else if (g.quiet > 60) settle(g, beep, 'draw', 120);
   },
   step(g, held, beep, tap) {
     if (g.end) return --g.wait > 0 || nextMatch(this, g); cursor(g, tap, 8, 8); if (g.wait) { g.wait--; return true; }
-    if (g.turn === -1) { const L = g.level, depth = L < 2 ? 0 : L < 4 ? 1 : L < 7 ? 2 : 3, ms = this.moves(g.b, -1, g.chain).map(m => { const n = g.b.slice(), c = this.apply(n, m); return [this.search(n, c >= 0 ? -1 : 1, depth, c) + Math.random() * Math.max(0.5, 3 - L * 0.4), m]; }).sort((a, b) => b[0] - a[0]); this.play(g, Math.random() < careless(L, 0.35) ? pickOne(ms)[1] : ms[0][1], beep); return true; }
-    if (tap.B && g.chain < 0) g.from = -1; if (!tap.A) return true; const ms = this.moves(g.b, 1, g.chain), go = ms.find(m => m.f === g.from && m.t === g.at); if (go) this.play(g, go, beep);
-    else if (g.chain < 0) { const ok = ms.some(m => m.f === g.at); if (!ok && g.b[g.at] > 0) pop(g, 80, 74, ms[0].x >= 0 ? 'YOU MUST JUMP' : 'THAT ONE IS BLOCKED', '#ff7880'); g.from = ok ? g.at : -1; if (g.from < 0) beep(110, 0.08); } return true;
+    if (g.turn === -1 && !g.two) { const L = g.level, depth = L < 2 ? 0 : L < 4 ? 1 : L < 7 ? 2 : 3, ms = this.moves(g.b, -1, g.chain).map(m => { const n = g.b.slice(), c = this.apply(n, m); return [this.search(n, c >= 0 ? -1 : 1, depth, c) + Math.random() * Math.max(0.5, 3 - L * 0.4), m]; }).sort((a, b) => b[0] - a[0]); this.play(g, Math.random() < careless(L, 0.35) ? pickOne(ms)[1] : ms[0][1], beep); return true; }
+    if (tap.B && g.chain < 0) g.from = -1; if (!tap.A) return true; const ms = this.moves(g.b, g.turn, g.chain), go = ms.find(m => m.f === g.from && m.t === g.at); if (go) this.play(g, go, beep);
+    else if (g.chain < 0) { const ok = ms.some(m => m.f === g.at); if (!ok && g.b[g.at] * g.turn > 0) pop(g, 80, 74, ms[0].x >= 0 ? 'YOU MUST JUMP' : 'THAT ONE IS BLOCKED', '#ff7880'); g.from = ok ? g.at : -1; if (g.from < 0) beep(110, 0.08); } return true;
   },
   over: () => 'CPU WINS',
   draw(c, g) {
-    const man = (v, x, y) => { dot(c, v > 0 ? '#f1eefc' : '#e0484f', x, y, 6); if (Math.abs(v) === 2) dot(c, '#ffc94a', x, y, 3); }; if (g.mode === 'title') { man(1, 70, 94); return man(-2, 90, 94); } const ms = g.turn === 1 && !g.end && !g.wait ? this.moves(g.b, 1, g.chain) : [];
+    const man = (v, x, y) => { dot(c, v > 0 ? '#f1eefc' : '#e0484f', x, y, 6); if (Math.abs(v) === 2) dot(c, '#ffc94a', x, y, 3); }; if (g.mode === 'title') { man(1, 70, 94); return man(-2, 90, 94); } const ms = (g.turn === 1 || g.two) && !g.end && !g.wait ? this.moves(g.b, g.turn, g.chain) : [];
     g.b.forEach((v, i) => { const x = 20 + i % 8 * 15, y = 15 + (i >> 3) * 15; box(c, (i % 8 + (i >> 3)) % 2 ? (g.last.includes(i) ? '#54487a' : '#3d3358') : '#8a80a8', x, y, 15, 15); if (g.from < 0 ? ms.some(m => m.f === i) : i === g.from) box(c, '#2f7a50', x, y, 15, 15); if (v) man(v, x + 7.5, y + 7.5); else if (ms.some(m => m.f === g.from && m.t === i)) dot(c, '#6dffb0', x + 7.5, y + 7.5, 3); });
-    ring(c, '#ffc94a', 21 + g.at % 8 * 15, 16 + (g.at >> 3) * 15, 13, 13); if (g.end) { box(c, '#0c0a1a', 0, 66, 160, 18); text(c, verdict(g), 78, verdictColor(g)); } right(c, g.turn === 1 ? 'YOUR TURN' : 'CPU...');
+    ring(c, g.two && !g.end ? P2[whose(g) - 1] : '#ffc94a', 21 + g.at % 8 * 15, 16 + (g.at >> 3) * 15, 13, 13); if (g.end) { box(c, '#0c0a1a', 0, 66, 160, 18); text(c, verdict(g), 78, verdictColor(g)); } right(c, turnText(g));
   }
 };
 
 const seaBattle = {
-  id:'sea-battle', name:'Sea Battle', rev:3, help:['Place your ships, then', 'sink their fleet first'],
+  id:'sea-battle', name:'Sea Battle', rev:3, duo:4, whose: g => g.who, help:['Place your ships, then', 'sink their fleet first'],
   // the sea grows with every level, and so do the fleets
   SEAS:[[6,[3,2,2]], [7,[4,3,2]], [8,[4,3,3,2]], [8,[5,4,3,3,2]], [9,[5,4,3,3,2]], [9,[5,4,4,3,3,2]], [10,[5,4,4,3,3,2,2]]],
   sea(L) { return this.SEAS[Math.min(L, this.SEAS.length) - 1]; }, ships(g) { return this.sea(g.level)[1]; },
@@ -3227,12 +3263,15 @@ const seaBattle = {
     for (;;) { const m = start.slice(); let k = first; for (let t = 0; k < ships.length && t < 400; t++) { const len = ships[k], across = rnd(2), ids = this.cells(n, len, rnd(across ? n + 1 - len : n), rnd(across ? n : n + 1 - len), across); if (ids.every(i => !m[i])) { ids.forEach(i => m[i] = k + 1); k++; } } if (k === ships.length) return m; }
   },
   match(L) { const n = this.sea(L)[0]; return { level:L, n, foe:this.fleet(L), mine:Array(n * n).fill(0), place:0, ready:false, px:1, py:2, across:true, shots:Array(n * n).fill(0), seen:Array(n * n).fill(0), theirs:Array(n * n).fill(0), at:(n >> 1) * n + (n >> 1), turn:1, wait:0, end:'', note:'' }; }, fresh(L) { return Object.assign(this.match(L), { lives:3, score:0, radar:1 }); },
+  lead(g) { const none = () => Array(g.n * g.n).fill(0); Object.assign(g, { turn:1, who:1, pass:true, foe:none(), seen2:none(), radar:1, radar2:1, at2:g.at }); },
+  // hands the sea over to the other player
+  swap(g) { [g.mine, g.foe] = [g.foe, g.mine]; [g.shots, g.theirs] = [g.theirs, g.shots]; [g.seen, g.seen2] = [g.seen2, g.seen]; [g.radar, g.radar2] = [g.radar2, g.radar]; [g.at, g.at2] = [g.at2, g.at]; g.who = 3 - g.who; g.turn = 1; },
   // where the ship in hand sits, kept inside the sea
   hand(g) { const len = this.ships(g)[g.place], n = g.n; g.px = cl(g.px, 0, g.across ? n - len : n - 1); g.py = cl(g.py, 0, g.across ? n - 1 : n - len); return this.cells(n, len, g.px, g.py, g.across); },
   setUp(g, beep, tap) {
     const all = this.ships(g).length; g.px += lean(tap); g.py += lean(tap, 'UP', 'DOWN'); if (tap.B) { g.across = !g.across; beep(330, 0.04); } if (tap.START && g.place) { g.mine = g.mine.map(v => v === g.place ? 0 : v); g.place--; beep(200, 0.06); }
     const ids = this.hand(g); if (tap.SELECT) { g.mine = this.fleet(g.level, g.mine.map(v => v > g.place ? 0 : v), g.place); g.place = all; } else if (tap.A) { if (ids.some(i => g.mine[i])) { beep(110, 0.12); pop(g, 56, 80, 'NO ROOM THERE', '#ff7880'); return; } ids.forEach(i => g.mine[i] = g.place + 1); g.place++; } else return;
-    beep(g.place === all ? 880 : 520, 0.1); if (g.place === all) { g.ready = true; g.wait = 15; g.note = 'YOUR SHOT'; }
+    beep(g.place === all ? 880 : 520, 0.1); if (g.place === all && g.two) { this.swap(g); if (g.who === 2) { g.place = 0; g.px = 1; g.py = 2; g.across = true; g.pass = true; return; } if (g.first === 2) this.swap(g); } if (g.place === all) { g.ready = true; g.wait = 15; g.note = 'YOUR SHOT'; }
   },
   sunk: (fleet, shots, k) => fleet.every((v, i) => v !== k || shots[i]),
   aim(g) {
@@ -3247,42 +3286,46 @@ const seaBattle = {
   },
   // the size of a square in the big sea and in the small one
   grid: n => [88 / n | 0, 56 / n | 0],
-  fire(g, i, me, beep) { const fleet = me ? g.foe : g.mine, shots = me ? g.shots : g.theirs, k = fleet[i]; shots[i] = 1; g.wait = me ? 40 : 28; beep(k ? 150 : 420, k ? 0.25 : 0.06); const down = k && this.sunk(fleet, shots, k); g.note = (me ? 'YOU ' : 'CPU ') + (!k ? 'MISSED' : down ? 'SANK A SHIP!' : 'HIT!'); if (me && k) { const s = this.grid(g.n)[0]; g.score += down ? 40 : 10; burst(g, 4 + (i % g.n + .5) * s, 28 + ((i / g.n | 0) + .5) * s, '#ff9a4a', down ? 14 : 7); } if (fleet.every((v, i) => !v || shots[i])) { settle(g, beep, me ? 'win' : 'lose', 150); g.radar = me ? Math.min(3, g.radar + 1) : Math.max(1, g.radar); } else g.turn = me ? 2 : 1; },
+  fire(g, i, me, beep) { const fleet = me ? g.foe : g.mine, shots = me ? g.shots : g.theirs, k = fleet[i]; shots[i] = 1; g.wait = me ? 40 : 28; beep(k ? 150 : 420, k ? 0.25 : 0.06); const down = k && this.sunk(fleet, shots, k); g.note = (g.two ? '' : me ? 'YOU ' : 'CPU ') + (!k ? 'MISSED' : down ? 'SANK A SHIP!' : 'HIT!'); if (me && k) { const s = this.grid(g.n)[0]; g.score += down ? 40 : 10; burst(g, 4 + (i % g.n + .5) * s, 28 + ((i / g.n | 0) + .5) * s, '#ff9a4a', down ? 14 : 7); } if (fleet.every((v, i) => !v || shots[i])) { settle(g, beep, (g.two ? g.who === 1 : me) ? 'win' : 'lose', 150); if (!g.two) g.radar = me ? Math.min(3, g.radar + 1) : Math.max(1, g.radar); } else g.turn = me ? 2 : 1; },
   // the radar shows what is in the nine squares around the cursor, and does not use up the turn; every battle won earns another
   scan(g, beep) {
     const n = g.n, x = g.at % n, y = g.at / n | 0, near = g.seen.map((v, i) => i).filter(i => Math.abs(i % n - x) < 2 && Math.abs((i / n | 0) - y) < 2 && !g.shots[i] && !g.seen[i]); if (!g.radar || !near.length) return beep(110, 0.08);
     g.radar--; g.wait = 12; for (const i of near) g.seen[i] = g.foe[i] ? 2 : 1; const found = near.some(i => g.foe[i]); g.note = found ? 'RADAR FOUND A SHIP!' : 'RADAR: NOTHING THERE'; beep(found ? 990 : 300, 0.25);
   },
-  step(g, held, beep, tap) { if (!g.ready) { this.setUp(g, beep, tap); return true; } if (g.end) return --g.wait > 0 || nextMatch(this, g); cursor(g, tap, g.n, g.n); if (g.wait) { g.wait--; return true; } if (g.turn === 2) this.fire(g, this.aim(g), false, beep); else if (tap.B) this.scan(g, beep); else if (tap.A) { if (g.shots[g.at]) beep(110, 0.05); else this.fire(g, g.at, true, beep); } return true; },
+  step(g, held, beep, tap) { if (g.pass) { if (tap.A || tap.START) { g.pass = false; beep(520, 0.05); } return true; } if (!g.ready) { this.setUp(g, beep, tap); return true; } if (g.end) return --g.wait > 0 || nextMatch(this, g); cursor(g, tap, g.n, g.n); if (g.wait) { g.wait--; return true; } if (g.turn === 2 && g.two) { this.swap(g); g.note = ''; g.wait = 10; } else if (g.turn === 2) this.fire(g, this.aim(g), false, beep); else if (tap.B) this.scan(g, beep); else if (tap.A) { if (g.shots[g.at]) beep(110, 0.05); else this.fire(g, g.at, true, beep); } return true; },
   over: () => 'CPU WINS',
   draw(c, g) {
     if (g.mode === 'title') { poly(c, '#d9d5f0', [[58, 94], [102, 94], [94, 104], [66, 104]]); return box(c, '#ff7880', 74, 86, 12, 8); } const n = g.n, ships = this.ships(g);
+    if (g.pass) { poly(c, '#d9d5f0', [[58, 48], [102, 48], [94, 58], [66, 58]]); box(c, P2[g.who - 1], 74, 40, 12, 8); text(c, 'PLAYER ' + g.who + ': PLACE YOUR SHIPS', 80, P2[g.who - 1]); text(c, 'PLAYER ' + (3 - g.who) + ': NO PEEKING!', 94, '#f1eefc'); return text(c, 'PRESS A WHEN READY', 116, '#ffc94a'); }
     if (!g.ready) {
       const s = 112 / n | 0, ids = this.hand(g), clash = ids.some(i => g.mine[i]), sq = (i, color) => box(c, color, 4 + i % n * s, 29 + (i / n | 0) * s, s - 1, s - 1); text(c, 'PLACE SHIP ' + (g.place + 1) + ' OF ' + ships.length, 25, '#6dffb0', 60); for (let i = 0; i < n * n; i++) sq(i, g.mine[i] ? '#d9d5f0' : '#1a4a7a'); for (const i of ids) sq(i, clash ? '#e0484f' : '#ffc94a');
       [['A', 'place'], ['B', 'turn'], ['START', 'undo'], ['SELECT', 'random']].forEach(([k, what], i) => { text(c, btn(k), 38 + i * 28, '#ffc94a', 138); text(c, what, 48 + i * 28, '#f1eefc', 138); }); return;
     }
-    text(c, 'THEIR SEA', 25, '#ff7880', 48); text(c, 'YOUR SHIPS', 25, '#6dffb0', 126); const [s, q] = this.grid(n), m = s / 2 - 0.5;
-    for (let i = 0; i < n * n; i++) { const x = 4 + i % n * s, y = 28 + (i / n | 0) * s, u = 100 + i % n * q, v = 28 + (i / n | 0) * q, down = g.shots[i] && g.foe[i] && this.sunk(g.foe, g.shots, g.foe[i]); box(c, down ? '#6a2a3a' : !g.shots[i] && g.seen[i] === 1 ? '#122c4c' : '#1a4a7a', x, y, s - 1, s - 1); if (!g.shots[i] && g.seen[i] === 2 && !g.end) box(c, '#ffc94a', x + 2, y + 2, s - 5, s - 5); if (g.shots[i]) dot(c, g.foe[i] ? '#ff7880' : '#8fb8d8', x + m, y + m, g.foe[i] ? s * .36 : s * .18); else if (g.end && g.foe[i]) box(c, '#8a86a0', x + 2, y + 2, s - 5, s - 5); box(c, g.mine[i] ? '#d9d5f0' : '#1a4a7a', u, v, q - 1, q - 1); if (g.theirs[i]) { const d = q > 6 ? 2 : 1; box(c, g.mine[i] ? '#e0484f' : '#8fb8d8', u + d, v + d, q - 1 - d * 2, q - 1 - d * 2); } }
-    if (g.turn === 1 && !g.end) ring(c, '#ffc94a', 4 + g.at % n * s, 28 + (g.at / n | 0) * s, s - 1, s - 1); if (!g.end) text(c, g.radar ? btn('B') + ': RADAR (' + g.radar + ')' : 'NO RADAR LEFT', 125, g.radar ? '#6dffb0' : '#6a6488', 48); text(c, 'TO SINK', 95, '#a7a0c8', 126); ships.forEach((len, k) => { const gone = this.sunk(g.foe, g.shots, k + 1); for (let j = 0; j < len; j++) box(c, gone ? '#4a4468' : '#ff7880', 101 + (k % 2) * 29 + j * 5, 99 + (k >> 1) * 7, 4, 5); }); text(c, g.end ? verdict(g) : g.note, 138, g.end ? verdictColor(g) : '#ffc94a'); lives(c, g);
+    text(c, g.two ? 'P' + g.who + ' FIRES AT P' + (3 - g.who) : 'THEIR SEA', 25, g.two ? P2[g.who - 1] : '#ff7880', 48); text(c, g.two ? 'P' + g.who + ' SEA' : 'YOUR SHIPS', 25, '#6dffb0', 126); const [s, q] = this.grid(n), m = s / 2 - 0.5;
+    for (let i = 0; i < n * n; i++) { const x = 4 + i % n * s, y = 28 + (i / n | 0) * s, u = 100 + i % n * q, v = 28 + (i / n | 0) * q, down = g.shots[i] && g.foe[i] && this.sunk(g.foe, g.shots, g.foe[i]); box(c, down ? '#6a2a3a' : !g.shots[i] && g.seen[i] === 1 ? '#122c4c' : '#1a4a7a', x, y, s - 1, s - 1); if (!g.shots[i] && g.seen[i] === 2 && !g.end) box(c, '#ffc94a', x + 2, y + 2, s - 5, s - 5); if (g.shots[i]) dot(c, g.foe[i] ? '#ff7880' : '#8fb8d8', x + m, y + m, g.foe[i] ? s * .36 : s * .18); else if (g.end && g.foe[i]) box(c, '#8a86a0', x + 2, y + 2, s - 5, s - 5); box(c, g.mine[i] && (!g.two || g.theirs[i] || g.end) ? '#d9d5f0' : '#1a4a7a', u, v, q - 1, q - 1); if (g.theirs[i]) { const d = q > 6 ? 2 : 1; box(c, g.mine[i] ? '#e0484f' : '#8fb8d8', u + d, v + d, q - 1 - d * 2, q - 1 - d * 2); } }
+    if (g.turn === 1 && !g.end) ring(c, '#ffc94a', 4 + g.at % n * s, 28 + (g.at / n | 0) * s, s - 1, s - 1); if (!g.end) text(c, g.radar ? btn('B') + ': RADAR (' + g.radar + ')' : 'NO RADAR LEFT', 125, g.radar ? '#6dffb0' : '#6a6488', 48); text(c, 'TO SINK', 95, '#a7a0c8', 126); ships.forEach((len, k) => { const gone = this.sunk(g.foe, g.shots, k + 1); for (let j = 0; j < len; j++) box(c, gone ? '#4a4468' : '#ff7880', 101 + (k % 2) * 29 + j * 5, 99 + (k >> 1) * 7, 4, 5); }); text(c, g.end ? verdict(g) : g.note || (g.two ? 'PLAYER ' + g.who + ': YOUR SHOT' : ''), 138, g.end ? verdictColor(g) : '#ffc94a'); lives(c, g);
   }
 };
 
 // ---- Sports ----
+// two players: counts the match, says who won and sets up the next
+const wonRound = (def, g, p) => { g.wins[p - 1]++; Object.assign(g, def.round ? def.round(def.duo) : def.match(def.duo)); card(g, 'PLAYER ' + p + ' WINS!', 'READY FOR THE NEXT ONE?', 130); return true; };
 const duel = {
-  id:'paddle-duel', name:'Paddle Duel', help:['Up, Down: move your bat', 'First to 5 wins the match'], TO:5, hint: g => g.level === 1 ? 'HIT IT WITH THE EDGE TO ANGLE IT' : 'A QUICKER RIVAL', goal(g) { return [g.you, this.TO]; },
+  id:'paddle-duel', name:'Paddle Duel', duo:1, live:true, help:['Up, Down: move your bat', 'First to 5 wins the match'], TO:5, hint: g => g.level === 1 ? 'HIT IT WITH THE EDGE TO ANGLE IT' : 'A QUICKER RIVAL', goal(g) { return [g.you, this.TO]; },
   match: L => ({ level:L, me:62, cpu:62, x:80, y:72, vx:-1.4, vy:0.7, you:0, them:0, wait:50, rally:0 }), fresh(L) { return Object.assign(this.match(L), { lives:3, score:0 }); },
-  step(g, held, beep) {
-    const L = g.level; g.me = cl(g.me + lean(held, 'UP', 'DOWN') * 2.5, 16, 118); const s = Math.min(2, 0.85 + L * 0.13), aim = g.vx > 0 && g.x > 60 - L * 8 ? g.y - 11 + Math.sin(g.t / 37) * Math.max(2, 9 - L) : 60; g.cpu = cl(g.cpu + cl(aim - g.cpu, -s, s), 16, 120); if (g.wait) { g.wait--; return true; }
+  step(g, held, beep, tap, held2) {
+    const L = g.level; g.me = cl(g.me + lean(held, 'UP', 'DOWN') * 2.5, 16, 118); const s = Math.min(2, 0.85 + L * 0.13), aim = g.vx > 0 && g.x > 60 - L * 8 ? g.y - 11 + Math.sin(g.t / 37) * Math.max(2, 9 - L) : 60; g.cpu = g.two ? cl(g.cpu + lean(held2, 'UP', 'DOWN') * 2.5, 16, 118) : cl(g.cpu + cl(aim - g.cpu, -s, s), 16, 120); if (g.wait) { g.wait--; return true; }
     g.x += g.vx; g.y += g.vy; if (g.y < 16 || g.y > 141) { g.vy = -g.vy; g.y = cl(g.y, 16, 141); beep(300, 0.04); }
-    for (const [px, py, dir, h] of [[8, g.me, 1, 26], [148, g.cpu, -1, 22]]) if (Math.sign(g.vx) !== dir && g.x + 3 > px && g.x < px + 5 && g.y + 3 > py && g.y < py + h) { g.vx = dir * Math.min(3.4, Math.abs(g.vx) * 1.06); g.vy = (g.y + 1.5 - py - h / 2) / 5.5; g.rally++; beep(520, 0.05); burst(g, dir > 0 ? 13 : 147, g.y, '#fff', 3); }
+    for (const [px, py, dir, h] of [[8, g.me, 1, 26], [148, g.cpu, -1, g.two ? 26 : 22]]) if (Math.sign(g.vx) !== dir && g.x + 3 > px && g.x < px + 5 && g.y + 3 > py && g.y < py + h) { g.vx = dir * Math.min(3.4, Math.abs(g.vx) * 1.06); g.vy = (g.y + 1.5 - py - h / 2) / 5.5; g.rally++; beep(520, 0.05); burst(g, dir > 0 ? 13 : 147, g.y, '#fff', 3); }
     if (g.x < -4 || g.x > 164) {
       const mine = g.x > 80; mine ? g.you++ : g.them++; beep(mine ? 1000 : 120, 0.2); if (mine) { g.score += 10 + g.rally; pop(g, 120, 60, 'POINT!', '#6dffb0'); }
+      if (g.two && Math.max(g.you, g.them) >= this.TO) return wonRound(this, g, g.you > g.them ? 1 : 2);
       if (g.you >= this.TO) { g.score += 100; Object.assign(g, this.match(L + 1)); return true; } if (g.them >= this.TO) { hurt(g, beep, 0); if (g.lives) { Object.assign(g, this.match(L)); card(g, 'MATCH LOST', 'PLAY IT AGAIN', 80); } return g.lives > 0; }
       Object.assign(g, { x:80, y:40 + rnd(60), vx:(mine ? 1 : -1) * Math.min(2, 1.35 + L * 0.06), vy:Math.random() * 1.6 - 0.8, wait:45, rally:0 });
     } return true;
   },
   over: () => 'KNOCKED OUT',
-  draw(c, g) { if (g.mode === 'title') return box(c, '#f1eefc', 78, 94, 4, 4); for (let y = 16; y < 144; y += 10) box(c, '#3a345e', 79, y, 2, 5); c.font = 'bold 22px monospace'; c.textAlign = 'center'; c.fillStyle = '#4a4478'; c.fillText(g.you, 58, 38); c.fillText(g.them, 102, 38); box(c, '#8fd3ff', 8, g.me, 4, 26); box(c, '#ff7880', 148, g.cpu, 4, 22); box(c, '#f1eefc', g.x, g.y, 3, 3); lives(c, g); }
+  draw(c, g) { if (g.mode === 'title') return box(c, '#f1eefc', 78, 94, 4, 4); for (let y = 16; y < 144; y += 10) box(c, '#3a345e', 79, y, 2, 5); c.font = 'bold 22px monospace'; c.textAlign = 'center'; c.fillStyle = '#4a4478'; c.fillText(g.you, 58, 38); c.fillText(g.them, 102, 38); box(c, '#8fd3ff', 8, g.me, 4, 26); box(c, '#ff7880', 148, g.cpu, 4, g.two ? 26 : 22); box(c, '#f1eefc', g.x, g.y, 3, 3); lives(c, g); }
 };
 
 const SPOTS = { LEFT:34, UP:80, RIGHT:126 };
@@ -3469,22 +3512,23 @@ const ski = {
 };
 
 const hockey = {
-  id:'air-hockey', name:'Air Hockey', help:['Pad: move your mallet', 'First to 3 goals wins'], TO:3, hint: g => g.level === 1 ? 'STAY BEHIND THE PUCK' : 'A BETTER RIVAL', goal(g) { return [g.us, this.TO]; }, face: d => ({ x:80 + d * 20, y:80, vx:0, vy:0 }),
+  id:'air-hockey', name:'Air Hockey', duo:1, live:true, help:['Pad: move your mallet', 'First to 3 goals wins'], TO:3, hint: g => g.level === 1 ? 'STAY BEHIND THE PUCK' : 'A BETTER RIVAL', goal(g) { return [g.us, this.TO]; }, face: d => ({ x:80 + d * 20, y:80, vx:0, vy:0 }),
   match(L) { return { level:L, me:{ x:26, y:80, vx:0, vy:0 }, foe:{ x:134, y:80, vx:0, vy:0 }, p:this.face(-1), us:0, them:0, wait:40, stuck:0 }; }, fresh(L) { return Object.assign(this.match(L), { lives:3, score:0 }); },
   strike(g, m, p, beep) { const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy); if (d >= 13 || !d) return; const nx = dx / d, ny = dy / d, v = (p.vx - m.vx) * nx + (p.vy - m.vy) * ny; p.x = m.x + nx * 13; p.y = m.y + ny * 13; if (v < 0) { p.vx -= 1.9 * v * nx; p.vy -= 1.9 * v * ny; if (v < -0.8) burst(g, p.x - nx * 5, p.y - ny * 5, '#5a6a9a', 3); beep(480, 0.03); } },
-  step(g, held, beep) {
+  step(g, held, beep, tap, held2) {
     if (g.wait) { g.wait--; return true; } const { me, foe, p } = g, L = g.level, move = (m, vx, vy, a, b) => { const x = cl(m.x + vx, a, b), y = cl(m.y + vy, 24, 136); m.vx = x - m.x; m.vy = y - m.y; m.x = x; m.y = y; }; move(me, lean(held) * 1.9, lean(held, 'UP', 'DOWN') * 1.9, 10, 71);
-    const s = Math.min(1.75, 0.5 + L * 0.14), chase = p.x > 84 && p.x < foe.x, tx = chase ? p.x : 136, off = Math.max(2, 15 - L * 1.7), ty = p.x > 70 ? p.y + Math.sin(g.t / 40) * off : 80 + Math.sin(g.t / 50) * 14; move(foe, cl(tx - foe.x, -s, s), cl(ty - foe.y, -s, s), 89, 150);
-    p.x += p.vx; p.y += p.vy; p.vx *= 0.995; p.vy *= 0.995; this.strike(g, me, p, beep); this.strike(g, foe, p, beep); const v = Math.hypot(p.vx, p.vy); if (v > 3.8) { p.vx *= 3.8 / v; p.vy *= 3.8 / v; } if (p.y < 21) { p.y = 21; p.vy = Math.abs(p.vy); } if (p.y > 139) { p.y = 139; p.vy = -Math.abs(p.vy); } if (Math.abs(p.y - 80) >= (p.x < 80 ? 19 : 25)) { if (p.x < 6) { p.x = 6; p.vx = Math.abs(p.vx); } if (p.x > 154) { p.x = 154; p.vx = -Math.abs(p.vx); } }
+    const s = Math.min(1.75, 0.5 + L * 0.14), chase = p.x > 84 && p.x < foe.x, tx = chase ? p.x : 136, off = Math.max(2, 15 - L * 1.7), ty = p.x > 70 ? p.y + Math.sin(g.t / 40) * off : 80 + Math.sin(g.t / 50) * 14; g.two ? move(foe, lean(held2) * 1.9, lean(held2, 'UP', 'DOWN') * 1.9, 89, 150) : move(foe, cl(tx - foe.x, -s, s), cl(ty - foe.y, -s, s), 89, 150);
+    p.x += p.vx; p.y += p.vy; p.vx *= 0.995; p.vy *= 0.995; this.strike(g, me, p, beep); this.strike(g, foe, p, beep); const v = Math.hypot(p.vx, p.vy); if (v > 3.8) { p.vx *= 3.8 / v; p.vy *= 3.8 / v; } if (p.y < 21) { p.y = 21; p.vy = Math.abs(p.vy); } if (p.y > 139) { p.y = 139; p.vy = -Math.abs(p.vy); } if (Math.abs(p.y - 80) >= (g.two ? 22 : p.x < 80 ? 19 : 25)) { if (p.x < 6) { p.x = 6; p.vx = Math.abs(p.vx); } if (p.x > 154) { p.x = 154; p.vx = -Math.abs(p.vx); } }
     // free a puck that rests where nobody is playing it
     g.stuck = v < 0.15 ? g.stuck + 1 : 0; if (g.stuck > 200) { g.p = this.face(p.x < 80 ? -1 : 1); g.stuck = 0; }
     if (p.x < -6 || p.x > 166) {
-      const mine = p.x > 80; mine ? g.us++ : g.them++; if (mine) { g.score += 50; burst(g, 156, 80, '#ffc94a', 18); } pop(g, 80, 60, mine ? 'GOAL!' : 'CPU SCORES', mine ? '#6dffb0' : '#ff7880'); beep(mine ? 1320 : 90, 0.4); g.p = this.face(mine ? 1 : -1); g.wait = 50; Object.assign(me, { x:26, y:80 }); Object.assign(foe, { x:134, y:80 });
+      const mine = p.x > 80; mine ? g.us++ : g.them++; if (mine) { g.score += 50; burst(g, 156, 80, '#ffc94a', 18); } pop(g, 80, 60, g.two ? 'PLAYER ' + (mine ? 1 : 2) + ' SCORES' : mine ? 'GOAL!' : 'CPU SCORES', g.two || mine ? '#6dffb0' : '#ff7880'); beep(mine ? 1320 : 90, 0.4); g.p = this.face(mine ? 1 : -1); g.wait = 50; Object.assign(me, { x:26, y:80 }); Object.assign(foe, { x:134, y:80 });
+      if (g.two && Math.max(g.us, g.them) >= this.TO) return wonRound(this, g, g.us > g.them ? 1 : 2);
       if (g.them >= this.TO) { g.lives--; if (g.lives) { Object.assign(g, this.match(L)); card(g, 'MATCH LOST', 'PLAY IT AGAIN', 80); } return g.lives > 0; } if (g.us >= this.TO) { g.score += 100; Object.assign(g, this.match(L + 1)); }
     } return true;
   },
   over: () => 'KNOCKED OUT',
-  draw(c, g) { const mallet = (m, color) => { dot(c, color, m.x, m.y, 8); dot(c, '#0c0a1a', m.x, m.y, 4); dot(c, color, m.x, m.y, 2); }; if (g.mode === 'title') { mallet({ x:66, y:94 }, '#8fd3ff'); mallet({ x:94, y:94 }, '#ff7880'); return dot(c, '#fff', 80, 94, 4); } box(c, ['#d6e6f4','#e8dcc8','#d4e8d8','#e0d4ec'][(g.level - 1) % 4], 0, 15, 160, 129); box(c, '#ff7880', 79, 15, 2, 129); c.strokeStyle = '#ff7880'; c.lineWidth = 1; c.beginPath(); c.arc(80, 80, 18, 0, 7); c.stroke(); box(c, '#0c0a1a', 0, 61, 3, 38); box(c, '#0c0a1a', 157, 55, 3, 50); c.font = 'bold 18px monospace'; c.textAlign = 'center'; c.fillStyle = '#2f6ad0'; c.fillText(g.us, 60, 34); c.fillStyle = '#c83a42'; c.fillText(g.them, 100, 34); mallet(g.me, '#2f6ad0'); mallet(g.foe, '#c83a42'); dot(c, '#0c0a1a', g.p.x, g.p.y, 5); lives(c, g); }
+  draw(c, g) { const mallet = (m, color) => { dot(c, color, m.x, m.y, 8); dot(c, '#0c0a1a', m.x, m.y, 4); dot(c, color, m.x, m.y, 2); }; if (g.mode === 'title') { mallet({ x:66, y:94 }, '#8fd3ff'); mallet({ x:94, y:94 }, '#ff7880'); return dot(c, '#fff', 80, 94, 4); } box(c, ['#d6e6f4','#e8dcc8','#d4e8d8','#e0d4ec'][(g.level - 1) % 4], 0, 15, 160, 129); box(c, '#ff7880', 79, 15, 2, 129); c.strokeStyle = '#ff7880'; c.lineWidth = 1; c.beginPath(); c.arc(80, 80, 18, 0, 7); c.stroke(); box(c, '#0c0a1a', 0, g.two ? 58 : 61, 3, g.two ? 44 : 38); box(c, '#0c0a1a', 157, g.two ? 58 : 55, 3, g.two ? 44 : 50); c.font = 'bold 18px monospace'; c.textAlign = 'center'; c.fillStyle = '#2f6ad0'; c.fillText(g.us, 60, 34); c.fillStyle = '#c83a42'; c.fillText(g.them, 100, 34); mallet(g.me, '#2f6ad0'); mallet(g.foe, '#c83a42'); dot(c, '#0c0a1a', g.p.x, g.p.y, 5); lives(c, g); }
 };
 
 const archery = {
@@ -4165,16 +4209,27 @@ BUILTINS.forEach(d => d.system = 'own');
 // when the later built-in games joined the shelf
 for (const d of [hollow, tiptoe, relic, isles, fox, pinball, garden, hill]) d.added = Date.UTC(2026, 11, 24, 16, 30);
 
+/* Steering starts gently: for its first moments a press only counts every other tick, so a quick tap is a small nudge.
+   Only games where things glide are in this list; the ones that move square by square take single taps. */
+const GENTLE = [salvage, moths, drift, towerGuard, gallery, canyon, bugs, subs, rim, bastion, orchard, split, duel], WAYS = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
+function gently(keys, since) {
+  const out = { ...keys };
+  for (const k of WAYS) { since[k] = keys[k] ? (since[k] || 0) + 1 : 0; if (since[k] && since[k] < 8 && since[k] % 2 === 0) out[k] = false; }
+  return out;
+}
+
 function ownCore(def) {
   const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 144;
-  const c = canvas.getContext('2d'), held = {}, key = def.id + '-best2', farKey = def.id + '-level';
-  let tap = {};
+  const c = canvas.getContext('2d'), held = {}, held2 = {}, since = {}, since2 = {}, soft = GENTLE.includes(def), key = def.id + '-best2', farKey = def.id + '-level';
+  let tap = {}, tap2 = {}, pick = 1;
   let g, raf = 0, last = 0, acc = 0, speed = 1, muted = false, best = 0, far = 1, record = false;
   try { best = +localStorage.getItem(key) || 0; far = +localStorage.getItem(farKey) || 1; } catch (e) {}
   const hint = () => g.tell || (def.hint ? def.hint(g) : '');
   const levelCard = small => card(g, 'LEVEL ' + g.level, small || hint(), g.level === 1 ? 130 : 100);
   // rev marks places saved since the games were reworked; older ones no longer fit
   const fresh = (mode, level = 1) => { g = Object.assign(def.fresh(level), { mode, t:0, rev:def.rev || 2 }); g.shown = g.level; if (mode === 'play') { record = false; levelCard(); } };
+  // two people on one device: matches instead of levels, and no lives
+  const versus = () => { g = Object.assign(def.fresh(def.duo), { mode:'play', t:0, rev:def.rev || 2, two:true, wins:[0, 0], first:1 }); g.shown = g.level; if (!def.live) lead(def, g); if (!g.pass) card(g, 'TWO PLAYERS', def.live ? seatText() : 'PLAYER 1 GOES FIRST', 150); };
   function beep(freq, len) {
     if (muted || !audioCtx) return;
     const o = audioCtx.createOscillator(), v = audioCtx.createGain();
@@ -4185,18 +4240,20 @@ function ownCore(def) {
   }
   function step() {
     g.t++;
-    const taps = tap; tap = {};
+    // in games with turns, whoever's turn it is plays: with their own controller if both have one
+    const apart = g.two && !def.live && twoPads(), second = apart && (def.whose || whose)(g) === 2;
+    const taps = second ? tap2 : tap, taps2 = tap2; tap = {}; tap2 = {};
     if (g.bits) { for (const b of g.bits) { b.x += b.vx; b.y += b.vy; b.vy += 0.06; b.n--; } g.bits = g.bits.filter(b => b.n > 0); }
     if (g.pops) { for (const p of g.pops) { p.n--; if (p.n > 14) p.y -= 0.5; } g.pops = g.pops.filter(p => p.n > 0); }
     if (g.mode !== 'play') return;
     if (g.card) {
-      const k = g.card, skip = (taps.A || taps.B || taps.START) && k.of - k.n > 14;
+      const k = g.card, skip = (taps.A || taps.B || taps.START || g.two && (taps2.A || taps2.START)) && k.of - k.n > 14;
       // a press that only closes the card must not also charge a shot
       if (skip && def.charge) held.A = held.B = false;
       if (--k.n <= 0 || skip) g.card = null;
       return;
     }
-    const on = def.step(g, held, beep, taps);
+    const on = def.step(g, soft ? gently(held, since) : second ? held2 : held, beep, taps, soft ? gently(held2, since2) : held2, taps2);
     if (g.level !== g.shown) {
       g.shown = g.level; if (g.level > far) { far = g.level; try { localStorage.setItem(farKey, far); } catch (e) {} }
       if (on && !def.quiet) {
@@ -4217,6 +4274,12 @@ function ownCore(def) {
     if (g.mode === 'title') {
       text(c, def.name.toUpperCase(), 40, '#ffc94a');
       text(c, def.help[0], 60, '#f1eefc'); text(c, padType ? def.help[1].replace('Select', 'Y') : def.help[1], 72, '#a7a0c8');
+      if (def.duo) {
+        for (const n of [1, 2]) text(c, n + (n > 1 ? ' PLAYERS' : ' PLAYER'), 106 + n * 11, pick === n ? '#ffc94a' : '#a7a0c8', 60, 'left');
+        poly(c, '#ffc94a', [[50, 100 + pick * 11], [56, 103 + pick * 11], [50, 106 + pick * 11]]);
+        text(c, pick === 2 && def.live ? seatText() : [far > 1 && 'B: LEVEL ' + far, best && 'BEST ' + best].filter(Boolean).join('   ') || 'UP OR DOWN, THEN A', 141, pick === 2 && !seated() && def.live ? '#ff7880' : '#a7a0c8');
+        return;
+      }
       text(c, 'PRESS ' + btn('START') + ' OR A', 121, '#f1eefc');
       if (far > 1) text(c, 'B: GO TO LEVEL ' + far, 131, '#8fd3ff');
       if (best) text(c, 'BEST ' + best, 141, '#a7a0c8');
@@ -4224,10 +4287,13 @@ function ownCore(def) {
     }
     if (g.bits) for (const b of g.bits) box(c, b.c, b.x, b.y, 2, 2);
     if (g.pops) for (const p of g.pops) { const y = p.y | 0; for (const [a, b] of [[1,1],[-1,1],[1,-1],[-1,-1],[0,1],[0,-1],[1,0],[-1,0]]) text(c, p.s, y + b, '#0c0a1a', p.x + a); text(c, p.s, y, p.c, p.x); }
+    if (g.two) { text(c, 'P1  ' + g.wins[0], 10, P2[0], 4, 'left'); text(c, 'P2  ' + g.wins[1], 10, P2[1], 156, 'right'); if (corner) text(c, corner[0], 10, '#ffc94a'); }
+    else {
     text(c, 'SCORE ' + g.score, 10, '#f1eefc', 4, 'left');
     if (corner) text(c, corner[0], 10, corner[1], 156, 'right');
     if (def.hud !== false) text(c, 'LV ' + g.level, 10, '#ffc94a', 86);
     if (def.goal) { const [done, all] = def.goal(g); box(c, '#2a2440', 0, 12, 160, 2); box(c, '#ffc94a', 0, 12, 160 * cl(all ? done / all : 0, 0, 1), 2); }
+    }
     if (g.card && g.mode === 'play') { band(56, 34, '#ffc94a'); text(c, g.card.big, 70, '#ffc94a'); text(c, g.card.small, 82, '#f1eefc'); }
     if (g.mode === 'over') {
       const won = g.won || g.end === 'win' || (def.last && g.level === def.last && g.lives === undefined), again = g.level > 1 && !won; band(42, 68, won ? '#6dffb0' : '#ff7880');
@@ -4248,15 +4314,19 @@ function ownCore(def) {
     async init() { $('stage').replaceChildren(canvas); fresh('title'); draw(); },
     async play() { if (!raf) { last = performance.now(); acc = 0; raf = requestAnimationFrame(frame); } },
     async pause() { stop(); },
-    press(k, down) {
-      held[k] = down;
-      if (down) tap[k] = true;
+    press(k, down, player = 1) {
+      (player === 2 ? held2 : held)[k] = down;
+      if (down) (player === 2 ? tap2 : tap)[k] = true;
       if (!down || g.mode === 'play' || (g.mode === 'over' && g.t <= 40)) return;
-      const won = g.won || (def.last && g.level === def.last && g.lives === undefined), begin = L => { fresh('play', L); tap = {}; };
-      if (g.mode === 'title') { if (k === 'START' || k === 'A') begin(1); else if (k === 'B' && far > 1) begin(far); }
+      const won = g.won || (def.last && g.level === def.last && g.lives === undefined), begin = L => { fresh('play', L); tap = {}; tap2 = {}; };
+      if (g.mode === 'title' && def.duo && (k === 'UP' || k === 'DOWN' || k === 'SELECT')) { pick = k === 'UP' ? 1 : k === 'DOWN' ? 2 : 3 - pick; beep(300, 0.03); }
+      else if (g.mode === 'title' && pick === 2 && (k === 'A' || k === 'START')) { if (def.live && !seated()) return beep(110, 0.15); versus(); tap = {}; tap2 = {}; }
+      else if (g.mode === 'title') { if (k === 'START' || k === 'A') begin(1); else if (k === 'B' && far > 1) begin(far); }
       else if (k === 'A') begin(won ? 1 : g.level); else if (k === 'START') begin(1);
     },
-    mode: () => g.mode,
+    mode: () => g.mode, two: () => !!g?.two || (g?.mode === 'title' && pick === 2),
+    // carries on from a place that was kept by itself
+    resume(s) { g = s; draw(); if (!g.card) card(g, 'WELCOME BACK', g.two ? 'P1 ' + g.wins[0] + '   P2 ' + g.wins[1] : 'YOU ARE ON LEVEL ' + g.level, 90); draw(); },
     async getState() { return JSON.stringify(g); },
     async setState(v) {
       const s = JSON.parse(v); if (s.rev !== (def.rev || 2)) throw Object.assign(new Error('state'), { plain:"This save was made before the game was reworked, so it can't be loaded." });
@@ -4278,11 +4348,13 @@ const touch = matchMedia('(pointer: coarse)'), portrait = matchMedia('(orientati
 function setKey(key, source, down) {
   const set = held[key] || (held[key] = new Set());
   const before = set.size > 0;
-  if (down && source !== 'gamepad' && source !== 'auto') padType = '';
+  if (down && !/^(pad|auto)/.test(source)) padType = '';
   down ? set.add(source) : set.delete(source);
-  if (core && before !== set.size > 0) core.press(key, set.size > 0);
+  if (before !== set.size > 0) sendKey(key, set.size > 0);
 }
-function releaseAll() { for (const k in held) if (held[k].size) { held[k].clear(); if (core) core.press(k, false); } }
+// player 2's keys are kept as '2:LEFT' and so on
+const sendKey = (key, down) => core && (key[1] === ':' ? core.press(key.slice(2), down, 2) : core.press(key, down));
+function releaseAll() { for (const k in held) if (held[k].size) { held[k].clear(); sendKey(k, false); } }
 function say(message, stay) {
   clearTimeout(noteTimer);
   $('note').textContent = message;
@@ -4299,12 +4371,88 @@ function sync() {
     if (!core || want === running) return;
     running = want;
     if (!want) releaseAll();
-    want ? await core.play() : await core.pause();
+    if (want) { playFrom = performance.now(); await core.play(); }
+    else { await core.pause(); playTime += performance.now() - playFrom; await keepPlace(current, core).catch(e => console.error(e)); }
   }).catch(e => { console.error(e); say("The game couldn't carry on. Open Menu and restart it.", true); });
   return chain;
 }
 let padRest = false;  // ignore the controller until its buttons are let go
-function openMenu(open) { padRest = true; $('menu').hidden = !open; releaseAll(); return sync(); }
+
+/* ---------- controllers and players ----------
+   Controllers join in the order they are first used. With two of them, the first is player 1.
+   With one, it is player 2 and the remote, screen or keyboard is player 1. */
+const joined = [], sticks = {};
+let duo = false;  // two players in a console game; the built-in games keep track themselves
+const padList = () => { try { return [...navigator.getGamepads()].map((p, i) => [i, p]).filter(([, p]) => p); } catch (e) { return []; } };
+const padUsed = p => p.buttons.some(x => x.pressed) || p.axes.slice(0, 2).some(a => Math.abs(a) > 0.62);
+function meet(list) {
+  for (let k = joined.length; k--;) if (!list.some(([i]) => i === joined[k])) joined.splice(k, 1);
+  for (const [i, p] of list) if (padUsed(p) && !joined.includes(i)) {
+    joined.push(i);
+    if (joined.length === 2 && core && current.system === 'nes' && duoChoice(current) === null) { duo = true; menuButtons(); say('Second controller joined as player 2.'); }
+  }
+}
+// a stick has to be pushed well over to count, and let most of the way back to stop
+function stick(i, p, four) {
+  const [x = 0, y = 0] = p.axes, was = sticks[i] ?? -1;
+  sticks[i] = Math.hypot(x, y) < (was >= 0 ? 0.42 : 0.6) ? -1 : pointing(x, y, was, four);
+  return ROSE[sticks[i]] || [];
+}
+// games where moving at a slant is useful; in the others a stick or thumb only ever points one way
+const SLANTED = [salvage, drift, towerGuard, gallery, canyon, bugs, lander, hockey, archery];
+const fourWay = () => !!current && current.system === 'own' && !SLANTED.includes(current);
+const twoPads = () => joined.length > 1, byKeys = () => !TV && !phoneApp && !touch.matches;
+const duoOn = () => !!core && (core.two ? core.two() : duo);
+const seat = i => !duoOn() ? 1 : twoPads() ? (i === joined[1] ? 2 : 1) : core.two && !current.live ? 1 : 2;
+const seated = () => joined.length > 0 || byKeys();
+const seatText = () => twoPads() ? 'FIRST PAD: P1   SECOND PAD: P2' : joined.length ? (TV ? 'REMOTE' : byKeys() ? 'ARROWS' : 'SCREEN') + ': P1   CONTROLLER: P2' : byKeys() ? 'ARROWS: P1   W A S D: P2' : 'PLAYER 2 NEEDS A CONTROLLER';
+const duoChoice = g => { try { return localStorage.getItem('duo-' + g.id); } catch (e) { return null; } };
+
+/* ---------- your place ----------
+   Kept whenever a game stops: the menu opens, the app is put away, or you leave.
+   Starting the game again carries on from there. Restart forgets it. */
+const PLACES = 40, placeKey = g => g.id + '-place';
+let places = {}, playTime = 0, playFrom = 0;
+try { places = JSON.parse(localStorage.getItem('shelf-places')) || {}; } catch (e) {}
+const keepPlaces = () => { try { localStorage.setItem('shelf-places', JSON.stringify(places)); } catch (e) {} };
+// if a built-in game's rules change in an update, an old place may not fit any more
+const rulesOf = d => mix(Object.keys(d).filter(k => !['draw', 'help', 'hint', 'name', 'real', 'added'].includes(k)).map(k => typeof d[k] === 'function' ? String(d[k]) : JSON.stringify(d[k])).join());
+const zip = async s => typeof CompressionStream === 'function' ? new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()) : s;
+const unzip = v => v instanceof Uint8Array ? new Response(new Blob([v]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : v;
+async function dropPlace(g) { if (!(g.id in places)) return; delete places[g.id]; keepPlaces(); await db('states', 'delete', placeKey(g)); }
+async function keepPlace(g, c) {
+  const own = g.system === 'own';
+  if (own ? c.mode() !== 'play' : false) return dropPlace(g);
+  if (c.broken?.()) return dropPlace(g);
+  if (!own && playTime < 8000 && !(g.id in places)) return;
+  const v = await c.getState();
+  await db('states', 'put', placeKey(g), own ? { v, rules:rulesOf(g) } : typeof v === 'string' ? { v:await zip(v), text:true } : { v });
+  places[g.id] = Date.now();
+  // only the latest few, so storage never fills up
+  for (const id of Object.keys(places).sort((a, b) => places[b] - places[a]).slice(PLACES)) { delete places[id]; await db('states', 'delete', id + '-place'); }
+  keepPlaces();
+}
+async function findPlace(g, c) {
+  if (!(g.id in places)) return false;
+  try {
+    const p = await db('states', 'get', placeKey(g)); if (!p) throw 0;
+    if (g.system === 'own') { if (p.rules !== rulesOf(g)) throw 0; c.resume(JSON.parse(p.v)); return true; }
+    await c.setState(p.text ? await unzip(p.v) : p.v);
+    // one look at where you were, and a breath before it moves
+    await c.play(); await new Promise(r => setTimeout(r, 90)); await c.pause(); say('Back where you left off…', true); await new Promise(r => setTimeout(r, 1300));
+    return true;
+  } catch (e) { await dropPlace(g).catch(() => {}); if (g.system !== 'own') await c.reset(); return false; }
+}
+// the buttons in the game menu that depend on the game
+function menuButtons() {
+  if (!current) return;
+  $('two').hidden = current.system !== 'nes'; $('two').textContent = 'Two players: ' + (duo ? 'on' : 'off');
+  $('fav').textContent = current.id in favs ? 'Remove favourite' : 'Add to favourites';
+  // a button left alone on the last row gets the full width
+  const small = [...document.querySelectorAll('.options button:not(.wide,.back)')].filter(b => !b.hidden && !b.closest('#turn') && (TV || !b.classList.contains('tvonly'))), row = TV ? 3 : 2, over = small.length % row;
+  small.forEach((b, i) => b.style.gridColumn = over && i === small.length - 1 ? `span ${row - over + 1}` : '');
+}
+function openMenu(open) { padRest = true; if (open) say(''); $('menu').hidden = !open; releaseAll(); return sync(); }
 
 async function guard(job, failure) {
   if (busy) return;
@@ -4326,7 +4474,8 @@ function start(game) {
   $('title').textContent = game.name;
   say('Loading…', true);
   $('fast').setAttribute('aria-pressed', 'false'); $('mute').setAttribute('aria-pressed', 'false');
-  running = false; current = game; padRest = true;
+  running = false; current = game; padRest = true; playTime = 0;
+  duo = game.system === 'nes' && (duoChoice(game) ?? (twoPads() ? 'on' : '')) === 'on'; menuButtons();
   if (TV) { auto = autoFor(game); steady = canSteady(game) && steadyFor(game); showGrip(); }
   goSideways();
   sync();
@@ -4334,10 +4483,12 @@ function start(game) {
     if (game.shared && !game.bytes) await fetchShared(game);
     const c = game.system === 'own' ? ownCore(game) : game.system === 'nes' ? nesCore(game) : gbCore(game);
     await c.init();
-    core = c;
     c.setMuted(false); c.setSpeed(1);
+    const back = await findPlace(game, c);
+    core = c;
     say('');
-    if (TV && auto && !usingPad) say('Auto-fire is on, so just steer.');
+    if (back) say('To start again, open Menu and press Restart.');
+    else if (TV && auto && !usingPad) say('Auto-fire is on, so just steer.');
     await sync();
   }, "That game didn't start. The file may be damaged or unsupported. Open Menu, then go back to the shelf.");
 }
@@ -4348,6 +4499,7 @@ const leave = () => guard(async () => {
   await chain;
   if (core) {
     await core.pause();
+    if (running) await keepPlace(current, core).catch(e => console.error(e));
     await core.destroy(); core = null;
   }
   await render();
@@ -4376,9 +4528,14 @@ $('load').onclick = () => core && guard(async () => {
   await openMenu(false);
   say('State loaded.');
 }, "Couldn't load that state.");
+$('two').onclick = () => {
+  duo = !duo; try { localStorage.setItem('duo-' + current.id, duo ? 'on' : 'off'); } catch (e) {} menuButtons();
+  if (duo) say(twoPads() ? 'The first controller you used is player 1, the other is player 2.' : joined.length ? (TV ? 'The remote' : byKeys() ? 'The keyboard' : 'The screen') + ' is player 1 and the controller is player 2.' : byKeys() ? 'Player 2 uses W A S D to move, G for A and F for B.' : 'Connect a controller and press a button on it to join as player 2.');
+};
+$('fav').onclick = () => setFav(current, !(current.id in favs));
 $('fast').onclick = () => core && core.setSpeed(toggle('fast') ? 2 : 1);
 $('mute').onclick = () => core && core.setMuted(toggle('mute'));
-$('reset').onclick = () => core && guard(async () => { await chain; await core.reset(); running = false; await openMenu(false); say('Restarted.'); }, "Couldn't restart.");
+$('reset').onclick = () => core && guard(async () => { await chain; await dropPlace(current); playTime = 0; await core.reset(); running = false; await openMenu(false); say('Restarted.'); }, "Couldn't restart.");
 $('full').onclick = () => {
   if (document.fullscreenElement) return document.exitFullscreen();
   const no = () => say("This browser doesn't offer full screen here.");
@@ -4460,7 +4617,7 @@ const SHOOTERS = [salvage, moths, drift, towerGuard, tank, canyon, bugs, subs, r
 let auto = false, usingPad = false, beat = 0, padAt = -1e9, padName = 'View';
 function setPad(on) { if (usingPad !== on) { usingPad = on; showGrip(); } }
 function padSeen(p) {
-  if (!p.buttons.some(x => x.pressed) && !p.axes.slice(0, 2).some(a => Math.abs(a) > 0.5)) return;
+  if (!p.buttons.some(x => x.pressed) && !p.axes.slice(0, 2).some(a => Math.abs(a) > 0.6)) return;
   padAt = performance.now();
   padName = /xbox|045e|x-?input/i.test(p.id) ? 'View' : /054c|dual(shock|sense)|playstation/i.test(p.id) ? 'Share' : 'Select';
   setPad(true);
@@ -4478,8 +4635,7 @@ function showGrip() {  // keep in step with TURNED
   $('gripShelf').textContent = sideways ? 'Remote: sideways' : 'Remote: upright';
   $('grip').textContent = sideways ? 'Hold remote upright' : 'Hold remote sideways';
   $('pressSelect').hidden = !sideways && !usingPad; $('grip').hidden = usingPad; $('auto').hidden = usingPad || !current || current.system === 'own' && !SHOOTERS.includes(current); $('auto').textContent = 'Auto-fire: ' + (auto ? 'on' : 'off'); $('steady').hidden = usingPad || !canSteady(current); $('steady').textContent = 'Keep moving: ' + (steady ? 'on' : 'off');
-  // a button left alone on its row gets the full width
-  const small = [...document.querySelectorAll('.options button:not(.wide,.back)')].filter(b => !b.hidden); small.forEach((b, i) => b.classList.toggle('full', small.length % 2 === 1 && i === small.length - 1));
+  menuButtons(); $('sub').innerHTML = usingPad ? 'Press <b>' + (padName === 'Share' ? '△' : 'Y') + '</b> on a game to make it a favourite.' : sideways ? 'Retro games on the big screen.' : 'Press <b>Play</b> on a game to make it a favourite.';
   const startName = padName === 'View' ? 'Menu ≡' : padName === 'Share' ? 'Options' : 'Start';
   const keys = usingPad ? (padName === 'Share' ? [['✕', 'A'], ['○ or □', 'B'], ['△', 'Y / Select'], ['Options', 'Start'], ['Share', 'Game menu']] : [['A', 'A'], ['B or X', 'B'], ['Y', 'Select'], [startName, 'Start'], [padName, 'Game menu']]) : sideways ? [['Play', 'A'], ['Rewind', 'B'], ['Forward', 'Start'], ['Back', 'Menu']] : [['Select', 'A'], ['Rewind', 'B'], ['Play', 'Start'], ['Back', 'Menu']];
   if (auto && !usingPad) keys.push(['Auto-fire', 'On']);
@@ -4526,7 +4682,7 @@ function keepSpot() {
   land(all[0].closest('#menu') ? $('resume') : all.find(b => b.dataset.spot === spot) || (view === 'home' ? $('browseAll') : all.find(b => b.closest('.cart'))) || all[0]);
 }
 function move(dir, held) {
-  if (performance.now() - moved < (held ? 130 : 40)) return;
+  if (performance.now() - moved < (held ? 175 : 90)) return;
   moved = performance.now(); keepSpot();
   // home rows: View all comes after the fifth game
   const here = document.activeElement, row = here.closest('.row'), all = row && row.querySelector('.all'), games = row ? [...row.querySelectorAll('.play')] : [];
@@ -4546,6 +4702,8 @@ function move(dir, held) {
   }
   if (best) land(best, !side);
 }
+// Play on the remote, or Y on a controller, marks the highlighted game
+function favHere() { const el = document.activeElement.closest('.cart'); if (el && $('player').hidden && el.game) setFav(el.game, !(el.game.id in favs)); }
 const press = () => { keepSpot(); if (spots().includes(document.activeElement)) document.activeElement.click(); };
 if (TV) {
   showGrip();
@@ -4555,7 +4713,6 @@ if (TV) {
   $('pressSelect').onclick = async () => { await openMenu(false); setKey('SELECT', 'menu', true); setTimeout(() => setKey('SELECT', 'menu', false), 150); };
   addEventListener('focusin', e => { if (e.target.dataset?.spot) spot = e.target.dataset.spot; });
   $('gripShelf').dataset.spot = 'grip'; $('gripShelf').onclick = () => $('grip').click();
-  $('sub').textContent = 'Retro games on the big screen.';
   $('update').innerHTML = 'New version ready. <b>Press Select to update</b>';
   $('where').textContent = '';
   const phoneBack = window.appBack || (() => {});
@@ -4573,9 +4730,8 @@ if (TV) {
   let was = {}, since = 0, startHeld = 0, menuHeld = false;
   setInterval(() => {
     keepSpot();
-    let p; try { p = [...navigator.getGamepads()].find(Boolean); } catch (e) {}
-    const b = i => !!p?.buttons[i]?.pressed;
-    if (p) padSeen(p);
+    const pads = padList(), p = pads.length, b = i => pads.some(([, q]) => q.buttons[i]?.pressed);
+    meet(pads); for (const [, q] of pads) padSeen(q);
     // View, a click of either stick, both shoulder buttons, or Start held for a second
     startHeld = b(9) ? startHeld + 1 : 0;
     const wants = b(8) || b(10) || b(11) || b(4) && b(5) || startHeld === 25;
@@ -4586,13 +4742,13 @@ if (TV) {
     }
     remoteClear();
     if (!p) return;
-    if (padRest) { if (p.buttons.some(x => x.pressed)) return; padRest = false; }
-    const twice = performance.now() - backAt < 250;
-    const now = { UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5, A:b(0), B:b(1), GO:b(8) || b(9) };
+    if (padRest) { if (pads.some(([, q]) => q.buttons.some(x => x.pressed))) return; padRest = false; }
+    const dirs = pads.flatMap(([i, q]) => stick(i, q, true)), twice = performance.now() - backAt < 250;
+    const now = { UP:b(12) || dirs.includes('UP'), DOWN:b(13) || dirs.includes('DOWN'), LEFT:b(14) || dirs.includes('LEFT'), RIGHT:b(15) || dirs.includes('RIGHT'), A:b(0), B:b(1), Y:b(3), GO:b(8) || b(9) };
     if (twice) { was = now; menuHeld = true; return; }
-    for (const d of ['UP', 'DOWN', 'LEFT', 'RIGHT']) if (now[d] && (!was[d] || performance.now() - since > 380)) { since = performance.now() - (was[d] ? 240 : 0); move(d, was[d]); break; }
+    for (const d of ['UP', 'DOWN', 'LEFT', 'RIGHT']) if (now[d] && (!was[d] || performance.now() - since > 450)) { since = performance.now() - (was[d] ? 270 : 0); move(d, was[d]); break; }
     if (now.GO && !was.GO && !$('menu').hidden && !$('player').hidden) { menuHeld = true; openMenu(false); }
-    else if (now.A && !was.A) press(); else if (now.B && !was.B) { padRest = true; goBack(); }
+    else if (now.A && !was.A) press(); else if (now.Y && !was.Y) favHere(); else if (now.B && !was.B) { padRest = true; goBack(); }
     was = now;
   }, 40);
   for (const type of ['keydown', 'keyup']) addEventListener(type, e => {
@@ -4605,15 +4761,16 @@ if (TV) {
     if (steady && sideways && !spots().length && (REMOTE_NAMES[e.key] || e.keyCode) === 13) { if (type === 'keydown' && going) steer(going); return; }
     if (!spots().length) { if (!e.repeat && !$('player').hidden) type === 'keydown' ? remoteDown(k) : remoteUp(k); return; }
     if (type === 'keyup') return;
-    if (k === 'A') { if (!e.repeat) press(); } else if (isDir(k)) move(k, e.repeat); else if ($('player').hidden) { const n = REMOTE_NAMES[e.key] || e.keyCode; if (n === 227 || n === 228) skip(n === 227); } else if (k === 'START' && !sideways && !$('player').hidden && !e.repeat) openMenu(false);
+    if (k === 'A') { if (!e.repeat) press(); } else if (isDir(k)) move(k, e.repeat); else if ($('player').hidden && k === 'START' && !sideways) { if (!e.repeat) favHere(); } else if ($('player').hidden) { const n = REMOTE_NAMES[e.key] || e.keyCode; if (n === 227 || n === 228) skip(n === 227); } else if (k === 'START' && !sideways && !$('player').hidden && !e.repeat) openMenu(false);
   }, true);
 }
 
 const KEYS = { ArrowUp:'UP', ArrowDown:'DOWN', ArrowLeft:'LEFT', ArrowRight:'RIGHT', KeyX:'A', KeyZ:'B', Enter:'START', ShiftLeft:'SELECT', ShiftRight:'SELECT' };
+const KEYS2 = { KeyW:'2:UP', KeyS:'2:DOWN', KeyA:'2:LEFT', KeyD:'2:RIGHT', KeyG:'2:A', KeyF:'2:B' };
 for (const type of ['keydown', 'keyup']) addEventListener(type, e => {
   if ($('player').hidden || e.ctrlKey || e.metaKey) return;
   if (type === 'keydown' && (e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) return openMenu($('menu').hidden);
-  const k = KEYS[e.code];
+  const k = duoOn() && KEYS2[e.code] || KEYS[e.code];
   if (!k || !$('menu').hidden) return;
   e.preventDefault();
   setKey(k, e.code, type === 'keydown');
@@ -4622,18 +4779,26 @@ addEventListener('blur', releaseAll);
 
 /* touch: the whole left area steers, and the whole right area presses the nearer button */
 const fingers = new Map();
-function keysAt(x, y, zone) {
+/* The way a thumb or stick points, as one of eight. It only changes once the thumb is clearly past the edge of the
+   next one, so a wobble does nothing. Slanted directions are narrow, and games that move square by square have none. */
+const ROSE = [['RIGHT'], ['RIGHT', 'DOWN'], ['DOWN'], ['LEFT', 'DOWN'], ['LEFT'], ['LEFT', 'UP'], ['UP'], ['RIGHT', 'UP']];
+function pointing(dx, dy, was, four) {
+  const a = Math.atan2(dy, dx) * 180 / Math.PI, off = i => Math.abs((a - i * 45 + 540) % 360 - 180), half = i => four ? 45 : i % 2 ? 16 : 29;
+  if (was >= 0 && !(four && was % 2) && off(was) < half(was) + (four ? 12 : 8)) return was;
+  let best = 0, by = 1e9; for (let i = 0; i < 8; i += four ? 2 : 1) { const d = off(i) - half(i); if (d < by) { by = d; best = i; } }
+  return best;
+}
+function keysAt(x, y, zone, f) {
   if (zone === 'dpad') {
     const b = $('dpad').getBoundingClientRect(), dx = x - (b.left + b.width / 2), dy = y - (b.top + b.height / 2);
-    if (Math.hypot(dx, dy) < b.width * 0.1) return [];
-    const a = Math.atan2(dy, dx), out = [];
-    if (Math.cos(a) > 0.42) out.push('RIGHT'); if (Math.cos(a) < -0.42) out.push('LEFT');
-    if (Math.sin(a) > 0.42) out.push('DOWN'); if (Math.sin(a) < -0.42) out.push('UP');
-    return out;
+    // a calm spot in the middle; a thumb already steering can come a little closer before it lets go
+    if (Math.hypot(dx, dy) < b.width * (f.way >= 0 ? 0.11 : 0.16)) { f.way = -1; return []; }
+    f.way = pointing(dx, dy, f.way, fourWay()); return ROSE[f.way];
   }
   if (zone === 'buttons') {
     const away = el => { const b = el.getBoundingClientRect(); return Math.hypot(x - b.left - b.width / 2, y - b.top - b.height / 2); };
-    return [[...document.querySelectorAll('.round')].sort((p, q) => away(p) - away(q))[0].dataset.key];
+    const [best] = [...document.querySelectorAll('.round')].sort((p, q) => away(p) - away(q)), now = f.keys[0] && document.querySelector(`.round[data-key="${f.keys[0]}"]`);
+    return [(now && away(best) > away(now) * 0.7 ? now : best).dataset.key];
   }
   return [zone];
 }
@@ -4650,24 +4815,25 @@ $('player').addEventListener('pointerdown', e => {
   if (!el) return;
   e.preventDefault();
   const zone = el.dataset.zone || el.dataset.key;
-  fingers.set(e.pointerId, { zone, keys:[] });
-  finger(e.pointerId, keysAt(e.clientX, e.clientY, zone));
+  const f = { zone, keys:[], way:-1 }; fingers.set(e.pointerId, f);
+  finger(e.pointerId, keysAt(e.clientX, e.clientY, zone, f));
 });
-addEventListener('pointermove', e => { const f = fingers.get(e.pointerId); if (f) finger(e.pointerId, keysAt(e.clientX, e.clientY, f.zone)); });
+addEventListener('pointermove', e => { const f = fingers.get(e.pointerId); if (f) finger(e.pointerId, keysAt(e.clientX, e.clientY, f.zone, f)); });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (fingers.has(e.pointerId)) { finger(e.pointerId, []); fingers.delete(e.pointerId); } });
 $('player').addEventListener('contextmenu', e => e.preventDefault());
 
 function pollGamepad() {
-  let pads = [];
-  try { pads = navigator.getGamepads(); } catch (e) { return; }
-  const p = [...pads].find(Boolean);
-  if (!p) return;
-  const b = i => !!p.buttons[i]?.pressed;
-  if (TV) padSeen(p);
-  if (padRest) { if (p.buttons.some(x => x.pressed)) return; padRest = false; }
-  const map = { A:b(0), B:b(1) || b(2), SELECT:b(3) || !TV && b(8), START:b(9), UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5 };
-  if (Object.values(map).some(Boolean)) padType = /xbox|045e|x-?input/i.test(p.id) ? 'xbox' : 'pad';
-  for (const k in map) setKey(k, 'gamepad', map[k]);
+  const list = padList(); if (!list.length) return;
+  meet(list);
+  if (TV) for (const [, p] of list) padSeen(p);
+  if (padRest) { if (list.some(([, p]) => p.buttons.some(x => x.pressed))) return; padRest = false; }
+  for (const [i, p] of list) {
+    const b = n => !!p.buttons[n]?.pressed, s = stick(i, p, fourWay());
+    const map = { A:b(0), B:b(1) || b(2), SELECT:b(3) || !TV && b(8), START:b(9), UP:b(12) || s.includes('UP'), DOWN:b(13) || s.includes('DOWN'), LEFT:b(14) || s.includes('LEFT'), RIGHT:b(15) || s.includes('RIGHT') };
+    if (Object.values(map).some(Boolean)) padType = /xbox|045e|x-?input/i.test(p.id) ? 'xbox' : 'pad';
+    const second = seat(i) === 2;
+    for (const k in map) { setKey(k, 'pad' + i, map[k] && !second); setKey('2:' + k, 'pad' + i, map[k] && second); }
+  }
 }
 
 if (PAGE_VERSION) { $('version').textContent = 'Shelf version ' + PAGE_VERSION + (phoneApp ? '. New versions download by themselves when you open the app.' : ''); }
