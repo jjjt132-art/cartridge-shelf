@@ -103,7 +103,8 @@ h1{font:700 28px/1.2 var(--body);letter-spacing:-.01em;margin:0}
 .cart .sys{font:400 13px/1.2 var(--body);color:var(--mute);padding:3px 8px 8px}
 .edit{display:flex;flex-wrap:wrap;justify-content:space-around}
 .cart .label{position:relative}
-.cart{position:relative}.fav{position:absolute;z-index:1;bottom:24px;right:9px;width:44px;height:46px;padding:10px;border:0;border-radius:8px;line-height:0}.cart .fav,.cart .fav[aria-pressed="true"]{background:none}.cart.heart .name{padding-right:38px}.fav svg{width:26px;height:26px;fill:none;stroke:var(--mute);stroke-width:2}.fav.on svg{fill:#ff5a6a;stroke:#ff5a6a}.fav svg{width:24px;height:24px}.strip .fav{bottom:0;right:-4px}
+.cart{position:relative}#getTv{margin-bottom:22px}#getTv b{color:var(--coin);font-size:18px;letter-spacing:.06em}
+.fav{position:absolute;z-index:1;bottom:24px;right:9px;width:44px;height:46px;padding:10px;border:0;border-radius:8px;line-height:0}.cart .fav,.cart .fav[aria-pressed="true"]{background:none}.cart.heart .name{padding-right:38px}.fav svg{width:26px;height:26px;fill:none;stroke:var(--mute);stroke-width:2}.fav.on svg{fill:#ff5a6a;stroke:#ff5a6a}.fav svg{width:24px;height:24px}.strip .fav{bottom:0;right:-4px}
 .tv .fav:not(.on){display:none}
 .demo{position:absolute;bottom:50px;right:6px;padding:5px 9px;border:3px solid #1b1130;border-radius:20px;background:var(--coin);color:#1b1130;font:700 12px/1 var(--body);text-transform:uppercase;letter-spacing:.04em}
 .edit .del{background:none;border:0;color:var(--mute);padding:10px 6px;font-size:13px}
@@ -166,6 +167,7 @@ h2{font-size:17px;margin:0 0 6px}
   </div>
   <section class="help" id="help">
     <p id="getApp" style="margin-bottom:22px" hidden><a class="btn">Get the Android app</a></p>
+    <div id="getTv" hidden><h2>On your TV</h2><p>For Fire TV and Android TV: open the Downloader app on the TV and enter the code <b>1424785</b></p></div>
     <h2>Getting games</h2>
     <p>Add your own under My games, where you can also name each one and choose its genre. Good places to look are free homebrew games made by hobbyists, or backups of cartridges you own:</p>
     <p><a href="https://hh.gbdev.io/" target="_blank" rel="noopener">Homebrew Hub</a> <a href="https://itch.io/games/tag-nes-rom" target="_blank" rel="noopener">NES games on itch.io</a> <a href="https://itch.io/games/tag-gameboy-rom" target="_blank" rel="noopener">Game Boy games on itch.io</a></p>
@@ -404,9 +406,11 @@ let view = 'home', tab = 'all', query = '', kind = '', sort = '';  // the shelf 
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
    and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
-const PAGE_VERSION = 24;
+const PAGE_VERSION = 25;
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
+// the code is a short link to this shelf's TV page, so copies of the shelf don't show it
+if (repo === 'jjjt132-art/cartridge-shelf') $('getTv').hidden = false;
 if (pagesRepo()) { $('getApp').hidden = false; $('getApp').firstChild.href = `https://github.com/${repo}/releases/latest/download/cartridge-shelf.apk`; }
 let shared = [];
 // "Super_Tilt_Bro_(E)" -> "Super Tilt Bro"; "Name (Maker)" -> name and maker. Region and version tags are dropped.
