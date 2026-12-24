@@ -1122,6 +1122,9 @@ const lives = (c, g) => { corner = ['LIVES ' + g.lives, g.lives > 1 ? '#ff9aa0' 
 const right = (c, s) => { corner = [String(s), '#a7a0c8']; };
 const way = held => held.UP ? [0,-1] : held.DOWN ? [0,1] : held.LEFT ? [-1,0] : held.RIGHT ? [1,0] : null;
 const lean = (held, a = 'LEFT', b = 'RIGHT') => (held[b] ? 1 : 0) - (held[a] ? 1 : 0);
+// what a button is called on the thing being played with: on a controller Select is Y, and Start is Menu on an Xbox one
+let padType = '';
+const btn = k => padType && k === 'SELECT' ? 'Y' : padType === 'xbox' && k === 'START' ? 'MENU' : k;
 const blink = g => !g.safe || g.safe % 10 < 5;
 // sparks and little scores that float up; the engine moves and draws them
 const burst = (g, x, y, color = '#ffc94a', n = 7) => { g.bits ??= []; for (let i = 0; i < n && g.bits.length < 60; i++) g.bits.push({ x, y, vx:Math.random() * 3 - 1.5, vy:Math.random() * 3 - 1.5, n:18, c:color }); };
@@ -2649,7 +2652,7 @@ const crates = {
   fresh(L) { return Object.assign(this.load(Math.min(L, this.last)), { score:0, won:false }); },
   step(g, held, beep, tap) {
     if (g.done) { if (--g.done) return true; if (g.level === this.last) { g.won = true; return false; } Object.assign(g, this.load(g.level + 1)); return true; }
-    if (tap.SELECT) { Object.assign(g, this.load(g.level)); beep(200, 0.1); return true; }
+    if (tap.SELECT) { const was = [...g.was, [[g.x, g.y], g.crates.map(k => k.slice())]]; if (g.was.length) Object.assign(g, this.load(g.level), { was }); beep(200, 0.1); return true; }
     if (tap.B) { const w = g.was.pop(); if (w) { [g.x, g.y] = w[0]; g.crates = w[1]; beep(260, 0.04); } return true; }
     g.rep = way(held) ? (g.rep || 0) + 1 : 0; const d = way(tap) || (g.rep > 16 && g.rep % 7 === 0 && way(held)); if (!d) return true; if (d[0]) g.face = d[0];
     const wall = (x, y) => g.rows[y][x] === '#', at = (x, y) => g.crates.find(k => k[0] === x && k[1] === y), x = g.x + d[0], y = g.y + d[1], crate = at(x, y);
@@ -2927,26 +2930,44 @@ const pipes = {
   }
 };
 
-const SIX = [...JEWEL, '#f1eefc'];
+const CODE = [...JEWEL, '#f1eefc', '#ff9a4a', '#ff9ad8'];
 const codeBreaker = {
-  id:'code-breaker', name:'Code Breaker', help:['Pad: choose colours  A: check', 'Work out the hidden code'],
-  rule: L => ({ len:L < 2 ? 3 : L < 8 ? 4 : 5, kinds:L < 3 ? 4 : L < 5 ? 5 : 6, tries:L < 4 ? 8 : L === 4 || L > 7 ? 9 : 8 }), hint: g => g.level === 1 ? 'GREEN DOT: ONE IS RIGHT' : g.len + ' COLOURS FROM ' + g.kinds,
-  deal(L) { const r = this.rule(L); return { level:L, ...r, code:Array.from({ length:r.len }, () => rnd(r.kinds)), now:Array.from({ length:r.len }, (_, i) => i >> 1), at:0, rows:[], wait:0, lost:false }; },
+  id:'code-breaker', name:'Code Breaker', rev:3, help:['Pad: choose colours  A: check', 'Work out the hidden code'],
+  // [pegs, colours, goes, can a colour repeat]
+  RULES:[[3,4,6,0], [4,5,6,0], [4,6,6,0], [4,6,6,1], [5,6,6,1], [5,7,6,1], [5,8,6,1], [6,7,6,1], [6,8,6,1], [6,8,5,1]],
+  hint: g => g.level === 1 ? 'GREEN: RIGHT  YELLOW: MOVE IT' : g.level === 4 ? 'COLOURS CAN COME UP TWICE NOW' : g.len + ' PEGS FROM ' + g.kinds + ' COLOURS',
+  deal(L) {
+    const [len, kinds, tries, twice] = this.RULES[Math.min(L, this.RULES.length) - 1], bag = Array.from({ length:kinds }, (_, i) => i), code = [];
+    while (code.length < len) code.push(twice ? rnd(kinds) : bag.splice(rnd(bag.length), 1)[0]);
+    return { level:L, len, kinds, tries, code, now:Array.from({ length:len }, (_, i) => i % kinds), at:0, rows:[], wait:0, lost:false, won:0 };
+  },
   fresh(L) { return Object.assign(this.deal(L), { score:0 }); },
-  mark(code, guess) { const exact = guess.filter((v, i) => v === code[i]).length; let all = 0; for (let v = 0; v < 6; v++) all += Math.min(code.filter(x => x === v).length, guess.filter(x => x === v).length); return [exact, all - exact]; },
+  // one mark for every peg: 2 right place, 1 in the code but somewhere else, 0 not in it (or not again)
+  mark(code, guess) {
+    const out = guess.map((v, i) => v === code[i] ? 2 : 0), left = code.filter((v, i) => guess[i] !== v);
+    guess.forEach((v, i) => { const k = out[i] ? -1 : left.indexOf(v); if (k >= 0) { out[i] = 1; left.splice(k, 1); } }); return out;
+  },
+  // colours that a guess has shown are not in the code at all
+  gone(g) { const seen = new Set(), used = new Set(); for (const [r, m] of g.rows) r.forEach((v, i) => (m[i] ? used : seen).add(v)); return [...seen].filter(v => !used.has(v)); },
   step(g, held, beep, tap) {
     if (g.wait) { if (--g.wait) return true; if (g.lost) return false; Object.assign(g, this.deal(g.level + 1)); return true; }
     if (tap.LEFT) g.at = (g.at + g.len - 1) % g.len; if (tap.RIGHT) g.at = (g.at + 1) % g.len; if (tap.UP) g.now[g.at] = (g.now[g.at] + 1) % g.kinds; if (tap.DOWN) g.now[g.at] = (g.now[g.at] + g.kinds - 1) % g.kinds; if (!tap.A) return true;
-    if (g.rows.some(([r]) => String(r) === String(g.now))) { pop(g, 60, 116, 'TRIED THAT', '#ff7880'); beep(110, 0.1); return true; }
-    const m = this.mark(g.code, g.now); g.rows.push([g.now.slice(), m]); beep(440 + m[0] * 110, 0.1);
-    if (m[0] === g.len) { const p = 50 + (g.tries - g.rows.length) * 25; g.score += p; g.wait = 80; g.won = p; beep(1320, 0.4); } else if (g.rows.length === g.tries) { g.lost = true; g.wait = 200; beep(90, 0.4); } return true;
+    if (g.rows.some(([r]) => String(r) === String(g.now))) { pop(g, 52, 108, 'TRIED THAT', '#ff7880'); beep(110, 0.1); return true; }
+    const m = this.mark(g.code, g.now), right = m.filter(v => v === 2).length; g.rows.push([g.now.slice(), m]); beep(440 + right * 110, 0.1);
+    if (right === g.len) { const p = 50 + (g.tries - g.rows.length) * 25; g.score += p; g.wait = 90; g.won = p; beep(1320, 0.4); } else if (g.rows.length === g.tries) { g.lost = true; g.wait = 220; beep(90, 0.4); } return true;
   },
-  over: () => 'NOT CRACKED', peg(c, v, x, y) { dot(c, SIX[v], x, y, 5); text(c, '' + (v + 1), y + 3, '#0c0a1a', x + 0.5); },
+  over: () => 'NOT CRACKED', peg(c, v, x, y) { dot(c, '#0c0a1a', x, y, 6); dot(c, CODE[v], x, y, 5); text(c, '' + (v + 1), y + 3, '#0c0a1a', x + 0.5); },
+  tile(c, m, x, y) { box(c, ['#2a2440','#d8a010','#1f9a58'][m], x - 8, y - 7, 15, 15); },
   draw(c, g) {
-    if (g.mode === 'title') return [0,1,2,3].forEach(i => this.peg(c, i, 59 + i * 14, 94)); const w = g.len === 5 ? 14 : 16;
-    for (let r = 0; r < g.tries; r++) { const y = 21 + r * 11.2, row = g.rows[r]; for (let i = 0; i < g.len; i++) if (row) this.peg(c, row[0][i], 12 + i * w, y); else dot(c, '#2a2440', 12 + i * w, y, 2); if (row) { const [exact, near] = row[1]; for (let k = 0; k < g.len; k++) dot(c, k < exact ? '#6dffb0' : k < exact + near ? '#ffc94a' : '#2a2440', 84 + k * 8, y, 3); } }
-    if (g.lost) { text(c, 'IT WAS THIS', 135, '#ff7880', 122); g.code.forEach((v, i) => this.peg(c, v, 12 + i * w, 132)); } else if (g.wait) text(c, 'CRACKED!  +' + g.won, 135, '#6dffb0'); else { g.now.forEach((v, i) => this.peg(c, v, 12 + i * w, 132)); ring(c, '#fff', 5 + g.at * w, 125, 14, 14); text(c, 'TRY ' + (g.rows.length + 1) + ' OF ' + g.tries, 135, '#a7a0c8', 120); }
-    dot(c, '#6dffb0', 132, 26, 3); text(c, 'right', 37, '#a7a0c8', 143); text(c, 'place', 46, '#a7a0c8', 143); dot(c, '#ffc94a', 132, 60, 3); text(c, 'wrong', 71, '#a7a0c8', 143); text(c, 'place', 80, '#a7a0c8', 143); right(c, '1-' + g.kinds);
+    if (g.mode === 'title') return [2,0,1,2].forEach((m, i) => { this.tile(c, m, 56 + i * 16, 94); this.peg(c, i, 56 + i * 16, 94); });
+    const X = i => 12 + i * 16;
+    for (let r = 0; r < g.tries; r++) { const y = 23 + r * 16, row = g.rows[r]; for (let i = 0; i < g.len; i++) if (row) { this.tile(c, row[1][i], X(i), y); this.peg(c, row[0][i], X(i), y); } else dot(c, '#2a2440', X(i), y, 2); }
+    if (g.lost || !g.wait) { (g.lost ? g.code : g.now).forEach((v, i) => this.peg(c, v, X(i), 124)); if (!g.lost) ring(c, '#fff', X(g.at) - 8, 116, 15, 15); }
+    if (g.lost) text(c, 'IT WAS THIS', 141, '#ff7880', 4, 'left'); else if (g.wait) text(c, 'CRACKED!  +' + g.won, 128, '#6dffb0', 54);
+    // every colour, with the ones that are out crossed off
+    if (!g.wait) { const gone = this.gone(g); for (let v = 0; v < g.kinds; v++) { c.globalAlpha = gone.includes(v) ? 0.25 : 1; dot(c, CODE[v], 9 + v * 13, 138, 4); c.globalAlpha = 1; text(c, '' + (v + 1), 141, '#0c0a1a', 9.5 + v * 13); if (gone.includes(v)) { c.strokeStyle = '#ff5060'; c.lineWidth = 1; c.beginPath(); c.moveTo(5 + v * 13, 142); c.lineTo(13 + v * 13, 134); c.stroke(); } } }
+    [[2, 'RIGHT', 'PLACE'], [1, 'WRONG', 'PLACE'], [0, 'NOT IN', 'CODE']].forEach(([m, a, b], i) => { const y = 24 + i * 28; this.tile(c, m, 118, y + 2); text(c, a, y + 1, '#f1eefc', 128, 'left'); text(c, b, y + 10, '#a7a0c8', 128, 'left'); });
+    text(c, 'GO ' + Math.min(g.tries, g.rows.length + (g.wait ? 0 : 1)) + ' OF ' + g.tries, 127, '#ffc94a', 134); right(c, g.len + ' PEGS');
   }
 };
 
@@ -3006,7 +3027,7 @@ const picture = {
 // Every match won brings a better opponent; a match lost costs a life and is played again.
 const settle = (g, beep, result, wait = 100) => { g.end = result; g.wait = wait; g.turn = 0; if (result === 'win') { g.score += 100 + g.level * 20; beep(1320, 0.4); } else if (result === 'draw') { g.score += 30; beep(300, 0.2); } else { g.lives--; beep(90, 0.4); } };
 const nextMatch = (def, g) => { if (g.lives <= 0) return false; if (g.end === 'win') g.level++; Object.assign(g, def.match(g.level)); return true; };
-const verdict = g => ({ win:'YOU WIN!', draw:'DRAW: PLAY AGAIN', lose:g.lives ? 'CPU WINS: TRY AGAIN' : 'CPU WINS' })[g.end];
+const verdict = g => ({ win:'YOU WIN!', draw:'DRAW: PLAY AGAIN', lose:g.lives ? 'CPU WINS: ' + (g.lives === 1 ? '1 LIFE' : g.lives + ' LIVES') + ' LEFT' : 'CPU WINS' })[g.end];
 const verdictColor = g => ({ win:'#6dffb0', draw:'#ffc94a', lose:'#ff7880' })[g.end];
 // the computer plays carelessly this often: a lot at first, hardly ever later on
 const careless = (L, from = 0.5) => Math.max(0.02, from - (L - 1) * from / 6);
@@ -3081,7 +3102,7 @@ const pegs = {
   stuck(b) { return !b.some((v, i) => DIRS4.some(([dx, dy]) => this.can(b, i, dx, dy))); },
   step(g, held, beep, tap) {
     if (g.wait) { if (--g.wait) return true; if (g.level === this.last) { g.won = true; return false; } Object.assign(g, this.begin(g.level + 1)); return true; }
-    if (tap.SELECT) { Object.assign(g, this.begin(g.level)); return true; } if (tap.B) { if (g.held) g.held = false; else if (g.was.length) { const w = g.was.pop(); g.b = w[0]; g.at = w[1]; g.score = Math.max(0, g.score - 10); beep(260, 0.05); } return true; }
+    if (tap.SELECT) { const was = [...g.was, [g.b.slice(), g.at]]; if (g.was.length) Object.assign(g, this.begin(g.level), { was }); return true; } if (tap.B) { if (g.held) g.held = false; else if (g.was.length) { const w = g.was.pop(); g.b = w[0]; g.at = w[1]; g.score = Math.max(0, g.score - 10); beep(260, 0.05); } return true; }
     const d = way(tap);
     if (g.held && d) {
       if (this.can(g.b, g.at, d[0], d[1])) { const s = d[1] * 7 + d[0]; g.was.push([g.b.slice(), g.at]); g.b[g.at] = 0; g.b[g.at + s] = 0; g.b[g.at + 2 * s] = 1; burst(g, 29 + (g.at + s) % 7 * 17, 26 + ((g.at + s) / 7 | 0) * 17, '#ffc94a', 5); g.at += 2 * s; g.score += 10; beep(660, 0.07); if (g.b.filter(v => v === 1).length === 1) { g.score += 100; g.wait = 60; pop(g, 80, 70, 'SOLVED!', '#6dffb0'); beep(1320, 0.4); } } else { beep(110, 0.08); pop(g, 80, 24, "CAN'T JUMP THAT WAY", '#ff7880'); } g.held = false;
@@ -3183,36 +3204,57 @@ const draughts = {
 };
 
 const seaBattle = {
-  id:'sea-battle', name:'Sea Battle', help:['Place your ships, then', 'sink their fleet first'], ships:[4,3,3,2], hint: g => g.level === 1 ? 'FIRST, PLACE YOUR FOUR SHIPS' : 'A SHARPER CAPTAIN THIS TIME', goal(g) { return [g.shots.filter((v, i) => v && g.foe[i]).length, 12]; },
+  id:'sea-battle', name:'Sea Battle', rev:3, help:['Place your ships, then', 'sink their fleet first'],
+  // the sea grows with every level, and so do the fleets
+  SEAS:[[6,[3,2,2]], [7,[4,3,2]], [8,[4,3,3,2]], [8,[5,4,3,3,2]], [9,[5,4,3,3,2]], [9,[5,4,4,3,3,2]], [10,[5,4,4,3,3,2,2]]],
+  sea(L) { return this.SEAS[Math.min(L, this.SEAS.length) - 1]; }, ships(g) { return this.sea(g.level)[1]; },
+  hint(g) { const [n, s] = this.sea(g.level); return g.level === 1 ? 'FIRST, PLACE YOUR THREE SHIPS' : g.level > 7 ? 'A SHARPER CAPTAIN THIS TIME' : s.length + ' SHIPS IN A ' + n + ' BY ' + n + ' SEA'; },
+  goal(g) { return [g.shots.filter((v, i) => v && g.foe[i]).length, g.foe.filter(Boolean).length]; },
   // the squares a ship covers, starting from its top left square
-  cells: (len, x, y, across) => Array.from({ length:len }, (_, n) => across ? y * 8 + x + n : (y + n) * 8 + x),
-  fleet(b = Array(64).fill(0), first = 0) { this.ships.forEach((len, k) => { if (k >= first) for (;;) { const across = rnd(2), x = rnd(across ? 9 - len : 8), y = rnd(across ? 8 : 9 - len), ids = this.cells(len, x, y, across); if (ids.every(i => !b[i])) { ids.forEach(i => b[i] = k + 1); break; } } }); return b; },
-  match(L) { return { level:L, foe:this.fleet(), mine:Array(64).fill(0), place:0, px:2, py:3, across:true, shots:Array(64).fill(0), theirs:Array(64).fill(0), at:27, turn:1, wait:0, end:'', note:'' }; }, fresh(L) { return Object.assign(this.match(L), { lives:3, score:0 }); },
+  cells: (n, len, x, y, across) => Array.from({ length:len }, (_, k) => across ? y * n + x + k : (y + k) * n + x),
+  // drops the ships still to place anywhere they fit; starts over if they stop fitting
+  fleet(L, b, first = 0) {
+    const [n, ships] = this.sea(L), start = b || Array(n * n).fill(0);
+    for (;;) { const m = start.slice(); let k = first; for (let t = 0; k < ships.length && t < 400; t++) { const len = ships[k], across = rnd(2), ids = this.cells(n, len, rnd(across ? n + 1 - len : n), rnd(across ? n : n + 1 - len), across); if (ids.every(i => !m[i])) { ids.forEach(i => m[i] = k + 1); k++; } } if (k === ships.length) return m; }
+  },
+  match(L) { const n = this.sea(L)[0]; return { level:L, n, foe:this.fleet(L), mine:Array(n * n).fill(0), place:0, ready:false, px:1, py:2, across:true, shots:Array(n * n).fill(0), seen:Array(n * n).fill(0), theirs:Array(n * n).fill(0), at:(n >> 1) * n + (n >> 1), turn:1, wait:0, end:'', note:'' }; }, fresh(L) { return Object.assign(this.match(L), { lives:3, score:0, radar:1 }); },
   // where the ship in hand sits, kept inside the sea
-  hand(g) { const len = this.ships[g.place]; g.px = cl(g.px, 0, g.across ? 8 - len : 7); g.py = cl(g.py, 0, g.across ? 7 : 8 - len); return this.cells(len, g.px, g.py, g.across); },
+  hand(g) { const len = this.ships(g)[g.place], n = g.n; g.px = cl(g.px, 0, g.across ? n - len : n - 1); g.py = cl(g.py, 0, g.across ? n - 1 : n - len); return this.cells(n, len, g.px, g.py, g.across); },
   setUp(g, beep, tap) {
-    g.px += lean(tap); g.py += lean(tap, 'UP', 'DOWN'); if (tap.B) { g.across = !g.across; beep(330, 0.04); } if (tap.START && g.place) { g.mine = g.mine.map(v => v === g.place ? 0 : v); g.place--; beep(200, 0.06); }
-    const ids = this.hand(g); if (tap.SELECT) { this.fleet(g.mine, g.place); g.place = 4; } else if (tap.A) { if (ids.some(i => g.mine[i])) return beep(110, 0.12); ids.forEach(i => g.mine[i] = g.place + 1); g.place++; } else return; beep(g.place === 4 ? 880 : 520, 0.1); if (g.place === 4) { g.wait = 15; g.note = 'YOUR SHOT'; }
+    const all = this.ships(g).length; g.px += lean(tap); g.py += lean(tap, 'UP', 'DOWN'); if (tap.B) { g.across = !g.across; beep(330, 0.04); } if (tap.START && g.place) { g.mine = g.mine.map(v => v === g.place ? 0 : v); g.place--; beep(200, 0.06); }
+    const ids = this.hand(g); if (tap.SELECT) { g.mine = this.fleet(g.level, g.mine.map(v => v > g.place ? 0 : v), g.place); g.place = all; } else if (tap.A) { if (ids.some(i => g.mine[i])) { beep(110, 0.12); pop(g, 56, 80, 'NO ROOM THERE', '#ff7880'); return; } ids.forEach(i => g.mine[i] = g.place + 1); g.place++; } else return;
+    beep(g.place === all ? 880 : 520, 0.1); if (g.place === all) { g.ready = true; g.wait = 15; g.note = 'YOUR SHOT'; }
   },
   sunk: (fleet, shots, k) => fleet.every((v, i) => v !== k || shots[i]),
   aim(g) {
-    const L = g.level, open = g.theirs.map((v, i) => v ? -1 : i).filter(i => i >= 0), hits = g.theirs.map((v, i) => i).filter(i => g.theirs[i] && g.mine[i] && !this.sunk(g.mine, g.theirs, g.mine[i])), near = hits.flatMap(i => DIRS4.map(([dx, dy]) => [i % 8 + dx, (i >> 3) + dy, i, dx, dy])).filter(([x, y]) => x >= 0 && x < 8 && y >= 0 && y < 8 && !g.theirs[y * 8 + x]);
-    if (near.length && Math.random() < Math.min(0.97, 0.45 + L * 0.12)) { const line = near.find(([, , i, dx, dy]) => hits.includes(i - dx - dy * 8)) || pickOne(near); return line[1] * 8 + line[0]; }
+    const L = g.level, n = g.n, open = g.theirs.map((v, i) => v ? -1 : i).filter(i => i >= 0), hits = g.theirs.map((v, i) => i).filter(i => g.theirs[i] && g.mine[i] && !this.sunk(g.mine, g.theirs, g.mine[i])), near = hits.flatMap(i => DIRS4.map(([dx, dy]) => [i % n + dx, (i / n | 0) + dy, i, dx, dy])).filter(([x, y]) => x >= 0 && x < n && y >= 0 && y < n && !g.theirs[y * n + x]);
+    if (near.length && Math.random() < Math.min(0.97, 0.45 + L * 0.12)) { const line = near.find(([x, y, i, dx, dy]) => { const a = i % n - dx, b = (i / n | 0) - dy; return a >= 0 && a < n && hits.includes(b * n + a); }) || pickOne(near); return line[1] * n + line[0]; }
     // from level 3 it searches in a chequered pattern, wasting fewer shots
-    const even = open.filter(i => (i % 8 + (i >> 3)) % 2); return pickOne(L > 2 && even.length ? even : open);
+    const even = open.filter(i => (i % n + (i / n | 0)) % 2), list = L > 2 && even.length ? even : open; if (L < 5) return pickOne(list);
+    // from level 5 it weighs up a few squares by how many ways the ships still afloat could lie across them; more squares on higher levels
+    const left = [...new Set(g.mine)].filter(k => k && !this.sunk(g.mine, g.theirs, k)).map(k => g.mine.filter(v => v === k).length), run = (i, dx, dy) => { let x = i % n + dx, y = (i / n | 0) + dy, c = 0; while (c < 4 && x >= 0 && x < n && y >= 0 && y < n && !g.theirs[y * n + x]) { c++; x += dx; y += dy; } return c; };
+    const room = i => { const across = run(i, 1, 0) + run(i, -1, 0) + 1, down = run(i, 0, 1) + run(i, 0, -1) + 1; return left.reduce((s, len) => s + Math.max(0, across - len + 1) + Math.max(0, down - len + 1), 0); };
+    return Array.from({ length:Math.min(5, L - 3) }, () => pickOne(list)).map(i => [room(i), i]).sort((a, b) => b[0] - a[0])[0][1];
   },
-  fire(g, i, me, beep) { const fleet = me ? g.foe : g.mine, shots = me ? g.shots : g.theirs, k = fleet[i]; shots[i] = 1; g.wait = 42; beep(k ? 150 : 420, k ? 0.25 : 0.06); const down = k && this.sunk(fleet, shots, k); g.note = (me ? 'YOU ' : 'CPU ') + (!k ? 'MISSED' : down ? 'SANK A SHIP!' : 'HIT!'); if (me && k) { g.score += down ? 40 : 10; burst(g, 9 + i % 8 * 11, 33 + (i >> 3) * 11, '#ff9a4a', down ? 14 : 7); } if (fleet.every((v, i) => !v || shots[i])) settle(g, beep, me ? 'win' : 'lose', 150); else g.turn = me ? 2 : 1; },
-  step(g, held, beep, tap) { if (g.place < 4) { this.setUp(g, beep, tap); return true; } if (g.end) return --g.wait > 0 || nextMatch(this, g); cursor(g, tap, 8, 8); if (g.wait) { g.wait--; return true; } if (g.turn === 2) this.fire(g, this.aim(g), false, beep); else if (tap.A) { if (g.shots[g.at]) beep(110, 0.05); else this.fire(g, g.at, true, beep); } return true; },
+  // the size of a square in the big sea and in the small one
+  grid: n => [88 / n | 0, 56 / n | 0],
+  fire(g, i, me, beep) { const fleet = me ? g.foe : g.mine, shots = me ? g.shots : g.theirs, k = fleet[i]; shots[i] = 1; g.wait = me ? 40 : 28; beep(k ? 150 : 420, k ? 0.25 : 0.06); const down = k && this.sunk(fleet, shots, k); g.note = (me ? 'YOU ' : 'CPU ') + (!k ? 'MISSED' : down ? 'SANK A SHIP!' : 'HIT!'); if (me && k) { const s = this.grid(g.n)[0]; g.score += down ? 40 : 10; burst(g, 4 + (i % g.n + .5) * s, 28 + ((i / g.n | 0) + .5) * s, '#ff9a4a', down ? 14 : 7); } if (fleet.every((v, i) => !v || shots[i])) { settle(g, beep, me ? 'win' : 'lose', 150); g.radar = me ? Math.min(3, g.radar + 1) : Math.max(1, g.radar); } else g.turn = me ? 2 : 1; },
+  // the radar shows what is in the nine squares around the cursor, and does not use up the turn; every battle won earns another
+  scan(g, beep) {
+    const n = g.n, x = g.at % n, y = g.at / n | 0, near = g.seen.map((v, i) => i).filter(i => Math.abs(i % n - x) < 2 && Math.abs((i / n | 0) - y) < 2 && !g.shots[i] && !g.seen[i]); if (!g.radar || !near.length) return beep(110, 0.08);
+    g.radar--; g.wait = 12; for (const i of near) g.seen[i] = g.foe[i] ? 2 : 1; const found = near.some(i => g.foe[i]); g.note = found ? 'RADAR FOUND A SHIP!' : 'RADAR: NOTHING THERE'; beep(found ? 990 : 300, 0.25);
+  },
+  step(g, held, beep, tap) { if (!g.ready) { this.setUp(g, beep, tap); return true; } if (g.end) return --g.wait > 0 || nextMatch(this, g); cursor(g, tap, g.n, g.n); if (g.wait) { g.wait--; return true; } if (g.turn === 2) this.fire(g, this.aim(g), false, beep); else if (tap.B) this.scan(g, beep); else if (tap.A) { if (g.shots[g.at]) beep(110, 0.05); else this.fire(g, g.at, true, beep); } return true; },
   over: () => 'CPU WINS',
   draw(c, g) {
-    if (g.mode === 'title') { poly(c, '#d9d5f0', [[58, 94], [102, 94], [94, 104], [66, 104]]); return box(c, '#ff7880', 74, 86, 12, 8); }
-    if (g.place < 4) {
-      const ids = this.hand(g), clash = ids.some(i => g.mine[i]); text(c, 'PLACE SHIP ' + (g.place + 1) + ' OF 4', 25, '#6dffb0', 60); for (let i = 0; i < 64; i++) box(c, g.mine[i] ? '#d9d5f0' : '#1a4a7a', 4 + i % 8 * 14, 29 + (i >> 3) * 14, 13, 13); for (const i of ids) box(c, clash ? '#e0484f' : '#ffc94a', 4 + i % 8 * 14, 29 + (i >> 3) * 14, 13, 13);
-      [['A', 'place'], ['B', 'turn'], ['START', 'undo'], ['SELECT', 'random']].forEach(([k, what], i) => { text(c, k, 38 + i * 28, '#ffc94a', 138); text(c, what, 48 + i * 28, '#f1eefc', 138); }); return;
+    if (g.mode === 'title') { poly(c, '#d9d5f0', [[58, 94], [102, 94], [94, 104], [66, 104]]); return box(c, '#ff7880', 74, 86, 12, 8); } const n = g.n, ships = this.ships(g);
+    if (!g.ready) {
+      const s = 112 / n | 0, ids = this.hand(g), clash = ids.some(i => g.mine[i]), sq = (i, color) => box(c, color, 4 + i % n * s, 29 + (i / n | 0) * s, s - 1, s - 1); text(c, 'PLACE SHIP ' + (g.place + 1) + ' OF ' + ships.length, 25, '#6dffb0', 60); for (let i = 0; i < n * n; i++) sq(i, g.mine[i] ? '#d9d5f0' : '#1a4a7a'); for (const i of ids) sq(i, clash ? '#e0484f' : '#ffc94a');
+      [['A', 'place'], ['B', 'turn'], ['START', 'undo'], ['SELECT', 'random']].forEach(([k, what], i) => { text(c, btn(k), 38 + i * 28, '#ffc94a', 138); text(c, what, 48 + i * 28, '#f1eefc', 138); }); return;
     }
-    text(c, 'THEIR SEA', 25, '#ff7880', 48); text(c, 'YOUR SHIPS', 25, '#6dffb0', 126);
-    for (let i = 0; i < 64; i++) { const x = 4 + i % 8 * 11, y = 28 + (i >> 3) * 11, u = 100 + i % 8 * 7, v = 28 + (i >> 3) * 7, down = g.shots[i] && g.foe[i] && this.sunk(g.foe, g.shots, g.foe[i]); box(c, down ? '#6a2a3a' : '#1a4a7a', x, y, 10, 10); if (g.shots[i]) dot(c, g.foe[i] ? '#ff7880' : '#8fb8d8', x + 5, y + 5, g.foe[i] ? 4 : 2); else if (g.end && g.foe[i]) box(c, '#8a86a0', x + 2, y + 2, 6, 6); box(c, g.mine[i] ? '#d9d5f0' : '#1a4a7a', u, v, 6, 6); if (g.theirs[i]) box(c, g.mine[i] ? '#e0484f' : '#8fb8d8', u + 2, v + 2, 3, 3); }
-    if (g.turn === 1 && !g.end) ring(c, '#ffc94a', 4 + g.at % 8 * 11, 28 + (g.at >> 3) * 11, 10, 10); text(c, 'TO SINK', 98, '#a7a0c8', 126); this.ships.forEach((len, k) => { const gone = this.sunk(g.foe, g.shots, k + 1); for (let n = 0; n < len; n++) box(c, gone ? '#4a4468' : '#ff7880', 102 + (k % 2) * 28 + n * 6, 103 + (k >> 1) * 9, 5, 5); }); text(c, g.end ? verdict(g) : g.note, 133, g.end ? verdictColor(g) : '#ffc94a'); lives(c, g);
+    text(c, 'THEIR SEA', 25, '#ff7880', 48); text(c, 'YOUR SHIPS', 25, '#6dffb0', 126); const [s, q] = this.grid(n), m = s / 2 - 0.5;
+    for (let i = 0; i < n * n; i++) { const x = 4 + i % n * s, y = 28 + (i / n | 0) * s, u = 100 + i % n * q, v = 28 + (i / n | 0) * q, down = g.shots[i] && g.foe[i] && this.sunk(g.foe, g.shots, g.foe[i]); box(c, down ? '#6a2a3a' : !g.shots[i] && g.seen[i] === 1 ? '#122c4c' : '#1a4a7a', x, y, s - 1, s - 1); if (!g.shots[i] && g.seen[i] === 2 && !g.end) box(c, '#ffc94a', x + 2, y + 2, s - 5, s - 5); if (g.shots[i]) dot(c, g.foe[i] ? '#ff7880' : '#8fb8d8', x + m, y + m, g.foe[i] ? s * .36 : s * .18); else if (g.end && g.foe[i]) box(c, '#8a86a0', x + 2, y + 2, s - 5, s - 5); box(c, g.mine[i] ? '#d9d5f0' : '#1a4a7a', u, v, q - 1, q - 1); if (g.theirs[i]) { const d = q > 6 ? 2 : 1; box(c, g.mine[i] ? '#e0484f' : '#8fb8d8', u + d, v + d, q - 1 - d * 2, q - 1 - d * 2); } }
+    if (g.turn === 1 && !g.end) ring(c, '#ffc94a', 4 + g.at % n * s, 28 + (g.at / n | 0) * s, s - 1, s - 1); if (!g.end) text(c, g.radar ? btn('B') + ': RADAR (' + g.radar + ')' : 'NO RADAR LEFT', 125, g.radar ? '#6dffb0' : '#6a6488', 48); text(c, 'TO SINK', 95, '#a7a0c8', 126); ships.forEach((len, k) => { const gone = this.sunk(g.foe, g.shots, k + 1); for (let j = 0; j < len; j++) box(c, gone ? '#4a4468' : '#ff7880', 101 + (k % 2) * 29 + j * 5, 99 + (k >> 1) * 7, 4, 5); }); text(c, g.end ? verdict(g) : g.note, 138, g.end ? verdictColor(g) : '#ffc94a'); lives(c, g);
   }
 };
 
@@ -3484,7 +3526,7 @@ function ownCore(def) {
   const hint = () => g.tell || (def.hint ? def.hint(g) : '');
   const levelCard = small => card(g, 'LEVEL ' + g.level, small || hint(), g.level === 1 ? 130 : 100);
   // rev marks places saved since the games were reworked; older ones no longer fit
-  const fresh = (mode, level = 1) => { g = Object.assign(def.fresh(level), { mode, t:0, rev:2 }); g.shown = g.level; if (mode === 'play') { record = false; levelCard(); } };
+  const fresh = (mode, level = 1) => { g = Object.assign(def.fresh(level), { mode, t:0, rev:def.rev || 2 }); g.shown = g.level; if (mode === 'play') { record = false; levelCard(); } };
   function beep(freq, len) {
     if (muted || !audioCtx) return;
     const o = audioCtx.createOscillator(), v = audioCtx.createGain();
@@ -3526,8 +3568,8 @@ function ownCore(def) {
     corner = null; def.draw(c, g); c.restore();
     if (g.mode === 'title') {
       text(c, def.name.toUpperCase(), 40, '#ffc94a');
-      text(c, def.help[0], 60, '#f1eefc'); text(c, def.help[1], 72, '#a7a0c8');
-      text(c, 'PRESS START OR A', 121, '#f1eefc');
+      text(c, def.help[0], 60, '#f1eefc'); text(c, padType ? def.help[1].replace('Select', 'Y') : def.help[1], 72, '#a7a0c8');
+      text(c, 'PRESS ' + btn('START') + ' OR A', 121, '#f1eefc');
       if (far > 1) text(c, 'B: GO TO LEVEL ' + far, 131, '#8fd3ff');
       if (best) text(c, 'BEST ' + best, 141, '#a7a0c8');
       return;
@@ -3542,7 +3584,7 @@ function ownCore(def) {
     if (g.mode === 'over') {
       const won = g.won || g.end === 'win' || (def.last && g.level === def.last && g.lives === undefined), again = g.level > 1 && !won; band(42, 68, won ? '#6dffb0' : '#ff7880');
       text(c, def.over ? def.over(g) : 'GAME OVER', 55, won ? '#6dffb0' : '#ff7880'); text(c, 'SCORE ' + g.score + '   LEVEL ' + g.level, 68, '#f1eefc'); text(c, record ? 'YOUR BEST YET!' : 'BEST ' + best, 80, record ? '#ffc94a' : '#a7a0c8');
-      text(c, again ? 'A: TRY LEVEL ' + g.level + ' AGAIN' : 'PRESS A TO PLAY AGAIN', 93, '#f1eefc'); if (again) text(c, 'START: FROM LEVEL 1', 104, '#a7a0c8');
+      text(c, again ? 'A: TRY LEVEL ' + g.level + ' AGAIN' : 'PRESS A TO PLAY AGAIN', 93, '#f1eefc'); if (again) text(c, btn('START') + ': FROM LEVEL 1', 104, '#a7a0c8');
     }
   }
   function frame(now) {
@@ -3569,7 +3611,7 @@ function ownCore(def) {
     mode: () => g.mode,
     async getState() { return JSON.stringify(g); },
     async setState(v) {
-      const s = JSON.parse(v); if (s.rev !== 2) throw Object.assign(new Error('state'), { plain:"This save was made before the game was reworked, so it can't be loaded." });
+      const s = JSON.parse(v); if (s.rev !== (def.rev || 2)) throw Object.assign(new Error('state'), { plain:"This save was made before the game was reworked, so it can't be loaded." });
       g = s; draw();
     },
     setSpeed(x) { speed = x; },
@@ -3588,6 +3630,7 @@ const touch = matchMedia('(pointer: coarse)'), portrait = matchMedia('(orientati
 function setKey(key, source, down) {
   const set = held[key] || (held[key] = new Set());
   const before = set.size > 0;
+  if (down && source !== 'gamepad' && source !== 'auto') padType = '';
   down ? set.add(source) : set.delete(source);
   if (core && before !== set.size > 0) core.press(key, set.size > 0);
 }
@@ -3791,7 +3834,7 @@ function showGrip() {  // keep in step with TURNED
   // a button left alone on its row gets the full width
   const small = [...document.querySelectorAll('.options button:not(.wide,.back)')].filter(b => !b.hidden); small.forEach((b, i) => b.classList.toggle('full', small.length % 2 === 1 && i === small.length - 1));
   const startName = padName === 'View' ? 'Menu ≡' : padName === 'Share' ? 'Options' : 'Start';
-  const keys = usingPad ? (padName === 'Share' ? [['✕ or ○', 'A'], ['□ or △', 'B'], ['Options', 'Start'], ['Share', 'Game menu']] : [['A or B', 'A'], ['X or Y', 'B'], [startName, 'Start'], [padName, 'Game menu']]) : sideways ? [['Play', 'A'], ['Rewind', 'B'], ['Forward', 'Start'], ['Back', 'Menu']] : [['Select', 'A'], ['Rewind', 'B'], ['Play', 'Start'], ['Back', 'Menu']];
+  const keys = usingPad ? (padName === 'Share' ? [['✕', 'A'], ['○ or □', 'B'], ['△', 'Y / Select'], ['Options', 'Start'], ['Share', 'Game menu']] : [['A', 'A'], ['B or X', 'B'], ['Y', 'Select'], [startName, 'Start'], [padName, 'Game menu']]) : sideways ? [['Play', 'A'], ['Rewind', 'B'], ['Forward', 'Start'], ['Back', 'Menu']] : [['Select', 'A'], ['Rewind', 'B'], ['Play', 'Start'], ['Back', 'Menu']];
   if (auto && !usingPad) keys.push(['Auto-fire', 'On']);
   if (steady && !usingPad) keys.unshift(['Tap ring', 'Go'], ['Tap again', 'Stop']);
   $('keys').innerHTML = keys.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('');
@@ -3975,7 +4018,8 @@ function pollGamepad() {
   const b = i => !!p.buttons[i]?.pressed;
   if (TV) padSeen(p);
   if (padRest) { if (p.buttons.some(x => x.pressed)) return; padRest = false; }
-  const map = { A:b(0) || b(1), B:b(2) || b(3), SELECT:!TV && b(8), START:b(9), UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5 };
+  const map = { A:b(0), B:b(1) || b(2), SELECT:b(3) || !TV && b(8), START:b(9), UP:b(12) || p.axes[1] < -0.5, DOWN:b(13) || p.axes[1] > 0.5, LEFT:b(14) || p.axes[0] < -0.5, RIGHT:b(15) || p.axes[0] > 0.5 };
+  if (Object.values(map).some(Boolean)) padType = /xbox|045e|x-?input/i.test(p.id) ? 'xbox' : 'pad';
   for (const k in map) setKey(k, 'gamepad', map[k]);
 }
 
