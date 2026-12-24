@@ -7,6 +7,8 @@
 - it gets a genre, a DEMO label if it needs one, and the maker's name if it can be found
 - it gets a logo cover with its name, unless you upload a picture named after the game
 
+In the app, the shelf's owner can also press **Add to shelf** under a game in My games.
+
 You can upload several games and pictures at once. To choose the genre yourself, upload into that genre's folder instead, such as `Puzzle`.
 A newer version of a game replaces the old one.
 

@@ -107,6 +107,7 @@ h1{font:700 28px/1.2 var(--body);letter-spacing:-.01em;margin:0}
 .fav{position:absolute;z-index:1;bottom:24px;right:9px;width:44px;height:46px;padding:10px;border:0;border-radius:8px;line-height:0}.cart .fav,.cart .fav[aria-pressed="true"]{background:none}.cart.heart .name{padding-right:38px}.fav svg{width:26px;height:26px;fill:none;stroke:var(--mute);stroke-width:2}.fav.on svg{fill:#ff5a6a;stroke:#ff5a6a}.fav svg{width:24px;height:24px}.strip .fav{bottom:0;right:-4px}
 .tv .fav:not(.on){display:none}
 .demo{position:absolute;bottom:50px;right:6px;padding:5px 9px;border:3px solid #1b1130;border-radius:20px;background:var(--coin);color:#1b1130;font:700 12px/1 var(--body);text-transform:uppercase;letter-spacing:.04em}
+#share{display:flex;flex-direction:column;gap:14px;margin-top:14px}#share[hidden]{display:none}#share .btn{border-radius:20px}.sent{margin:0;font-size:13px;line-height:1.4;color:var(--coin)}dialog h2{margin:0 0 8px}dialog p{margin:0 0 14px;line-height:1.45}dialog ol{margin:0 0 14px;padding-left:20px;line-height:1.5;color:var(--mute)}dialog ol b{color:var(--ink)}#keyBox,#suggest,#ask{max-width:min(92vw,440px)}#keyNote:empty{display:none}#keyNote{color:var(--coin)}
 .edit .del{background:none;border:0;color:var(--mute);padding:10px 6px;font-size:13px}
 select,dialog input{font:500 14px/1.2 var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:42px}
 dialog label{display:block;margin-bottom:14px;color:var(--mute)}dialog input{font-size:16px;margin-top:6px;background:var(--bg)}
@@ -161,6 +162,7 @@ h2{font-size:17px;margin:0 0 6px}
         <span>Choose or drop .nes, .gb, .gbc or .zip files</span>
         <input type="file" id="files" multiple>
       </label>
+      <div id="share" hidden></div>
       <p id="msg" role="status"></p>
       <div id="carts"></div>
     </div>
@@ -290,6 +292,31 @@ dialog div{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}#rename
   <p id="renameHint"></p>
   <div><button type="button" id="renameUndo">Use original name</button><button type="button" id="renameAll">Rename for everyone</button><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button type="submit">Save</button></div></form>
 </dialog>
+<dialog id="ask">
+  <p id="askText"></p>
+  <div><button id="askNo" onclick="this.closest('dialog').close()">Cancel</button><button id="askYes" class="main">Add to shelf</button></div>
+</dialog>
+<dialog id="keyBox">
+  <form id="keyForm">
+    <h2>Connect your key</h2>
+    <p>Only for the person who runs this shelf. The key lets this device change the files of this one shelf, and nothing else on your GitHub. It stays on this device. If you lose the device, delete the key on GitHub.</p>
+    <ol><li>Press <b>Make a key</b>. GitHub opens with most of it filled in.</li><li>Under Repository access, choose <b>Only select repositories</b>, then <b id="keyRepo"></b>.</li><li>Press <b>Generate token</b>, copy it, come back and paste it here.</li></ol>
+    <p><a class="btn" id="keyMake">Make a key</a></p>
+    <label>Key<input id="keyText" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <p id="keyNote" role="status"></p>
+    <div><button type="button" id="keyGone">Remove key</button><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button type="submit" class="main">Connect</button></div>
+  </form>
+</dialog>
+<dialog id="suggest">
+  <form id="suggestForm">
+    <h2>Suggest a game</h2>
+    <p>Free games by hobbyists only, for NES or Game Boy. This opens GitHub, where you send it with a free account. Anyone can see suggestions.</p>
+    <label>Game<input id="sugName" maxlength="60" autocomplete="off" required></label>
+    <label>Link to its page<input id="sugLink" type="url" maxlength="300" autocomplete="off" placeholder="https://" pattern="https?://.+" required></label>
+    <label>Anything else (you can leave this empty)<input id="sugNote" maxlength="200" autocomplete="off"></label>
+    <div><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button type="submit" class="main">Continue to GitHub</button></div>
+  </form>
+</dialog>
 <dialog id="confirm">
   <p id="confirmText"></p>
   <div><button id="keep">Keep it</button><button id="remove">Remove</button></div>
@@ -387,7 +414,7 @@ async function addFiles(list) {
         if (!system) continue;
         const id = hash(bytes);
         const title = splitName(name.replace(/\.(nes|gb|gbc)$/i, ''))[0] || name;
-        await db('games', 'put', id, { ...await db('games', 'get', id), id, system, name:title, renamed:false, demo:DEMO.test(name) || DEMO.test(file.name), bytes, added:Date.now() });
+        await db('games', 'put', id, { ...await db('games', 'get', id), id, system, name:title, file:file.name === name ? name : file.name + ' / ' + name, renamed:false, demo:DEMO.test(name) || DEMO.test(file.name), bytes, added:Date.now() });
         if (system === 'nes' && nesProblem(bytes)) wont.push(title);
         found++;
       }
@@ -406,7 +433,7 @@ let view = 'home', tab = 'all', query = '', kind = '', sort = '';  // the shelf 
    A public GitHub repo holds them: one folder per genre, files named "Name (Maker).nes",
    and an optional cover with the same name ending .png, .jpg or .webp. On GitHub Pages the page finds its own repo. */
 const GAME_REPO = '';
-const PAGE_VERSION = 25;
+const PAGE_VERSION = 26;
 const pagesRepo = () => location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '';
 const repo = GAME_REPO || pagesRepo();
 // the code is a short link to this shelf's TV page, so copies of the shelf don't show it
@@ -444,6 +471,112 @@ function called(g) {
   if (myNames[g.id] === g.real) { delete myNames[g.id]; keepNames(); }
   g.name = myNames[g.id] || g.real; return g;
 }
+/* ---------- adding to the shelf ----------
+   The shelf's owner can keep a GitHub key on this device, which lets the app put a game from My games in upload/.
+   The sorter on GitHub then checks and files it like any other upload. Everyone else can suggest a game. */
+let key = '';
+try { key = localStorage.getItem('shelf-key') || ''; } catch (e) {}
+const setKeyFile = v => { key = v; try { v ? localStorage.setItem('shelf-key', v) : localStorage.removeItem('shelf-key'); } catch (e) {} };
+async function gh(path, body, method = body ? 'POST' : 'GET', raw) {
+  let r;
+  try { r = await fetch(`https://api.github.com/repos/${repo}${path}`, { method, cache:'no-store', headers:{ Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', Authorization:'Bearer ' + key }, body:body && JSON.stringify(body) }); }
+  catch (e) { throw Object.assign(new Error('offline'), { plain:"GitHub couldn't be reached. Check your connection and try again." }); }
+  if (!r.ok) throw Object.assign(new Error('GitHub answered ' + r.status), { status:r.status, plain:r.status === 401 ? 'Your key has run out or was deleted. Make a new one below.' : r.status === 403 || r.status === 404 ? "This key can't add games. Make a new one, and choose only " + repo.split('/')[1] + ' under Repository access.' : 'GitHub is having trouble. Try again in a few minutes.' });
+  return raw ? r.text() : r.json();
+}
+const base64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+// the id GitHub gives a file, to see if the shelf has it already
+async function gitId(bytes) { const head = new TextEncoder().encode('blob ' + bytes.length + '\0'), all = new Uint8Array(head.length + bytes.length); all.set(head); all.set(bytes, head.length); return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map(b => b.toString(16).padStart(2, '0')).join(''); }
+// Puts files on GitHub as one change
+async function commit(files, message) {
+  const tree = []; for (const f of files) tree.push({ path:f.path, mode:'100644', type:'blob', sha:(await gh('/git/blobs', { content:f.data, encoding:'base64' })).sha });
+  for (let go = 0; ; go++) {
+    const at = (await gh('/git/ref/heads/main')).object.sha, base = (await gh('/git/commits/' + at)).tree.sha, made = await gh('/git/commits', { message, tree:(await gh('/git/trees', { base_tree:base, tree })).sha, parents:[at] });
+    try { await gh('/git/refs/heads/main', { sha:made.sha }, 'PATCH'); return made.sha; } catch (e) { if (e.status !== 422 || go > 2) throw e; }  // something else was saved in between
+  }
+}
+// the same names the sorter holds back: region tags mark copies of shop-bought games
+const SHOP = /[([](?:usa|europe|japan|world|asia|taiwan|korea|china|brazil|australia|france|germany|spain|italy|sweden)(?:, ?[a-z]+)*[)\]]|\[!\]/i;
+const flatName = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+const fileSafe = s => s.replace(/[\\/:*?"<>|()[\]]/g, ' ').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '');
+function ask(text, yes, act) {
+  $('askText').textContent = text; $('askYes').textContent = yes; $('askYes').hidden = !act; $('askNo').textContent = act ? 'Cancel' : 'OK';
+  $('askYes').onclick = () => { $('ask').close(); act(); }; $('ask').showModal();
+}
+async function addToShelf(g) {
+  if (!g.file) return ask(`${g.name} was added before this button existed. Choose its file again under Add games, then come back here.`);
+  if (SHOP.test(g.file)) return ask(`${g.name} looks like a copy of a shop-bought game, because of the region in its file name. The shelf is public, so it can't go there. It still plays here in My games.`);
+  if (nesProblemOf(g)) return ask(`${g.name} doesn't run on the shelf, so it wasn't sent. ${nesProblemOf(g)}`);
+  const id = await gitId(g.bytes), there = shared.find(s => s.sha === id), same = shared.find(s => flatName(real(s)) === flatName(g.name)), genre = CATEGORIES.find(c => c[0] === g.genre);
+  if (there) return ask(`${g.name} is already on the shelf${real(there) === g.name ? '' : ', as ' + real(there)}.`);
+  ask(`Add ${g.name} to the shelf? Everyone will be able to play and download it, so only add games that are free to share or that you made.` + (same ? ` It will replace the ${real(same)} that's there now.` : '') + (genre ? ` It goes under ${genre[1]}.` : " The sorter will guess the genre, or you can pick one here first."), 'Add to shelf', async () => {
+    const name = fileSafe(g.name) || 'Game', stem = `upload/${genre ? genre[1] + '/' : ''}${name}${g.demo ? ' (Demo)' : ''}`, files = [{ path:`${stem}.${g.system}`, data:base64(g.bytes) }];
+    if (g.ownCover && /^data:image\/\w+;base64,/.test(g.cover)) files.push({ path:`${stem}.${g.cover.slice(11, 15) === 'jpeg' ? 'jpg' : g.cover.match(/^data:image\/(\w+)/)[1]}`, data:g.cover.split(',')[1] });
+    g.sent = { at:Date.now(), text:'Sending…' }; render();
+    try {
+      const report = await gh('/contents/upload/README.md', null, 'GET', true).catch(e => { if (e.status === 404 || !e.status || e.status === 401) throw e; return ''; });
+      const sha = await commit(files, `Add ${name} from the app`);
+      g.sent = { at:Date.now(), sha, was:doneMark(report), name, text:'Sent. It is being checked, which takes a few minutes.', open:true };
+    } catch (e) { console.error(e); g.sent = null; $('msg').textContent = `${g.name} wasn't sent. ${e.plain || 'Try again.'}`; if (e.status === 401) openKey(); }
+    await db('games', 'put', g.id, g); render(); watchSent();
+  });
+}
+const nesProblemOf = g => g.system === 'nes' ? nesProblem(g.bytes) : '';
+const doneMark = t => (t.match(/<!-- done ([0-9a-f]{40}) -->/) || [])[1] || '';
+// Reads the sorter's report until it says what became of the games that were sent
+let watching = 0;
+async function watchSent() {
+  clearTimeout(watching); if (!key || view !== 'mine') return;
+  const list = (await db('games', 'getAll')).filter(g => g.sent?.open); if (!list.length) return;
+  try {
+    const report = await gh('/contents/upload/README.md', null, 'GET', true), rows = [...report.matchAll(/^\| (\S+) \| \*\*(.+?)\*\* \| (.*) \|$/gm)]; let news = false;
+    for (const g of list) {
+      const late = Date.now() - g.sent.at > 45 * 60000; if (doneMark(report) === g.sent.was && !late) continue;
+      const row = rows.find(r => [g.sent.name, g.name].some(n => flatName(n) === flatName(r[2].replace(/\.\w+$/, '')))); if (!row && !late) continue;
+      const text = row ? row[3].replace(/\*\*/g, '') : '';
+      g.sent = { at:g.sent.at, text:!row ? "No answer from the sorter yet. Look at the results on GitHub." : /✅|🔄|↩️/.test(row[1]) ? 'On the shelf: ' + text : 'Not added: ' + text }; news = true; await db('games', 'put', g.id, g);
+    }
+    if (news) { render(); loadShared(true); }
+  } catch (e) { console.warn('Report:', e.message); }
+  watching = setTimeout(watchSent, 25000);
+}
+function openKey() {
+  const [owner, name] = repo.split('/'); $('keyMake').href = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('Cartridge Shelf app')}&description=${encodeURIComponent('Lets the app on my phone add games to ' + name)}&target_name=${owner}&expires_in=365&contents=write`;
+  if (!phoneApp) { $('keyMake').target = '_blank'; $('keyMake').rel = 'noopener'; }
+  $('keyRepo').textContent = name; $('keyText').value = ''; $('keyNote').textContent = ''; $('keyGone').hidden = !key; if (!$('keyBox').open) $('keyBox').showModal();
+}
+$('keyForm').onsubmit = async e => {
+  e.preventDefault(); const typed = $('keyText').value.trim(), old = key; if (!typed) return;
+  if (!typed.startsWith('github_pat_')) { $('keyNote').textContent = /^gh[a-z]_/.test(typed) ? 'That kind of key can open everything you have on GitHub. Use the button above to make one for this shelf only.' : "That doesn't look like a key. It starts with github_pat_"; return; }
+  $('keyNote').textContent = 'Checking…'; key = typed;
+  // a scrap of text that belongs to nothing, only to see whether the key may write
+  try { await gh('/git/blobs', { content:'ok', encoding:'utf-8' }); setKeyFile(typed); $('keyText').value = ''; $('keyBox').close(); $('msg').textContent = 'Ready. Each game below now has an Add to shelf button.'; render(); }
+  catch (err) { key = old; $('keyNote').textContent = err.status === 401 ? "GitHub doesn't know that key. Copy it again, all of it." : err.plain; }
+};
+$('keyGone').onclick = () => { setKeyFile(''); $('keyBox').close(); $('msg').textContent = 'The key is gone from this device. To cancel it for good, delete it on GitHub too.'; render(); };
+function openSuggest() { $('suggestForm').reset(); $('suggest').showModal(); }
+$('suggestForm').onsubmit = e => {
+  e.preventDefault(); const v = id => $(id).value.replace(/[\r\n]+/g, ' ').trim(), name = v('sugName'), link = v('sugLink'), note = v('sugNote'); if (!name || !/^https?:\/\//i.test(link)) return;
+  const a = document.createElement('a'); a.href = `https://github.com/${repo}/issues/new?title=${encodeURIComponent('Game suggestion: ' + name)}&body=${encodeURIComponent(`Game: ${name}\nLink: ${link}\n${note ? `Note: ${note}\n` : ''}\nSent from Cartridge Shelf.`)}`;
+  if (!phoneApp) { a.target = '_blank'; a.rel = 'noopener'; }
+  $('suggest').close(); a.click();
+};
+// what people have suggested, for the owner
+let ideas = [], ideasAt = 0;
+async function loadIdeas() {
+  if (!key || Date.now() - ideasAt < 120000) return; ideasAt = Date.now();
+  try { ideas = (await gh('/issues?state=open&per_page=50')).filter(i => !i.pull_request && /^game suggestion:/i.test(i.title)).map(i => ({ name:i.title.replace(/^game suggestion:\s*/i, ''), by:i.user?.login || '', url:`https://github.com/${repo}/issues/${+i.number}` })); if (view === 'mine') render(); } catch (e) { console.warn('Suggestions:', e.message); }
+}
+// the lines under Add games: a suggestion button for visitors, suggestions and the key for the owner
+function renderShare() {
+  const el = $('share'); el.hidden = !repo || TV; if (el.hidden) return el.replaceChildren(); const out = [];
+  if (key && ideas.length) {
+    const box = make('section', 'note'); box.append(make('h2', '', ideas.length + (ideas.length === 1 ? ' suggestion' : ' suggestions')), make('p', '', 'Open one to see its link. If you like it, download the game, add it here and press Add to shelf. Close it on GitHub when you are done.'));
+    const chips = make('div', 'chips'); for (const i of ideas) { const a = make('a', 'btn', i.name + (i.by ? ', from ' + i.by : '')); a.href = i.url; if (!phoneApp) { a.target = '_blank'; a.rel = 'noopener'; } chips.append(a); } box.append(chips); out.push(box);
+  }
+  const row = make('div', 'chips'); if (!key) row.append(button('Suggest a game', openSuggest, 'suggest')); row.append(button(key ? 'Your key' : 'Shelf owner? Connect your key', openKey, 'key')); out.push(row);
+  el.replaceChildren(...out);
+}
 let demoList = [];  // names from demos.txt in the shared repo, one on each line
 function readShared(tree) {
   const files = tree.filter(f => f.type === 'blob').map(f => ({ path:f.path, sha:f.sha })), web = path => `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
@@ -454,12 +587,12 @@ function readShared(tree) {
     return { id:'shared-' + f.sha, shared:true, path:f.path, sha:f.sha, system:ext.toLowerCase(), name:exact[f.sha] || name || stem, added:Date.parse(addedOn[f.path]) || 0, maker:maker || '', demo:DEMO.test(f.path.split('/').pop()) || demoList.includes((name || stem).toLowerCase()), genre:genre ? genre[0] : '', url:web(f.path), art:art ? web(art.path) : '' };
   });
 }
-async function loadShared() {
+async function loadShared(now) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return;
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('shelf-shared')); } catch (e) {}
   if (saved && saved.repo === repo) { demoList = saved.demos || []; addedOn = saved.dates || {}; exact = saved.exact || {}; picks = saved.picks || picks; shared = readShared(saved.tree); render(); } else saved = null;
-  if (saved && saved.dates && Date.now() - saved.at < 600000) return;  // GitHub allows 60 checks an hour
+  if (!now && saved && saved.dates && Date.now() - saved.at < 600000) return;  // GitHub allows 60 checks an hour
   try {
     const r = await fetch(`https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`);
     if (!r.ok) throw new Error('GitHub answered ' + r.status);
@@ -592,6 +725,8 @@ function cart(g, place = '') {
     $('confirm').showModal();
   });
   el.append(genre, row);
+  if (key && repo && !g.sent?.open) { const b = button('Add to shelf', () => addToShelf(g)); b.className = 'main'; genre.after(b); }
+  if (g.sent) el.append(make('p', 'sent', g.sent.text));
   return el;
 }
 const ERAS = [['', 'Any era'], ['old', 'Pre-70s'], ['70', '70s'], ['80', '80s'], ['90', '90s'], ['00', '2000s+']];
@@ -713,7 +848,7 @@ function renderHome(genres, given, every) {
     out.push(row(id, label, ABOUT[id], lead(list), () => go('games', { tab:id })));
     if (breaks[i]) out.push(breaks[i]());
   });
-  if (!TV) out.push(note('Bring your own', 'Add NES and Game Boy files from this device. They stay private to you.', chips([['mine', 'Add games']], () => go('mine'), 'add')));
+  if (!TV) out.push(note('Bring your own', 'Add NES and Game Boy files from this device. They stay private to you.', chips([['mine', 'Add games'], ...(repo && !key ? [['suggest', 'Suggest a game']] : [])], id => id === 'suggest' ? openSuggest() : go('mine'), 'add')));
   const at = Object.fromEntries([...$('rows').querySelectorAll('.strip')].map(e => [e.dataset.row, e.scrollLeft]));
   $('rows').replaceChildren(...out);
   for (const e of $('rows').querySelectorAll('.strip')) if (at[e.dataset.row]) e.scrollLeft = at[e.dataset.row];
@@ -733,9 +868,9 @@ function renderGames(genres, mine, every) {
   document.body.classList.toggle('renaming', renaming); $('renameBtn').setAttribute('aria-pressed', String(renaming)); $('renameBtn').textContent = renaming ? 'Done' : 'Rename';
   if (!own) $('msg').textContent = renaming ? 'Tap a game to rename it.' : '';
   $('viewTitle').textContent = own ? 'My games' : 'Games';
-  $('bar').hidden = $('tabs').hidden = own; $('drop').hidden = !own;
+  $('bar').hidden = $('tabs').hidden = own; $('drop').hidden = $('share').hidden = !own;
   if (own) {
-    $('filters').hidden = true;
+    $('filters').hidden = true; renderShare(); loadIdeas(); watchSent();
     $('count').textContent = mine.length ? mine.length + (mine.length === 1 ? ' game' : ' games') : '';
     const grid = make('div', 'grid'); grid.append(...mine.map(g => cart(g)));
     $('carts').replaceChildren(mine.length ? grid : make('p', 'empty', 'No games of your own yet. Add one above.'));
