@@ -1,6 +1,6 @@
 # Cartridge Shelf
 
-A shelf of 92 original retro-style games, plus NES and Game Boy games added here.
+A shelf of 100 original retro-style games, plus NES and Game Boy games added here.
 
 - **Play in a browser:** https://jjjt132-art.github.io/cartridge-shelf/
 - **Android app:** https://github.com/jjjt132-art/cartridge-shelf/releases/latest/download/cartridge-shelf.apk
